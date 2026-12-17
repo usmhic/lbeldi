@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "dev": "prisma generate && tsx watch src/main.ts",
@@ -26,6 +29,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
+    "dotenv": "^17.2.2",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "nodemailer": "^10.6.7",
@@ -43,7 +47,6 @@
     "@types/node": "^22.18.0",
     "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^6.0.3",
-    "dotenv": "^17.2.2",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "tsx": "^4.20.5",

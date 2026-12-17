@@ -1,0 +1,18 @@
+# Keep the build context small and free of local secrets.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.expo
+**/.expo-export-check
+**/coverage
+apps/api/uploads
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/src/generated
+.git
+.github
+docs
+examples

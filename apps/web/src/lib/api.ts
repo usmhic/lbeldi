@@ -19,10 +19,22 @@ import type {
   UserDto,
 } from '@lbeldi/shared';
 
-const BASE =
-  (typeof window === 'undefined' ? process.env.API_URL : undefined) ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  'http://localhost:4000';
+declare global {
+  interface Window {
+    /** Set by the root layout from PUBLIC_API_URL, so one build works at any address. */
+    __LBELDI_API_URL__?: string;
+  }
+}
+
+/** Where browsers reach the API. Read on the server at request time. */
+export function publicApiUrl(): string {
+  return process.env.PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+}
+
+function apiBase(): string {
+  if (typeof window === 'undefined') return process.env.API_URL ?? publicApiUrl();
+  return window.__LBELDI_API_URL__ ?? publicApiUrl();
+}
 
 export class ApiError extends Error {
   constructor(
@@ -44,7 +56,7 @@ export async function api<T>(
   path: string,
   { method = 'GET', body, token, revalidate = false }: Options = {},
 ): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetch(`${apiBase()}${path}`, {
     method,
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -114,7 +126,7 @@ export const buyerApi = {
 export async function uploadImage(token: string, file: File): Promise<UploadResponse> {
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch(`${BASE}/uploads`, {
+  const res = await fetch(`${apiBase()}/uploads`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: form,

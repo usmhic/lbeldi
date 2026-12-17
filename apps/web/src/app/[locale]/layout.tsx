@@ -9,6 +9,7 @@ import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { Providers } from '@/components/providers';
 import { routing } from '@/i18n/routing';
+import { publicApiUrl } from '@/lib/api';
 import { getDisplayCurrency, getShopSettings } from '@/lib/currency-server';
 
 export function generateStaticParams() {
@@ -46,6 +47,12 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={textDirection(locale as Locale)}>
       <body className="min-h-screen font-sans text-[15px] antialiased">
+        <script
+          // Tells browser code where the API is, from runtime configuration.
+          dangerouslySetInnerHTML={{
+            __html: `window.__LBELDI_API_URL__=${JSON.stringify(publicApiUrl()).replace(/</g, '\\u003c')};`,
+          }}
+        />
         <NextIntlClientProvider>
           <Providers
             locale={locale as Locale}
