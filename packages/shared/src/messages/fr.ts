@@ -51,9 +51,11 @@ export const fr: Messages = {
     featuredProducts: 'De leurs mains',
     howTitle: 'Pourquoi Lbeldi',
     how1Title: 'Vérifiées, pas seulement listées',
-    how1Body: 'Notre équipe vérifie chaque coopérative avant qu’elle puisse vendre : vous savez à qui vous achetez.',
+    how1Body:
+      'Notre équipe vérifie chaque coopérative avant qu’elle puisse vendre : vous savez à qui vous achetez.',
     how2Title: 'Des histoires, pas seulement des produits',
-    how2Body: 'Chaque coopérative partage sa région, ses membres et la façon dont ses produits sont fabriqués.',
+    how2Body:
+      'Chaque coopérative partage sa région, ses membres et la façon dont ses produits sont fabriqués.',
     how3Title: 'Juste pour les artisans',
     how3Body: 'Vous achetez directement à la coopérative, et chaque commande lui revient.',
     heroEyebrow: 'Les coopératives marocaines, en ligne',
@@ -62,9 +64,11 @@ export const fr: Messages = {
     trust3: 'Paiement par carte sécurisé',
     trust4: 'Livré au Maroc et à l’étranger',
     categoriesTitle: 'Acheter par catégorie',
-    coopsLead: 'Chaque coopérative vous dit qui elle est, où elle travaille et comment elle fabrique ce qu’elle vend.',
+    coopsLead:
+      'Chaque coopérative vous dit qui elle est, où elle travaille et comment elle fabrique ce qu’elle vend.',
     forCoopsTitle: 'Vous êtes une coopérative ?',
-    forCoopsBody: 'Racontez votre histoire, présentez vos produits et vendez au Maroc et dans le monde entier. L’inscription est gratuite.',
+    forCoopsBody:
+      'Racontez votre histoire, présentez vos produits et vendez au Maroc et dans le monde entier. L’inscription est gratuite.',
     forCoopsCta: 'Inscrire ma coopérative',
   },
   coop: {
@@ -74,7 +78,8 @@ export const fr: Messages = {
     certifications: 'Certifications',
     contact: 'Contact',
     productsBy: 'Produits de {name}',
-    pendingNotice: "Cette coopérative n'est pas encore vérifiée et ne peut pas vendre avant de l'être.",
+    pendingNotice:
+      "Cette coopérative n'est pas encore vérifiée et ne peut pas vendre avant de l'être.",
     region: 'Région',
     noProducts: 'Aucun produit pour le moment.',
     empty: 'Aucune coopérative ne correspond à votre recherche.',
@@ -105,7 +110,8 @@ export const fr: Messages = {
     checkout: 'Commander',
     remove: 'Retirer',
     quantity: 'Quantité',
-    chargedInMad: 'Vous serez débité de {amount} (dirham marocain). Les autres devises sont affichées à titre indicatif.',
+    chargedInMad:
+      'Vous serez débité de {amount} (dirham marocain). Les autres devises sont affichées à titre indicatif.',
     splitNotice: 'Les articles de coopératives différentes sont expédiés en commandes séparées.',
     summary: 'Récapitulatif',
     continueShopping: 'Continuer mes achats',
@@ -131,9 +137,11 @@ export const fr: Messages = {
     orderRef: 'Commande {ref}',
     signInFirst: 'Connectez-vous pour commander.',
     checking: 'Vérification de votre paiement…',
-    stillPending: 'Nous n’avons pas encore reçu la réponse de la banque. Votre commande sera mise à jour dès son arrivée.',
+    stillPending:
+      'Nous n’avons pas encore reçu la réponse de la banque. Votre commande sera mise à jour dès son arrivée.',
     failed: 'Le paiement n’a pas abouti. Rien n’a été débité et votre panier est conservé.',
-    securePayment: 'Vous paierez sur la page sécurisée de notre partenaire de paiement marocain (CMI). Vos données de carte ne passent jamais par Lbeldi.',
+    securePayment:
+      'Vous paierez sur la page sécurisée de notre partenaire de paiement marocain (CMI). Vos données de carte ne passent jamais par Lbeldi.',
     checkStatus: 'J’ai payé, vérifier ma commande',
     payment: 'Paiement',
     continueToPayment: 'Continuer vers le paiement',
@@ -191,7 +199,8 @@ export const fr: Messages = {
     descriptionLabel: 'Description',
     howItsMadeLabel: 'Comment il est fabriqué',
     imagesLabel: "Liens d'images (un par ligne)",
-    translateHint: "Écrivez dans autant de langues que possible. Les acheteurs voient d'abord leur langue.",
+    translateHint:
+      "Écrivez dans autant de langues que possible. Les acheteurs voient d'abord leur langue.",
     advanceTo: 'Passer à « {status} »',
     noOrders: 'Aucune commande pour le moment.',
     trackingNumber: 'Numéro de suivi',
@@ -207,7 +216,8 @@ export const fr: Messages = {
     filter: 'Afficher',
   },
   footer: {
-    about: 'Lbeldi aide les coopératives marocaines à vendre en ligne, en racontant leur histoire avec leurs propres mots.',
+    about:
+      'Lbeldi aide les coopératives marocaines à vendre en ligne, en racontant leur histoire avec leurs propres mots.',
     shop: 'Boutique',
     forCoops: 'Pour les coopératives',
     join: 'Rejoindre Lbeldi',

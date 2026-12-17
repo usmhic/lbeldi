@@ -49,7 +49,8 @@ export const en = {
     featuredProducts: 'From their hands',
     howTitle: 'Why Lbeldi',
     how1Title: 'Verified, not just listed',
-    how1Body: 'Our team checks every cooperative before it can sell, so you know who you are buying from.',
+    how1Body:
+      'Our team checks every cooperative before it can sell, so you know who you are buying from.',
     how2Title: 'Stories, not just products',
     how2Body: 'Each cooperative shares its region, its members and how its products are made.',
     how3Title: 'Fair to the makers',
@@ -60,9 +61,11 @@ export const en = {
     trust3: 'Secure card payment',
     trust4: 'Shipped in Morocco and abroad',
     categoriesTitle: 'Shop by category',
-    coopsLead: 'Each cooperative tells you who they are, where they work and how they make what they sell.',
+    coopsLead:
+      'Each cooperative tells you who they are, where they work and how they make what they sell.',
     forCoopsTitle: 'Are you a cooperative?',
-    forCoopsBody: 'Tell your story, list your products and sell to buyers in Morocco and around the world. Joining is free.',
+    forCoopsBody:
+      'Tell your story, list your products and sell to buyers in Morocco and around the world. Joining is free.',
     forCoopsCta: 'Join as a cooperative',
   },
   coop: {
@@ -103,7 +106,8 @@ export const en = {
     checkout: 'Checkout',
     remove: 'Remove',
     quantity: 'Quantity',
-    chargedInMad: 'You will be charged {amount} (Moroccan dirham). Other currencies are shown as an estimate.',
+    chargedInMad:
+      'You will be charged {amount} (Moroccan dirham). Other currencies are shown as an estimate.',
     splitNotice: 'Items from different cooperatives ship as separate orders.',
     summary: 'Order summary',
     continueShopping: 'Continue shopping',
@@ -129,9 +133,11 @@ export const en = {
     orderRef: 'Order {ref}',
     signInFirst: 'Sign in to check out.',
     checking: 'Checking your payment…',
-    stillPending: 'We have not received the bank’s answer yet. Your order will update as soon as it arrives.',
+    stillPending:
+      'We have not received the bank’s answer yet. Your order will update as soon as it arrives.',
     failed: 'The payment did not go through. Nothing was charged, and your cart is still here.',
-    securePayment: 'You will pay on the secure page of our Moroccan payment partner (CMI). Your card details never reach Lbeldi.',
+    securePayment:
+      'You will pay on the secure page of our Moroccan payment partner (CMI). Your card details never reach Lbeldi.',
     checkStatus: 'I have paid, check my order',
     payment: 'Payment',
     continueToPayment: 'Continue to payment',
@@ -166,7 +172,8 @@ export const en = {
     products: 'Products',
     orders: 'Orders',
     newProduct: 'New product',
-    pendingBanner: 'Your cooperative is waiting for verification. You can prepare your story and products now; they go live once Lbeldi verifies you.',
+    pendingBanner:
+      'Your cooperative is waiting for verification. You can prepare your story and products now; they go live once Lbeldi verifies you.',
     rejectedBanner: 'Your verification was not approved. Note from the Lbeldi team: {note}',
     name: 'Name',
     city: 'City',
@@ -204,7 +211,8 @@ export const en = {
     filter: 'Show',
   },
   footer: {
-    about: 'Lbeldi helps Moroccan cooperatives sell online, with their story told in their own words.',
+    about:
+      'Lbeldi helps Moroccan cooperatives sell online, with their story told in their own words.',
     shop: 'Shop',
     forCoops: 'For cooperatives',
     join: 'Join Lbeldi',

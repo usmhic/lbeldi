@@ -54,7 +54,10 @@ export interface PaymentProvider {
    * Turns a provider callback into a payment event. Implementations MUST verify
    * the provider's signature and throw when it does not match.
    */
-  parseWebhook(headers: Record<string, string | string[] | undefined>, rawBody: Buffer): Promise<PaymentEvent>;
+  parseWebhook(
+    headers: Record<string, string | string[] | undefined>,
+    rawBody: Buffer,
+  ): Promise<PaymentEvent>;
 }
 
 export const PAYMENT_PROVIDER = Symbol('PAYMENT_PROVIDER');

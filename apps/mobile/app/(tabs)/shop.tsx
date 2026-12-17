@@ -15,7 +15,10 @@ export default function Shop() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      api.products({ category, q: q.trim() || undefined }).then((r) => setProducts(r.items)).catch(() => setProducts([]));
+      api
+        .products({ category, q: q.trim() || undefined })
+        .then((r) => setProducts(r.items))
+        .catch(() => setProducts([]));
     }, 250);
     return () => clearTimeout(timer);
   }, [category, q]);
@@ -38,7 +41,11 @@ export default function Shop() {
             <Icon name="search" size={18} color={colors.muted} />
           </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingBottom: 12 }}
+        >
           {[undefined, ...PRODUCT_CATEGORIES].map((c) => (
             <Pressable
               key={c ?? 'all'}
@@ -54,7 +61,9 @@ export default function Shop() {
                 backgroundColor: category === c ? colors.ink : colors.white,
               }}
             >
-              <Text style={{ color: category === c ? colors.white : colors.ink }}>{c ? t(`categories.${c}`) : t('common.all')}</Text>
+              <Text style={{ color: category === c ? colors.white : colors.ink }}>
+                {c ? t(`categories.${c}`) : t('common.all')}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -73,8 +82,12 @@ export default function Shop() {
               <Pressable accessibilityRole="link" style={[styles.card, { flex: 1 }]}>
                 <Art seed={item.id} style={{ height: 140 }} />
                 <View style={{ padding: 10, gap: 4 }}>
-                  <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>{title}</Text>
-                  <Text style={styles.muted} numberOfLines={1}>{item.cooperative.name}</Text>
+                  <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>
+                    {title}
+                  </Text>
+                  <Text style={styles.muted} numberOfLines={1}>
+                    {item.cooperative.name}
+                  </Text>
                   <Text style={styles.price}>{price(item.priceMad)}</Text>
                 </View>
               </Pressable>

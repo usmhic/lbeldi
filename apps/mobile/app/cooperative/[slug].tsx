@@ -15,10 +15,18 @@ export default function CooperativeScreen() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    api.cooperative(slug).then(setCoop).catch(() => setError(true));
+    api
+      .cooperative(slug)
+      .then(setCoop)
+      .catch(() => setError(true));
   }, [slug]);
 
-  if (error) return <Screen><Text style={[styles.muted, { padding: 24 }]}>{t('common.error')}</Text></Screen>;
+  if (error)
+    return (
+      <Screen>
+        <Text style={[styles.muted, { padding: 24 }]}>{t('common.error')}</Text>
+      </Screen>
+    );
   if (!coop) return <Loading />;
 
   return (
@@ -31,7 +39,8 @@ export default function CooperativeScreen() {
           <VerifiedBadge status={coop.status} />
           <Text style={[styles.body, { fontSize: 17 }]}>{localize(coop.tagline, locale)}</Text>
           <Text style={styles.muted}>
-            {t(`regions.${coop.region}`)}{coop.city ? `, ${coop.city}` : ''}
+            {t(`regions.${coop.region}`)}
+            {coop.city ? `, ${coop.city}` : ''}
             {coop.foundedYear ? ` · ${t('common.founded', { year: coop.foundedYear })}` : ''}
             {coop.memberCount ? ` · ${t('common.members', { count: coop.memberCount })}` : ''}
           </Text>
@@ -42,10 +51,18 @@ export default function CooperativeScreen() {
             </View>
           ) : null}
           {coop.status === 'VERIFIED' && (
-            <Section style={{ marginTop: 12, backgroundColor: colors.majorelleSoft, borderColor: colors.majorelleSoft }}>
+            <Section
+              style={{
+                marginTop: 12,
+                backgroundColor: colors.majorelleSoft,
+                borderColor: colors.majorelleSoft,
+              }}
+            >
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                 <Icon name="shield-checkmark" size={18} color={colors.majorelle} />
-                <Text style={[styles.h2, { fontSize: 16, color: colors.majorelle }]}>{t('coop.verifiedTitle')}</Text>
+                <Text style={[styles.h2, { fontSize: 16, color: colors.majorelle }]}>
+                  {t('coop.verifiedTitle')}
+                </Text>
               </View>
               {(['check1', 'check2', 'check3'] as const).map((k) => (
                 <View key={k} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -58,7 +75,16 @@ export default function CooperativeScreen() {
           {coop.storySections.map((s, i) => (
             <View key={s.id} style={{ marginTop: 18, gap: 6 }}>
               <Art seed={`${coop.slug}-${i}`} style={{ height: 160, borderRadius: 16 }} />
-              <Text style={{ color: colors.clay, fontSize: 12, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'left' }}>
+              <Text
+                style={{
+                  color: colors.clay,
+                  fontSize: 12,
+                  fontWeight: '600',
+                  letterSpacing: 0.6,
+                  textTransform: 'uppercase',
+                  textAlign: 'left',
+                }}
+              >
                 {t('coop.chapter', { n: i + 1 })}
               </Text>
               <Text style={styles.h2}>{localize(s.title, locale)}</Text>
@@ -66,15 +92,27 @@ export default function CooperativeScreen() {
             </View>
           ))}
           {coop.certifications.length > 0 && (
-            <Text style={[styles.muted, { marginTop: 12 }]}>{t('coop.certifications')}: {coop.certifications.join(', ')}</Text>
+            <Text style={[styles.muted, { marginTop: 12 }]}>
+              {t('coop.certifications')}: {coop.certifications.join(', ')}
+            </Text>
           )}
-          <Text style={[styles.h2, { marginTop: 20 }]}>{t('coop.productsBy', { name: coop.name })}</Text>
+          <Text style={[styles.h2, { marginTop: 20 }]}>
+            {t('coop.productsBy', { name: coop.name })}
+          </Text>
           {(coop.products ?? []).map((p) => (
             <Link key={p.id} href={{ pathname: '/product/[id]', params: { id: p.id } }} asChild>
-              <Pressable accessibilityRole="link" style={[styles.card, { flexDirection: 'row', alignItems: 'center', marginBottom: 0 }]}>
+              <Pressable
+                accessibilityRole="link"
+                style={[
+                  styles.card,
+                  { flexDirection: 'row', alignItems: 'center', marginBottom: 0 },
+                ]}
+              >
                 <Art seed={p.id} style={{ width: 90, height: 90 }} />
                 <View style={{ flex: 1, padding: 12, gap: 4 }}>
-                  <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>{localize(p.title, locale)}</Text>
+                  <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>
+                    {localize(p.title, locale)}
+                  </Text>
                   <Text style={styles.price}>{price(p.priceMad)}</Text>
                 </View>
                 <View style={{ paddingHorizontal: 12 }}>

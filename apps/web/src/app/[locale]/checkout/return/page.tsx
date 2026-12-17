@@ -47,7 +47,13 @@ function Return() {
   }, [ready, token, checkoutId]);
 
   const message =
-    status === null ? t('checkout.checking') : status === 'SUCCEEDED' ? t('checkout.success') : status === 'PENDING' ? t('checkout.stillPending') : t('checkout.failed');
+    status === null
+      ? t('checkout.checking')
+      : status === 'SUCCEEDED'
+        ? t('checkout.success')
+        : status === 'PENDING'
+          ? t('checkout.stillPending')
+          : t('checkout.failed');
 
   return (
     <div className="container-page max-w-md py-20 text-center" role="status" aria-live="polite">

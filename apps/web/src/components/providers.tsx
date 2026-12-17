@@ -7,7 +7,15 @@ import {
   type UserDto,
   formatPrice,
 } from '@lbeldi/shared';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { authApi } from '@/lib/api';
 import { type CartLine, addLine, setQuantity } from '@/lib/cart';
 

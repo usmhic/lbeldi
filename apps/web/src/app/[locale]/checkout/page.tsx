@@ -9,7 +9,13 @@ import { useSession, useShop } from '@/components/providers';
 import { Link } from '@/i18n/navigation';
 import { buyerApi } from '@/lib/api';
 
-const FIELDS: { name: keyof Address; required?: boolean; autoComplete: string; ltr?: boolean; wide?: boolean }[] = [
+const FIELDS: {
+  name: keyof Address;
+  required?: boolean;
+  autoComplete: string;
+  ltr?: boolean;
+  wide?: boolean;
+}[] = [
   { name: 'fullName', required: true, autoComplete: 'name', wide: true },
   { name: 'line1', required: true, autoComplete: 'address-line1', wide: true },
   { name: 'line2', autoComplete: 'address-line2', wide: true },
@@ -35,10 +41,18 @@ export default function CheckoutPage() {
     return (
       <div className="container-page py-20">
         <div className="card mx-auto max-w-lg space-y-4 p-10 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-olive-soft text-olive"><Icon name="check" className="h-7 w-7" /></span>
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-olive-soft text-olive">
+            <Icon name="check" className="h-7 w-7" />
+          </span>
           <h1 className="text-2xl font-semibold">{t('checkout.success')}</h1>
-          {done.map((ref) => <p key={ref} className="text-sm text-muted">{t('checkout.orderRef', { ref })}</p>)}
-          <Link href="/orders" className="btn">{t('nav.orders')}</Link>
+          {done.map((ref) => (
+            <p key={ref} className="text-sm text-muted">
+              {t('checkout.orderRef', { ref })}
+            </p>
+          ))}
+          <Link href="/orders" className="btn">
+            {t('nav.orders')}
+          </Link>
         </div>
       </div>
     );
@@ -47,7 +61,9 @@ export default function CheckoutPage() {
     return (
       <div className="container-page py-24 text-center">
         <p className="mb-6 text-lg">{t('checkout.signInFirst')}</p>
-        <Link href={{ pathname: '/login', query: { next: '/checkout' } }} className="btn">{t('nav.login')}</Link>
+        <Link href={{ pathname: '/login', query: { next: '/checkout' } }} className="btn">
+          {t('nav.login')}
+        </Link>
       </div>
     );
   }
@@ -110,8 +126,14 @@ export default function CheckoutPage() {
       <h1 className="h-section mb-6">{t('checkout.title')}</h1>
       <ol className="mb-8 flex items-center gap-3 text-sm" aria-label={t('checkout.title')}>
         {steps.map((label, i) => (
-          <li key={label} className="flex items-center gap-3" aria-current={i === current ? 'step' : undefined}>
-            <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${i <= current ? 'bg-ink text-white' : 'border border-line bg-white text-muted'}`}>
+          <li
+            key={label}
+            className="flex items-center gap-3"
+            aria-current={i === current ? 'step' : undefined}
+          >
+            <span
+              className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${i <= current ? 'bg-ink text-white' : 'border border-line bg-white text-muted'}`}
+            >
               {i < current ? <Icon name="check" className="h-4 w-4" /> : i + 1}
             </span>
             <span className={i === current ? 'font-semibold' : 'text-muted'}>{label}</span>
@@ -119,12 +141,18 @@ export default function CheckoutPage() {
           </li>
         ))}
       </ol>
-      {error && <p role="alert" className="notice mb-6 bg-red-50 text-red-800">{error}</p>}
+      {error && (
+        <p role="alert" className="notice mb-6 bg-red-50 text-red-800">
+          {error}
+        </p>
+      )}
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         {pending ? (
           <section className="card h-fit space-y-5 p-6">
             <h2 className="text-lg font-semibold">{t('checkout.payment')}</h2>
-            <p className="text-2xl font-semibold tabular-nums">{formatMoney(pending.totalMad, 'MAD', locale)}</p>
+            <p className="text-2xl font-semibold tabular-nums">
+              {formatMoney(pending.totalMad, 'MAD', locale)}
+            </p>
             <p className="notice bg-amber-50 text-amber-900">{t('checkout.testNotice')}</p>
             <button type="button" className="btn w-full" disabled={busy} onClick={pay}>
               <Icon name="lock" className="h-4 w-4" />
@@ -139,7 +167,12 @@ export default function CheckoutPage() {
                 <div key={f.name} className={f.wide ? 'sm:col-span-2' : ''}>
                   <label className="label" htmlFor={f.name}>
                     {t(`checkout.${f.name}`)}
-                    {f.required && <span className="text-clay" aria-hidden> *</span>}
+                    {f.required && (
+                      <span className="text-clay" aria-hidden>
+                        {' '}
+                        *
+                      </span>
+                    )}
                   </label>
                   <input
                     id={f.name}
@@ -155,7 +188,9 @@ export default function CheckoutPage() {
                 </div>
               ))}
             </div>
-            <p className={`notice flex gap-3 ${testMode ? 'bg-amber-50 text-amber-900' : 'bg-majorelle-soft text-majorelle'}`}>
+            <p
+              className={`notice flex gap-3 ${testMode ? 'bg-amber-50 text-amber-900' : 'bg-majorelle-soft text-majorelle'}`}
+            >
               <Icon name="lock" className="mt-0.5 h-4 w-4 shrink-0" />
               {testMode ? t('checkout.testNotice') : t('checkout.securePayment')}
             </p>

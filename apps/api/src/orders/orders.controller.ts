@@ -1,5 +1,18 @@
 import { createHash } from 'node:crypto';
-import { All, Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
+import {
+  All,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import {
@@ -72,14 +85,20 @@ export class OrdersController {
   ) {
     if (provider !== this.payments.name) return res.status(404).end();
     const form = await this.orders.hostedForm(checkoutId, lang, sig);
-    const escape = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escape = (v: string) =>
+      v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const inputs = Object.entries(form.fields)
-      .map(([name, value]) => `<input type="hidden" name="${escape(name)}" value="${escape(value)}">`)
+      .map(
+        ([name, value]) => `<input type="hidden" name="${escape(name)}" value="${escape(value)}">`,
+      )
       .join('');
     res
       .status(200)
       .set('Cache-Control', 'no-store')
-      .set('Content-Security-Policy', `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${PAY_PAGE_SCRIPT_HASH}'; form-action ${new URL(form.url).origin}`)
+      .set(
+        'Content-Security-Policy',
+        `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${PAY_PAGE_SCRIPT_HASH}'; form-action ${new URL(form.url).origin}`,
+      )
       .type('html')
       .send(
         `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lbeldi</title></head>` +
@@ -94,7 +113,10 @@ export class OrdersController {
   @All('payments/:provider/return/:checkoutId')
   @ApiExcludeEndpoint()
   paymentReturn(@Param('checkoutId') checkoutId: string, @Res() res: Response) {
-    res.redirect(303, `${this.config.webUrl}/checkout/return?checkout=${encodeURIComponent(checkoutId)}`);
+    res.redirect(
+      303,
+      `${this.config.webUrl}/checkout/return?checkout=${encodeURIComponent(checkoutId)}`,
+    );
   }
 
   @Get('orders')

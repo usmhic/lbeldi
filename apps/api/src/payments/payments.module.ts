@@ -8,7 +8,9 @@ function createProvider(config: AppConfig): PaymentProvider {
   switch (config.paymentProvider) {
     case 'mock':
       if (process.env.NODE_ENV === 'production' && process.env.ALLOW_MOCK_PAYMENTS !== 'true') {
-        throw new Error('The mock payment provider is disabled in production. Configure a real provider.');
+        throw new Error(
+          'The mock payment provider is disabled in production. Configure a real provider.',
+        );
       }
       return new MockPaymentProvider();
     case 'cmi':

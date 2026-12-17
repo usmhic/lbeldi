@@ -36,16 +36,27 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
     http = request(app.getHttpServer());
 
     await prisma.user.create({
-      data: { email: `admin-${run}@test.local`, name: 'Admin', role: 'ADMIN', passwordHash: await bcrypt.hash('password123', 4) },
+      data: {
+        email: `admin-${run}@test.local`,
+        name: 'Admin',
+        role: 'ADMIN',
+        passwordHash: await bcrypt.hash('password123', 4),
+      },
     });
-    adminToken = (await http.post('/auth/login').send({ email: `admin-${run}@test.local`, password: 'password123' })).body.token;
+    adminToken = (
+      await http
+        .post('/auth/login')
+        .send({ email: `admin-${run}@test.local`, password: 'password123' })
+    ).body.token;
   });
 
   afterAll(async () => {
     // Remove everything this run created so the dev database keeps only seed data.
     if (prisma) {
       const users = { email: { endsWith: `-${run}@test.local` } };
-      await prisma.order.deleteMany({ where: { OR: [{ buyer: users }, { cooperative: { owner: users } }] } });
+      await prisma.order.deleteMany({
+        where: { OR: [{ buyer: users }, { cooperative: { owner: users } }] },
+      });
       await prisma.checkout.deleteMany({ where: { buyer: users } });
       await prisma.cooperative.deleteMany({ where: { owner: users } });
       await prisma.user.deleteMany({ where: users });
@@ -80,10 +91,16 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
   });
 
   it('rejects bad input and enforces roles', async () => {
-    expect((await http.post('/auth/register').send({ email: 'not-an-email', password: 'x' })).status).toBe(400);
+    expect(
+      (await http.post('/auth/register').send({ email: 'not-an-email', password: 'x' })).status,
+    ).toBe(400);
     expect((await http.get('/orders')).status).toBe(401);
-    expect((await http.get('/me/products').set('Authorization', `Bearer ${buyerToken}`)).status).toBe(403);
-    expect((await http.get('/admin/cooperatives').set('Authorization', `Bearer ${coopToken}`)).status).toBe(403);
+    expect(
+      (await http.get('/me/products').set('Authorization', `Bearer ${buyerToken}`)).status,
+    ).toBe(403);
+    expect(
+      (await http.get('/admin/cooperatives').set('Authorization', `Bearer ${coopToken}`)).status,
+    ).toBe(403);
   });
 
   it('lets the cooperative tell its story and list a product before verification', async () => {
@@ -100,14 +117,23 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
     const product = await http
       .post('/me/products')
       .set('Authorization', `Bearer ${coopToken}`)
-      .send({ title: { en: 'Test honey' }, category: 'honey', priceMad: 10000, stock: 5, status: 'ACTIVE' });
+      .send({
+        title: { en: 'Test honey' },
+        category: 'honey',
+        priceMad: 10000,
+        stock: 5,
+        status: 'ACTIVE',
+      });
     expect(product.status).toBe(201);
     productId = product.body.id;
   });
 
   it('hides unverified cooperatives from the public but lets the owner preview', async () => {
     expect((await http.get(`/cooperatives/${coopSlug}`)).status).toBe(404);
-    expect((await http.get(`/cooperatives/${coopSlug}`).set('Authorization', `Bearer ${coopToken}`)).status).toBe(200);
+    expect(
+      (await http.get(`/cooperatives/${coopSlug}`).set('Authorization', `Bearer ${coopToken}`))
+        .status,
+    ).toBe(200);
     const list = await http.get(`/products?cooperative=${coopSlug}`);
     expect(list.body.total).toBe(0);
   });
@@ -130,7 +156,11 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
     const checkout = await http
       .post('/checkout')
       .set('Authorization', `Bearer ${buyerToken}`)
-      .send({ items: [{ productId, quantity: 2 }], shippingAddress: address, displayCurrency: 'EUR' });
+      .send({
+        items: [{ productId, quantity: 2 }],
+        shippingAddress: address,
+        displayCurrency: 'EUR',
+      });
     expect(checkout.status).toBe(201);
     expect(checkout.body.totalMad).toBe(20000);
     expect(checkout.body.payment.type).toBe('confirm');
@@ -152,7 +182,10 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
       .send({ status: 'DELIVERED' });
     expect(bad.status).toBe(400);
 
-    await http.patch(`/me/orders/${orderId}`).set('Authorization', `Bearer ${coopToken}`).send({ status: 'PROCESSING' });
+    await http
+      .patch(`/me/orders/${orderId}`)
+      .set('Authorization', `Bearer ${coopToken}`)
+      .send({ status: 'PROCESSING' });
     const shipped = await http
       .patch(`/me/orders/${orderId}`)
       .set('Authorization', `Bearer ${coopToken}`)
@@ -160,7 +193,11 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
     expect(shipped.body.status).toBe('SHIPPED');
 
     const mine = await http.get('/orders').set('Authorization', `Bearer ${buyerToken}`);
-    expect(mine.body[0]).toMatchObject({ id: orderId, status: 'SHIPPED', trackingNumber: 'RR123456789MA' });
+    expect(mine.body[0]).toMatchObject({
+      id: orderId,
+      status: 'SHIPPED',
+      trackingNumber: 'RR123456789MA',
+    });
   });
 
   it('refuses to sell more than the stock', async () => {
@@ -172,7 +209,10 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
   });
 
   it('releases stock when a payment fails', async () => {
-    await http.patch(`/me/products/${productId}`).set('Authorization', `Bearer ${coopToken}`).send({ priceMad: 10013 });
+    await http
+      .patch(`/me/products/${productId}`)
+      .set('Authorization', `Bearer ${coopToken}`)
+      .send({ priceMad: 10013 });
     const checkout = await http
       .post('/checkout')
       .set('Authorization', `Bearer ${buyerToken}`)

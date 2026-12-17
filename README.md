@@ -4,13 +4,13 @@ A marketplace for Moroccan cooperatives (تعاونيات / coopératives). Each
 
 ## Stack, and why
 
-| Part | Tech | Why |
-| --- | --- | --- |
-| Monorepo | pnpm workspaces + Turborepo | One install, shared types and code across API, web and mobile |
-| Shared | TypeScript + zod (`packages/shared`) | Validation schemas, currency maths, translations (en/fr/es/ar) used by every app |
-| API | NestJS + Prisma + PostgreSQL | Widely used, structured TypeScript backend; Prisma gives typed queries and migrations |
-| Web | React, with Next.js (App Router) + next-intl + Tailwind | Next.js is the standard React framework: server-rendered pages are good for SEO and fast story pages; next-intl handles locales and RTL |
-| Mobile | Expo (React Native) + expo-router | Renders real native views on Android and iOS from one codebase; native tab bar and stack navigation, system icons, keyboard and autofill hints, and the system browser sheet for card payments |
+| Part     | Tech                                                    | Why                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo | pnpm workspaces + Turborepo                             | One install, shared types and code across API, web and mobile                                                                                                                                  |
+| Shared   | TypeScript + zod (`packages/shared`)                    | Validation schemas, currency maths, translations (en/fr/es/ar) used by every app                                                                                                               |
+| API      | NestJS + Prisma + PostgreSQL                            | Widely used, structured TypeScript backend; Prisma gives typed queries and migrations                                                                                                          |
+| Web      | React, with Next.js (App Router) + next-intl + Tailwind | Next.js is the standard React framework: server-rendered pages are good for SEO and fast story pages; next-intl handles locales and RTL                                                        |
+| Mobile   | Expo (React Native) + expo-router                       | Renders real native views on Android and iOS from one codebase; native tab bar and stack navigation, system icons, keyboard and autofill hints, and the system browser sheet for card payments |
 
 ## What's in it
 
@@ -57,14 +57,14 @@ pnpm dev:mobile
 
 ### Demo accounts
 
-All use the password `lbeldi123`. The seeded cooperatives are fictional.
+They share one password: the value of `SEED_DEMO_PASSWORD` in `apps/api/.env`, or a random one that `pnpm db:seed` prints. The seeded cooperatives are fictional.
 
-| Email | Role |
-| --- | --- |
-| admin@lbeldi.test | Admin |
-| buyer@lbeldi.test | Buyer |
-| tamount@lbeldi.test | Owner of a verified argan cooperative |
-| azilal@lbeldi.test | Owner of a verified weaving cooperative |
+| Email                | Role                                                  |
+| -------------------- | ----------------------------------------------------- |
+| admin@lbeldi.test    | Admin                                                 |
+| buyer@lbeldi.test    | Buyer                                                 |
+| tamount@lbeldi.test  | Owner of a verified argan cooperative                 |
+| azilal@lbeldi.test   | Owner of a verified weaving cooperative               |
 | imilchil@lbeldi.test | Owner of a honey cooperative waiting for verification |
 
 ### Tests

@@ -26,7 +26,11 @@ export function isCurrency(value: unknown): value is Currency {
 }
 
 /** Convert an amount in MAD centimes to minor units (cents) of another currency. */
-export function convertFromMad(amountMadMinor: number, to: Currency, rates: ExchangeRates = DEFAULT_RATES): number {
+export function convertFromMad(
+  amountMadMinor: number,
+  to: Currency,
+  rates: ExchangeRates = DEFAULT_RATES,
+): number {
   if (to === 'MAD') return amountMadMinor;
   const rate = rates[to];
   if (!(rate > 0)) throw new Error(`No exchange rate for ${to}`);
@@ -40,7 +44,11 @@ const INTL_LOCALE: Record<Locale, string> = {
   ar: 'ar-MA',
 };
 
-export function formatMoney(amountMinor: number, currency: Currency, locale: Locale = 'en'): string {
+export function formatMoney(
+  amountMinor: number,
+  currency: Currency,
+  locale: Locale = 'en',
+): string {
   return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: 'currency',
     currency,

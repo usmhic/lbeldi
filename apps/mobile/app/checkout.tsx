@@ -2,7 +2,14 @@ import { type Address, type CheckoutResponse, formatMoney, localize } from '@lbe
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, type TextInputProps, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  type TextInputProps,
+  View,
+} from 'react-native';
 import { api } from '@/api';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
@@ -11,12 +18,34 @@ import { Button, Field, Icon, Notice, Screen, Section, styles } from '@/ui';
 /** Native keyboard and autofill hints for each address field. */
 const FIELDS: { key: keyof Address; required?: boolean; input: TextInputProps }[] = [
   { key: 'fullName', required: true, input: { autoComplete: 'name', textContentType: 'name' } },
-  { key: 'line1', required: true, input: { autoComplete: 'address-line1', textContentType: 'streetAddressLine1' } },
+  {
+    key: 'line1',
+    required: true,
+    input: { autoComplete: 'address-line1', textContentType: 'streetAddressLine1' },
+  },
   { key: 'line2', input: { autoComplete: 'address-line2', textContentType: 'streetAddressLine2' } },
-  { key: 'city', required: true, input: { autoComplete: 'postal-address-locality', textContentType: 'addressCity' } },
-  { key: 'postalCode', input: { autoComplete: 'postal-code', textContentType: 'postalCode', keyboardType: 'number-pad' } },
-  { key: 'country', required: true, input: { autoCapitalize: 'characters', maxLength: 2, autoCorrect: false } },
-  { key: 'phone', input: { autoComplete: 'tel', textContentType: 'telephoneNumber', keyboardType: 'phone-pad' } },
+  {
+    key: 'city',
+    required: true,
+    input: { autoComplete: 'postal-address-locality', textContentType: 'addressCity' },
+  },
+  {
+    key: 'postalCode',
+    input: {
+      autoComplete: 'postal-code',
+      textContentType: 'postalCode',
+      keyboardType: 'number-pad',
+    },
+  },
+  {
+    key: 'country',
+    required: true,
+    input: { autoCapitalize: 'characters', maxLength: 2, autoCorrect: false },
+  },
+  {
+    key: 'phone',
+    input: { autoComplete: 'tel', textContentType: 'telephoneNumber', keyboardType: 'phone-pad' },
+  },
 ];
 
 type Outcome = { kind: 'pending' } | { kind: 'failed' } | null;
@@ -37,7 +66,11 @@ export default function Checkout() {
       <Screen>
         <View style={{ padding: 24, gap: 16 }}>
           <Text style={styles.body}>{t('checkout.signInFirst')}</Text>
-          <Button title={t('nav.login')} icon="log-in-outline" onPress={() => router.push('/login')} />
+          <Button
+            title={t('nav.login')}
+            icon="log-in-outline"
+            onPress={() => router.push('/login')}
+          />
         </View>
       </Screen>
     );
@@ -49,7 +82,11 @@ export default function Checkout() {
         <View style={{ padding: 24, gap: 16, alignItems: 'center' }}>
           <Icon name="checkmark-circle" size={56} color={colors.olive} />
           <Text style={[styles.h2, { textAlign: 'center' }]}>{t('checkout.success')}</Text>
-          {done.map((ref) => <Text key={ref} style={styles.muted}>{t('checkout.orderRef', { ref })}</Text>)}
+          {done.map((ref) => (
+            <Text key={ref} style={styles.muted}>
+              {t('checkout.orderRef', { ref })}
+            </Text>
+          ))}
           <View style={{ alignSelf: 'stretch' }}>
             <Button title={t('nav.orders')} onPress={() => router.replace('/orders')} />
           </View>
@@ -95,7 +132,10 @@ export default function Checkout() {
       if (result.payment.type === 'redirect' && result.payment.url) {
         // The bank's page opens in the system browser sheet (Safari View Controller or Chrome Custom Tabs),
         // so card details are typed on the gateway's own page, never in the app.
-        const browser = await WebBrowser.openBrowserAsync(result.payment.url, { dismissButtonStyle: 'done', enableBarCollapsing: true });
+        const browser = await WebBrowser.openBrowserAsync(result.payment.url, {
+          dismissButtonStyle: 'done',
+          enableBarCollapsing: true,
+        });
         setBusy(false);
         if (browser.type !== 'opened') await check(result);
       }
@@ -110,10 +150,18 @@ export default function Checkout() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={{ padding: 16, gap: 16 }}
+          keyboardShouldPersistTaps="handled"
+        >
           {error && <Notice tone="danger" icon="alert-circle-outline" text={error} />}
-          {outcome?.kind === 'failed' && <Notice tone="danger" icon="close-circle-outline" text={t('checkout.failed')} />}
+          {outcome?.kind === 'failed' && (
+            <Notice tone="danger" icon="close-circle-outline" text={t('checkout.failed')} />
+          )}
 
           <Section title={t('cart.summary')}>
             {cart.map((line) => (
@@ -127,7 +175,9 @@ export default function Checkout() {
             <View style={{ height: 1, backgroundColor: colors.line }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={[styles.h2, { fontSize: 17 }]}>{t('cart.total')}</Text>
-              <Text style={[styles.h2, { fontSize: 17 }]}>{formatMoney(pending?.totalMad ?? total, 'MAD', locale)}</Text>
+              <Text style={[styles.h2, { fontSize: 17 }]}>
+                {formatMoney(pending?.totalMad ?? total, 'MAD', locale)}
+              </Text>
             </View>
           </Section>
 
@@ -136,18 +186,38 @@ export default function Checkout() {
               {testMode ? (
                 <>
                   <Notice tone="warning" icon="flask-outline" text={t('checkout.testNotice')} />
-                  <Button title={t('checkout.payNow')} icon="lock-closed-outline" busy={busy} onPress={() => void check(pending)} />
+                  <Button
+                    title={t('checkout.payNow')}
+                    icon="lock-closed-outline"
+                    busy={busy}
+                    onPress={() => void check(pending)}
+                  />
                 </>
               ) : (
                 <>
-                  <Notice tone="info" icon="lock-closed-outline" text={t('checkout.securePayment')} />
-                  {outcome?.kind === 'pending' && <Notice tone="warning" icon="time-outline" text={t('checkout.stillPending')} />}
-                  <Button title={t('checkout.checkStatus')} icon="refresh-outline" busy={busy} onPress={() => void check(pending)} />
+                  <Notice
+                    tone="info"
+                    icon="lock-closed-outline"
+                    text={t('checkout.securePayment')}
+                  />
+                  {outcome?.kind === 'pending' && (
+                    <Notice tone="warning" icon="time-outline" text={t('checkout.stillPending')} />
+                  )}
+                  <Button
+                    title={t('checkout.checkStatus')}
+                    icon="refresh-outline"
+                    busy={busy}
+                    onPress={() => void check(pending)}
+                  />
                   {pending.payment.url ? (
                     <Button
                       title={t('checkout.continueToPayment')}
                       variant="ghost"
-                      onPress={() => void WebBrowser.openBrowserAsync(pending.payment.url!).then(() => check(pending))}
+                      onPress={() =>
+                        void WebBrowser.openBrowserAsync(pending.payment.url!).then(() =>
+                          check(pending),
+                        )
+                      }
                     />
                   ) : null}
                 </>

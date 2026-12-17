@@ -25,9 +25,14 @@ export function LocalizedField({
           placeholder: LOCALE_LABELS[locale],
           className: 'input',
           value: value[locale] ?? '',
-          onChange: (e: { target: { value: string } }) => onChange({ ...value, [locale]: e.target.value }),
+          onChange: (e: { target: { value: string } }) =>
+            onChange({ ...value, [locale]: e.target.value }),
         };
-        return multiline ? <textarea key={locale} rows={4} {...common} /> : <input key={locale} {...common} />;
+        return multiline ? (
+          <textarea key={locale} rows={4} {...common} />
+        ) : (
+          <input key={locale} {...common} />
+        );
       })}
     </fieldset>
   );

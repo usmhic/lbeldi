@@ -3,11 +3,18 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: lbeldi
-      POSTGRES_PASSWORD: lbeldi
       POSTGRES_DB: lbeldi
+      # Local development only: no password, and the port is published on 127.0.0.1 only.
+      # Use a managed database or a strong password in any shared or production setup.
+      POSTGRES_HOST_AUTH_METHOD: trust
     ports:
-      - "5432:5432"
+      - '127.0.0.1:5432:5432'
     volumes:
       - lbeldi-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lbeldi -d lbeldi']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 volumes:
   lbeldi-db:

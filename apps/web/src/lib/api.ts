@@ -32,9 +32,17 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: string; body?: unknown; token?: string | null; revalidate?: number | false };
+type Options = {
+  method?: string;
+  body?: unknown;
+  token?: string | null;
+  revalidate?: number | false;
+};
 
-export async function api<T>(path: string, { method = 'GET', body, token, revalidate = false }: Options = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  { method = 'GET', body, token, revalidate = false }: Options = {},
+): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method,
     headers: {
@@ -42,13 +50,16 @@ export async function api<T>(path: string, { method = 'GET', body, token, revali
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-    ...(method === 'GET' && revalidate !== false ? { next: { revalidate } } : { cache: 'no-store' as const }),
+    ...(method === 'GET' && revalidate !== false
+      ? { next: { revalidate } }
+      : { cache: 'no-store' as const }),
   });
   if (!res.ok) {
     let message = res.statusText;
     try {
       const data = (await res.json()) as { message?: string | string[] };
-      if (data.message) message = Array.isArray(data.message) ? data.message.join(', ') : data.message;
+      if (data.message)
+        message = Array.isArray(data.message) ? data.message.join(', ') : data.message;
     } catch {
       /* not JSON */
     }
@@ -58,7 +69,9 @@ export async function api<T>(path: string, { method = 'GET', body, token, revali
 }
 
 const qs = (params: Record<string, string | undefined>) => {
-  const search = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => Boolean(e[1])));
+  const search = new URLSearchParams(
+    Object.entries(params).filter((e): e is [string, string] => Boolean(e[1])),
+  );
   const s = search.toString();
   return s ? `?${s}` : '';
 };
@@ -68,10 +81,15 @@ export const publicApi = {
   cooperatives: (params: { region?: string; q?: string } = {}) =>
     api<Paginated<CooperativeSummaryDto>>(`/cooperatives${qs(params)}`, { revalidate: 60 }),
   cooperative: (slug: string, token?: string | null) =>
-    api<CooperativeDto>(`/cooperatives/${encodeURIComponent(slug)}`, { token, revalidate: token ? false : 60 }),
-  products: (params: { q?: string; category?: string; cooperative?: string; region?: string } = {}) =>
-    api<Paginated<ProductDto>>(`/products${qs(params)}`, { revalidate: 60 }),
-  product: (id: string) => api<ProductDto>(`/products/${encodeURIComponent(id)}`, { revalidate: 60 }),
+    api<CooperativeDto>(`/cooperatives/${encodeURIComponent(slug)}`, {
+      token,
+      revalidate: token ? false : 60,
+    }),
+  products: (
+    params: { q?: string; category?: string; cooperative?: string; region?: string } = {},
+  ) => api<Paginated<ProductDto>>(`/products${qs(params)}`, { revalidate: 60 }),
+  product: (id: string) =>
+    api<ProductDto>(`/products/${encodeURIComponent(id)}`, { revalidate: 60 }),
 };
 
 export const authApi = {
@@ -81,9 +99,13 @@ export const authApi = {
 };
 
 export const buyerApi = {
-  checkout: (token: string, body: CheckoutInput) => api<CheckoutResponse>('/checkout', { method: 'POST', body, token }),
+  checkout: (token: string, body: CheckoutInput) =>
+    api<CheckoutResponse>('/checkout', { method: 'POST', body, token }),
   confirm: (token: string, id: string) =>
-    api<{ status: string; orders: OrderDto[] }>(`/checkout/${id}/confirm`, { method: 'POST', token }),
+    api<{ status: string; orders: OrderDto[] }>(`/checkout/${id}/confirm`, {
+      method: 'POST',
+      token,
+    }),
   orders: (token: string) => api<OrderDto[]>('/orders', { token }),
 };
 
@@ -111,8 +133,11 @@ export const adminApi = {
   review: (token: string, id: string, body: ReviewCooperativeInput) =>
     api<CooperativeDto>(`/admin/cooperatives/${id}/review`, { method: 'POST', body, token }),
   stats: (token: string) =>
-    api<{ verifiedCooperatives: number; pendingCooperatives: number; activeProducts: number; paidOrders: number; salesMad: number }>(
-      '/admin/stats',
-      { token },
-    ),
+    api<{
+      verifiedCooperatives: number;
+      pendingCooperatives: number;
+      activeProducts: number;
+      paidOrders: number;
+      salesMad: number;
+    }>('/admin/stats', { token }),
 };

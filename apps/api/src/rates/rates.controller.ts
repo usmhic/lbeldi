@@ -13,7 +13,12 @@ export class RatesController {
   /** Display rates. Swap for a live FX feed later; charges stay in MAD. */
   @Get('rates')
   rates(): RatesResponse {
-    return { base: 'MAD', paymentProvider: this.config.paymentProvider, rates: this.config.rates, updatedAt: startedAt };
+    return {
+      base: 'MAD',
+      paymentProvider: this.config.paymentProvider,
+      rates: this.config.rates,
+      updatedAt: startedAt,
+    };
   }
 
   @Get('health')

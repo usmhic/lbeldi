@@ -10,7 +10,10 @@ export function slugify(input: string): string {
 }
 
 /** Appends -2, -3… until isTaken returns false. */
-export async function uniqueSlug(base: string, isTaken: (slug: string) => Promise<boolean>): Promise<string> {
+export async function uniqueSlug(
+  base: string,
+  isTaken: (slug: string) => Promise<boolean>,
+): Promise<string> {
   let candidate = base;
   for (let i = 2; await isTaken(candidate); i++) candidate = `${base}-${i}`;
   return candidate;

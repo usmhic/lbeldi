@@ -24,7 +24,10 @@ export function parseRates(raw: string | undefined): ExchangeRates {
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const jwtSecret = env.JWT_SECRET ?? '';
-  if (env.NODE_ENV === 'production' && (jwtSecret.length < 32 || jwtSecret === 'change-me-in-production')) {
+  if (
+    env.NODE_ENV === 'production' &&
+    (jwtSecret.length < 32 || jwtSecret === 'change-me-in-production')
+  ) {
     throw new Error('Set JWT_SECRET to a long random value in production.');
   }
   return {

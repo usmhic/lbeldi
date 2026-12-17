@@ -1,4 +1,11 @@
-import type { CooperativeStatus, OrderStatus, ProductCategory, ProductStatus, Region, Role } from './catalog';
+import type {
+  CooperativeStatus,
+  OrderStatus,
+  ProductCategory,
+  ProductStatus,
+  Region,
+  Role,
+} from './catalog';
 import type { Currency, ExchangeRates } from './currency';
 import type { LocalizedText } from './locales';
 import type { Address } from './schemas';

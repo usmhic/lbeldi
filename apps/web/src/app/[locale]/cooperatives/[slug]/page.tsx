@@ -31,9 +31,16 @@ export default async function CooperativePage({ params }: { params: Params }) {
   const [coop, t, format] = await Promise.all([load(slug), getTranslations(), getFormatter()]);
   const story = localize(coop.story, locale);
   const facts = [
-    { label: t('coop.region'), value: `${t(`regions.${coop.region}`)}${coop.city ? `, ${coop.city}` : ''}` },
-    coop.foundedYear ? { label: t('dashboard.foundedYear'), value: String(coop.foundedYear) } : null,
-    coop.memberCount ? { label: t('dashboard.memberCount'), value: String(coop.memberCount) } : null,
+    {
+      label: t('coop.region'),
+      value: `${t(`regions.${coop.region}`)}${coop.city ? `, ${coop.city}` : ''}`,
+    },
+    coop.foundedYear
+      ? { label: t('dashboard.foundedYear'), value: String(coop.foundedYear) }
+      : null,
+    coop.memberCount
+      ? { label: t('dashboard.memberCount'), value: String(coop.memberCount) }
+      : null,
   ].filter((f): f is { label: string; value: string } => f !== null);
 
   return (
@@ -45,9 +52,15 @@ export default async function CooperativePage({ params }: { params: Params }) {
           <div className="absolute inset-x-0 bottom-0 space-y-3 p-6 text-white md:p-10">
             <div className="flex flex-wrap items-center gap-2">
               <VerifiedBadge status={coop.status} />
-              {coop.womenLed && <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-clay">{t('common.womenLed')}</span>}
+              {coop.womenLed && (
+                <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-clay">
+                  {t('common.womenLed')}
+                </span>
+              )}
             </div>
-            <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">{coop.name}</h1>
+            <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">
+              {coop.name}
+            </h1>
             <p className="max-w-2xl text-lg text-white/90">{localize(coop.tagline, locale)}</p>
           </div>
         </div>
@@ -62,7 +75,9 @@ export default async function CooperativePage({ params }: { params: Params }) {
       </header>
 
       {coop.status !== 'VERIFIED' && (
-        <p className="container-page mt-6"><span className="notice block bg-amber-50 text-amber-900">{t('coop.pendingNotice')}</span></p>
+        <p className="container-page mt-6">
+          <span className="notice block bg-amber-50 text-amber-900">{t('coop.pendingNotice')}</span>
+        </p>
       )}
 
       <div className="container-page grid gap-12 py-12 lg:grid-cols-[1fr_320px]">
@@ -70,7 +85,9 @@ export default async function CooperativePage({ params }: { params: Params }) {
           {story && (
             <section className="space-y-4">
               <p className="eyebrow">{t('coop.ourStory')}</p>
-              <p className="font-serif text-2xl leading-relaxed whitespace-pre-line md:text-[28px]">{story}</p>
+              <p className="font-serif text-2xl leading-relaxed whitespace-pre-line md:text-[28px]">
+                {story}
+              </p>
             </section>
           )}
           {coop.storySections.map((section, i) => (
@@ -83,8 +100,12 @@ export default async function CooperativePage({ params }: { params: Params }) {
               />
               <div className="space-y-3">
                 <p className="eyebrow">{t('coop.chapter', { n: i + 1 })}</p>
-                <h2 className="font-serif text-2xl font-semibold">{localize(section.title, locale)}</h2>
-                <p className="leading-relaxed whitespace-pre-line text-muted">{localize(section.body, locale)}</p>
+                <h2 className="font-serif text-2xl font-semibold">
+                  {localize(section.title, locale)}
+                </h2>
+                <p className="leading-relaxed whitespace-pre-line text-muted">
+                  {localize(section.body, locale)}
+                </p>
               </div>
             </section>
           ))}
@@ -107,7 +128,9 @@ export default async function CooperativePage({ params }: { params: Params }) {
               </ul>
               {coop.verifiedAt && (
                 <p className="text-xs text-muted">
-                  {t('coop.verifiedNote', { date: format.dateTime(new Date(coop.verifiedAt), { dateStyle: 'long' }) })}
+                  {t('coop.verifiedNote', {
+                    date: format.dateTime(new Date(coop.verifiedAt), { dateStyle: 'long' }),
+                  })}
                 </p>
               )}
             </div>
@@ -117,7 +140,12 @@ export default async function CooperativePage({ params }: { params: Params }) {
               <h2 className="font-semibold">{t('coop.certifications')}</h2>
               <ul className="flex flex-wrap gap-2">
                 {coop.certifications.map((c) => (
-                  <li key={c} className="rounded-full bg-olive-soft px-3 py-1 text-xs font-medium text-olive">{c}</li>
+                  <li
+                    key={c}
+                    className="rounded-full bg-olive-soft px-3 py-1 text-xs font-medium text-olive"
+                  >
+                    {c}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -125,8 +153,16 @@ export default async function CooperativePage({ params }: { params: Params }) {
           {(coop.contactEmail || coop.phone) && (
             <div className="card space-y-2 p-6 text-sm">
               <h2 className="font-semibold">{t('coop.contact')}</h2>
-              {coop.contactEmail && <p dir="ltr" className="text-start text-muted">{coop.contactEmail}</p>}
-              {coop.phone && <p dir="ltr" className="text-start text-muted">{coop.phone}</p>}
+              {coop.contactEmail && (
+                <p dir="ltr" className="text-start text-muted">
+                  {coop.contactEmail}
+                </p>
+              )}
+              {coop.phone && (
+                <p dir="ltr" className="text-start text-muted">
+                  {coop.phone}
+                </p>
+              )}
             </div>
           )}
         </aside>
@@ -136,7 +172,13 @@ export default async function CooperativePage({ params }: { params: Params }) {
         <h2 className="h-section">{t('coop.productsBy', { name: coop.name })}</h2>
         {coop.products?.length ? (
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
-            {coop.products.map((p) => <ProductCard key={p.id} product={{ ...p, cooperative: { ...p.cooperative, status: coop.status } }} locale={locale} />)}
+            {coop.products.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={{ ...p, cooperative: { ...p.cooperative, status: coop.status } }}
+                locale={locale}
+              />
+            ))}
           </div>
         ) : (
           <p className="text-muted">{t('coop.noProducts')}</p>
