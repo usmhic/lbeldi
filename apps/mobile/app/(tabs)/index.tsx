@@ -52,7 +52,7 @@ export default function Discover() {
         renderItem={({ item }) => (
           <Link href={{ pathname: '/cooperative/[slug]', params: { slug: item.slug } }} asChild>
             <Pressable accessibilityRole="link" style={styles.card}>
-              <Art seed={item.slug} style={{ height: 150 }} />
+              <Art seed={item.slug} src={item.coverUrl} style={{ height: 150 }} />
               <View style={{ padding: 14, gap: 6 }}>
                 <Text style={styles.h2}>{item.name}</Text>
                 <VerifiedBadge status={item.status} />

@@ -12,6 +12,18 @@ All notable changes to this project are documented here. The format follows
 - ESLint and Prettier for the whole monorepo (`pnpm lint`, `pnpm format`, `pnpm check`).
 - CI runs lint, format check, typecheck, tests, builds and a mobile bundle on every pull request and
   on pushes to `dev` and `main`. Dependabot keeps dependencies and actions up to date.
+- Photo uploads: cooperatives add a logo, a cover, chapter photos and up to ten photos per product
+  from their dashboard. The API re-encodes every upload to WebP, caps it at 2000 px and strips
+  location and camera data (`POST /uploads`, stored under `UPLOAD_DIR`).
+- Email notifications in the recipient's language: order confirmed and shipped for buyers, new paid
+  order for cooperatives, verification decisions for cooperatives. Emails are logged by default and
+  sent over SMTP with `MAIL_TRANSPORT=smtp` and `SMTP_URL`.
+- `GET /health` reports API and database status for load balancers and container health checks.
+- Rate limiting (`RATE_LIMIT` per minute per address, stricter `AUTH_RATE_LIMIT` on sign-in and
+  registration), security headers and a 1 MB JSON body limit.
+- Users and checkouts remember their language (`locale`), sent by the website and the app.
+- The mobile app shows cooperative photos with a swipeable product gallery, and has an app icon.
+- The website has a favicon and Apple touch icon, and shows a cooperative's logo on its page.
 
 ### Changed
 
@@ -21,6 +33,9 @@ All notable changes to this project are documented here. The format follows
   `127.0.0.1`. The default `DATABASE_URL` is now `postgresql://lbeldi@localhost:5432/lbeldi`.
   If you already have a database volume from an earlier version, keep the password in your
   `DATABASE_URL` (`postgresql://lbeldi:lbeldi@…`) or recreate the volume with `docker compose down -v`.
+- The cooperative dashboard is split into smaller components, its tabs work with the keyboard and
+  screen readers, and its forms report errors.
+- Moving an order to a new status is now safe against two people updating it at once.
 
 ## [0.1.0] - 2026-12-17
 

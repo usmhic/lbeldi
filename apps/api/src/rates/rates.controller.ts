@@ -20,9 +20,4 @@ export class RatesController {
       updatedAt: startedAt,
     };
   }
-
-  @Get('health')
-  health() {
-    return { ok: true };
-  }
 }

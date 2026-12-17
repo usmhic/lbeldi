@@ -26,6 +26,7 @@ import {
   type PaymentOutcome,
   type PaymentProvider,
 } from '../payments/payment-provider.js';
+import { NotificationsService } from '../mail/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const orderInclude = { items: true, cooperative: true } satisfies Prisma.OrderInclude;
@@ -40,6 +41,7 @@ export class OrdersService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(PAYMENT_PROVIDER) private readonly payments: PaymentProvider,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -87,6 +89,7 @@ export class OrdersService {
           buyerId: user.id,
           totalMad,
           displayCurrency: input.displayCurrency,
+          locale: input.locale ?? buyer.locale,
           provider: this.payments.name,
         },
       });
@@ -204,29 +207,34 @@ export class OrdersService {
     return { status: updated.paymentStatus, orders: orders.map(toOrderDto) };
   }
 
-  /** Idempotent: a repeated webhook or confirm does nothing once the payment is settled. */
+  /**
+   * Idempotent: a repeated webhook or confirm does nothing once the payment is settled.
+   * Emails go out once, after the transaction that settled the payment has committed.
+   */
   async applyPaymentOutcome(providerRef: string, outcome: PaymentOutcome): Promise<void> {
     if (outcome === 'PENDING') return;
-    await this.prisma.$transaction(async (tx) => {
+    const paidCheckoutId = await this.prisma.$transaction(async (tx) => {
       const settled = await tx.checkout.updateMany({
         where: { providerRef, paymentStatus: 'PENDING' },
         data: { paymentStatus: outcome },
       });
-      if (settled.count === 0) return;
+      if (settled.count === 0) return null;
       const checkout = await tx.checkout.findUniqueOrThrow({ where: { providerRef } });
       if (outcome === 'SUCCEEDED') {
         await tx.order.updateMany({
           where: { checkoutId: checkout.id, status: 'PENDING_PAYMENT' },
           data: { status: 'PAID' },
         });
-        return;
+        return checkout.id;
       }
       const orders = await tx.order.findMany({
         where: { checkoutId: checkout.id },
         include: { items: true },
       });
       for (const order of orders) await this.cancelAndRestock(tx, order.id, order.items);
+      return null;
     });
+    if (paidCheckoutId) void this.notifications.checkoutPaid(paidCheckoutId);
   }
 
   async listForBuyer(user: AuthUser): Promise<OrderDto[]> {
@@ -273,15 +281,19 @@ export class OrdersService {
         await this.cancelAndRestock(tx, order.id, order.items);
         // A real provider integration would issue the refund here.
       } else {
-        await tx.order.update({
-          where: { id: order.id },
+        // Only move from the status we checked, so two quick clicks can't skip a step.
+        const moved = await tx.order.updateMany({
+          where: { id: order.id, status: order.status },
           data: {
             status: input.status,
             ...(input.trackingNumber ? { trackingNumber: input.trackingNumber } : {}),
           },
         });
+        if (moved.count === 0)
+          throw new ConflictException('This order changed. Reload and try again.');
       }
     });
+    if (input.status === 'SHIPPED') void this.notifications.orderShipped(order.id);
     const updated = await this.prisma.order.findUniqueOrThrow({
       where: { id: orderId },
       include: { ...orderInclude, buyer: { select: { name: true, email: true } } },

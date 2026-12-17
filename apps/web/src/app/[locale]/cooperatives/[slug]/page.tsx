@@ -58,9 +58,19 @@ export default async function CooperativePage({ params }: { params: Params }) {
                 </span>
               )}
             </div>
-            <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">
-              {coop.name}
-            </h1>
+            <div className="flex items-center gap-4">
+              {coop.logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- uploaded or external image
+                <img
+                  src={coop.logoUrl}
+                  alt=""
+                  className="h-14 w-14 shrink-0 rounded-2xl bg-white object-cover ring-2 ring-white/80 md:h-16 md:w-16"
+                />
+              )}
+              <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">
+                {coop.name}
+              </h1>
+            </div>
             <p className="max-w-2xl text-lg text-white/90">{localize(coop.tagline, locale)}</p>
           </div>
         </div>

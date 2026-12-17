@@ -41,6 +41,7 @@ export class AuthService {
         name: input.name,
         passwordHash,
         role: isCoop ? 'COOP_OWNER' : 'BUYER',
+        ...(input.locale ? { locale: input.locale } : {}),
         ...(isCoop
           ? {
               cooperative: {

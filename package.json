@@ -21,7 +21,8 @@
     "db:seed": "pnpm --filter @lbeldi/api db:seed",
     "dev:api": "pnpm --filter @lbeldi/api dev",
     "dev:web": "pnpm --filter @lbeldi/web dev",
-    "dev:mobile": "pnpm --filter @lbeldi/mobile start"
+    "dev:mobile": "pnpm --filter @lbeldi/mobile start",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

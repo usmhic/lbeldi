@@ -1,7 +1,7 @@
 import { type ProductDto, localize } from '@lbeldi/shared';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { api } from '@/api';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
@@ -27,7 +27,7 @@ export default function ProductScreen() {
     <Screen>
       <Stack.Screen options={{ title }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <Art seed={product.id} style={{ height: 300 }} />
+        <Gallery seed={product.id} images={product.images} label={title} />
         <View style={{ padding: 16, gap: 10 }}>
           <Text
             style={[
@@ -62,6 +62,7 @@ export default function ProductScreen() {
                   priceMad: product.priceMad,
                   cooperativeName: product.cooperative.name,
                   stock: product.stock,
+                  image: product.images[0] ?? null,
                 });
                 setAdded(true);
               }}
@@ -115,5 +116,25 @@ export default function ProductScreen() {
         </View>
       </ScrollView>
     </Screen>
+  );
+}
+
+/** Swipeable product photos; a single placeholder when there are none. */
+function Gallery({ seed, images, label }: { seed: string; images: string[]; label: string }) {
+  const { width } = useWindowDimensions();
+  if (images.length <= 1)
+    return <Art seed={seed} src={images[0]} label={label} style={{ height: 300 }} />;
+  return (
+    <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
+      {images.map((src, i) => (
+        <Art
+          key={src}
+          seed={seed}
+          src={src}
+          label={`${label} (${i + 1}/${images.length})`}
+          style={{ width, height: 300 }}
+        />
+      ))}
+    </ScrollView>
   );
 }

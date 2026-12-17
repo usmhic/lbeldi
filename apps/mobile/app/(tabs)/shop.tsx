@@ -80,7 +80,7 @@ export default function Shop() {
           return (
             <Link href={{ pathname: '/product/[id]', params: { id: item.id } }} asChild>
               <Pressable accessibilityRole="link" style={[styles.card, { flex: 1 }]}>
-                <Art seed={item.id} style={{ height: 140 }} />
+                <Art seed={item.id} src={item.images[0]} style={{ height: 140 }} />
                 <View style={{ padding: 10, gap: 4 }}>
                   <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>
                     {title}

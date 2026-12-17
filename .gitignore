@@ -13,3 +13,5 @@ apps/mobile/android/
 .DS_Store
 .expo-export-check
 *.tsbuildinfo
+# Photos uploaded while running the API locally (UPLOAD_DIR).
+/apps/api/uploads/

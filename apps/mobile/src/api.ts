@@ -9,6 +9,7 @@ import type {
   Paginated,
   ProductDto,
   RatesResponse,
+  RegisterRequest,
 } from '@lbeldi/shared';
 
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -61,7 +62,7 @@ export const api = {
   product: (id: string) => call<ProductDto>(`/products/${encodeURIComponent(id)}`),
   login: (email: string, password: string) =>
     call<AuthResponse>('/auth/login', { method: 'POST', body: { email, password } }),
-  register: (body: { email: string; password: string; name: string }) =>
+  register: (body: RegisterRequest) =>
     call<AuthResponse>('/auth/register', { method: 'POST', body }),
   me: (token: string) => call<AuthResponse['user']>('/auth/me', { token }),
   checkout: (token: string, body: CheckoutInput) =>

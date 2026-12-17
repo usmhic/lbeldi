@@ -1,7 +1,7 @@
 'use client';
 
-import { REGIONS } from '@lbeldi/shared';
-import { useTranslations } from 'next-intl';
+import { type Locale, REGIONS } from '@lbeldi/shared';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -10,6 +10,7 @@ import { useSession } from './providers';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const t = useTranslations();
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const next = useSearchParams().get('next');
   const { signIn } = useSession();
@@ -31,6 +32,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               password: data.password,
               name: data.name,
               accountType,
+              locale,
               ...(accountType === 'cooperative'
                 ? {
                     cooperativeName: data.cooperativeName,
