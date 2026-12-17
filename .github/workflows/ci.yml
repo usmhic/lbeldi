@@ -77,3 +77,34 @@ jobs:
       - run: pnpm build
       - name: Bundle the mobile app (Android and iOS)
         run: pnpm --filter @lbeldi/mobile bundle:check
+
+  docker:
+    name: Docker stack and example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Pick a throwaway demo password
+        run: echo "SEED_DEMO_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"
+      - name: Build and start the stack
+        run: docker compose up --build --detach --wait --wait-timeout 300
+      - run: pnpm install --frozen-lockfile --filter "@lbeldi/example-api-client..."
+      - run: pnpm --filter @lbeldi/shared build
+      - name: Run the API client example
+        run: pnpm --filter @lbeldi/example-api-client start
+        env:
+          LBELDI_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
+      - name: Check that order emails reached Mailpit
+        run: curl -fsS http://localhost:8025/api/v1/messages | jq -e '.total >= 2'
+      - name: Check that the website serves the catalog
+        run: curl -fsS http://localhost:3000/en/shop | grep -q 'Azilal'
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes

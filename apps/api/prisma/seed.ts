@@ -2,7 +2,8 @@
  * Sample data for local development and demos. The cooperatives below are fictional.
  *
  * WARNING: this deletes every user, cooperative, product and order first.
- * It refuses to run when NODE_ENV=production.
+ * It refuses to run when NODE_ENV=production. With `--if-empty` it only seeds a database that
+ * has no users yet and otherwise leaves it untouched (used by `docker compose up`).
  *
  * Every demo account shares one password: SEED_DEMO_PASSWORD when set, otherwise a random
  * password that is printed at the end.
@@ -22,6 +23,10 @@ const prisma = new PrismaClient({
 async function main() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('The seed wipes the database. It does not run with NODE_ENV=production.');
+  }
+  if (process.argv.includes('--if-empty') && (await prisma.user.count()) > 0) {
+    console.log('The database already has users, so the demo data was not loaded.');
+    return;
   }
   const demoPassword = process.env.SEED_DEMO_PASSWORD || randomBytes(9).toString('base64url');
   const passwordHash = await bcrypt.hash(demoPassword, 10);

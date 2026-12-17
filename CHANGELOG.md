@@ -24,6 +24,12 @@ All notable changes to this project are documented here. The format follows
 - Users and checkouts remember their language (`locale`), sent by the website and the app.
 - The mobile app shows cooperative photos with a swipeable product gallery, and has an app icon.
 - The website has a favicon and Apple touch icon, and shows a cooperative's logo on its page.
+- Docker images for the API and the website, and a `docker compose up --build` stack with the
+  database, migrations and demo data, the API, the website and Mailpit for emails. Version tags
+  publish the images to GitHub Container Registry.
+- `examples/api-client`: a TypeScript script that walks through the API. CI runs it against the
+  Docker stack.
+- `pnpm db:seed -- --if-empty` loads demo data only into an empty database.
 
 ### Changed
 
@@ -36,6 +42,8 @@ All notable changes to this project are documented here. The format follows
 - The cooperative dashboard is split into smaller components, its tabs work with the keyboard and
   screen readers, and its forms report errors.
 - Moving an order to a new status is now safe against two people updating it at once.
+- The website reads the API address for browsers (`PUBLIC_API_URL`) when it starts instead of at
+  build time, so one image works at any address. `NEXT_PUBLIC_API_URL` still works.
 
 ## [0.1.0] - 2026-12-17
 

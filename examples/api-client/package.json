@@ -1,0 +1,19 @@
+{
+  "name": "@lbeldi/example-api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Walks through the Lbeldi API: browse cooperatives, sign in, buy with the mock payment provider and list orders",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lbeldi/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3"
+  }
+}
