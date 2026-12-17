@@ -26,15 +26,20 @@ export async function normalizeImage(
   if (!format || !ACCEPTED_FORMATS.has(format)) {
     throw new UnsupportedImageError('Use a JPEG, PNG, WebP, AVIF or HEIC image.');
   }
-  const { data, info } = await sharp(input, { animated: false, limitInputPixels: 80_000_000 })
-    .rotate()
-    .resize({
-      width: MAX_IMAGE_SIZE,
-      height: MAX_IMAGE_SIZE,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .webp({ quality: 82 })
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height };
+  try {
+    const { data, info } = await sharp(input, { animated: false, limitInputPixels: 80_000_000 })
+      .rotate()
+      .resize({
+        width: MAX_IMAGE_SIZE,
+        height: MAX_IMAGE_SIZE,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 82 })
+      .toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height };
+  } catch {
+    // The header looked fine but the pixels are damaged, or the image is too large to decode.
+    throw new UnsupportedImageError('This image could not be read. Try saving it again.');
+  }
 }

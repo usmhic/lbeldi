@@ -14,10 +14,9 @@
   --color-ink: #1f1a17;
   --color-muted: #6b6159;
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic',
-    'Geeza Pro', Tahoma, sans-serif;
-  --font-serif:
-    'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Naskh Arabic', 'Amiri', serif;
+    'Inter Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Noto Naskh Arabic Variable', Georgia, serif;
 }
 
 html {
@@ -86,7 +85,7 @@ html {
     @apply font-serif text-4xl leading-[1.1] font-semibold tracking-tight md:text-6xl;
   }
   .h-section {
-    @apply text-2xl font-semibold tracking-tight md:text-3xl;
+    @apply font-serif text-2xl font-semibold tracking-tight md:text-3xl;
   }
   .chip {
     @apply inline-flex min-h-9 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-ink transition hover:border-ink/30;

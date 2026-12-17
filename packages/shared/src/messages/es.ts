@@ -27,6 +27,8 @@ export const es: Messages = {
     all: 'Todo',
     back: 'Volver',
     skipToContent: 'Ir al contenido',
+    breadcrumb: 'Ruta de navegación',
+    photoOf: 'Foto {n} de {total}',
     menu: 'Menú',
     seeAll: 'Ver todo',
   },

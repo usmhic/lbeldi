@@ -3,7 +3,7 @@
 import { CURRENCIES, type Currency, LOCALES, LOCALE_LABELS, type Locale } from '@lbeldi/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter as useNextRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { StarMark } from './art';
 import { Icon } from './icons';
@@ -16,13 +16,16 @@ function Preferences({ className = '' }: { className?: string }) {
   const router = useRouter();
   const nextRouter = useNextRouter();
   const { currency, setCurrency } = useShop();
+  // The header renders this in up to three places (wide screens, tablets, the phone menu), so
+  // each copy needs its own ids for its labels to work.
+  const id = useId();
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <label className="sr-only" htmlFor="pref-locale">
+      <label className="sr-only" htmlFor={`${id}-locale`}>
         {t('common.language')}
       </label>
       <select
-        id="pref-locale"
+        id={`${id}-locale`}
         className="select"
         value={locale}
         onChange={(e) => router.replace(pathname, { locale: e.target.value as Locale })}
@@ -33,11 +36,11 @@ function Preferences({ className = '' }: { className?: string }) {
           </option>
         ))}
       </select>
-      <label className="sr-only" htmlFor="pref-currency">
+      <label className="sr-only" htmlFor={`${id}-currency`}>
         {t('common.currency')}
       </label>
       <select
-        id="pref-currency"
+        id={`${id}-currency`}
         className="select"
         value={currency}
         onChange={(e) => {
@@ -159,7 +162,8 @@ export function Header() {
               <Link
                 key={l.href}
                 href={l.href}
-                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark"
+                aria-current={isActive(l.href) ? 'page' : undefined}
+                className={`rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark ${isActive(l.href) ? 'text-clay' : ''}`}
               >
                 {l.label}
               </Link>

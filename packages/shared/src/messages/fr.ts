@@ -27,6 +27,8 @@ export const fr: Messages = {
     all: 'Tout',
     back: 'Retour',
     skipToContent: 'Aller au contenu',
+    breadcrumb: 'Fil d’Ariane',
+    photoOf: 'Photo {n} sur {total}',
     menu: 'Menu',
     seeAll: 'Tout voir',
   },

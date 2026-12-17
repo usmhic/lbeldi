@@ -30,9 +30,17 @@ All notable changes to this project are documented here. The format follows
 - `examples/api-client`: a TypeScript script that walks through the API. CI runs it against the
   Docker stack.
 - `pnpm db:seed -- --if-empty` loads demo data only into an empty database.
+- Browser tests with Playwright (`pnpm e2e`) for browsing, buying, the cooperative dashboard and
+  admin review, at desktop and phone sizes. CI runs them against the Docker stack and keeps
+  screenshots.
+- Guides in `docs/`: development, architecture, configuration, deployment and payments.
+- The website ships its own fonts (Inter, Fraunces, Noto Sans Arabic and Noto Naskh Arabic), so
+  it looks the same on every system and makes no third-party font requests.
+- Product page thumbnails switch the main photo. The home page shows cooperatives' own photos.
 
 ### Changed
 
+- Cart lines keep their controls on one row on phones. Cooperative contact details are links.
 - The demo accounts' password now comes from `SEED_DEMO_PASSWORD`, or is generated and printed by the
   seed. The seed refuses to run with `NODE_ENV=production`.
 - The local PostgreSQL started by `pnpm db:up` no longer uses a password and only listens on
@@ -44,6 +52,11 @@ All notable changes to this project are documented here. The format follows
 - Moving an order to a new status is now safe against two people updating it at once.
 - The website reads the API address for browsers (`PUBLIC_API_URL`) when it starts instead of at
   build time, so one image works at any address. `NEXT_PUBLIC_API_URL` still works.
+
+### Fixed
+
+- Uploading a damaged image returns a clear 400 error instead of a server error.
+- The language and currency pickers in the header no longer repeat element ids.
 
 ## [0.1.0] - 2026-12-17
 

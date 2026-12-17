@@ -47,7 +47,7 @@ export default async function CooperativePage({ params }: { params: Params }) {
     <article>
       <header className="container-page pt-8">
         <div className="relative overflow-hidden rounded-3xl">
-          <Cover src={coop.coverUrl} seed={coop.slug} className="h-64 w-full md:h-96" />
+          <Cover src={coop.coverUrl} seed={coop.slug} className="h-80 w-full md:h-96" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 space-y-3 p-6 text-white md:p-10">
             <div className="flex flex-wrap items-center gap-2">
@@ -67,11 +67,13 @@ export default async function CooperativePage({ params }: { params: Params }) {
                   className="h-14 w-14 shrink-0 rounded-2xl bg-white object-cover ring-2 ring-white/80 md:h-16 md:w-16"
                 />
               )}
-              <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">
+              <h1 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
                 {coop.name}
               </h1>
             </div>
-            <p className="max-w-2xl text-lg text-white/90">{localize(coop.tagline, locale)}</p>
+            <p className="line-clamp-3 max-w-2xl text-white/90 md:text-lg">
+              {localize(coop.tagline, locale)}
+            </p>
           </div>
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-4 border-b border-line pb-8 sm:grid-cols-3">
@@ -164,13 +166,25 @@ export default async function CooperativePage({ params }: { params: Params }) {
             <div className="card space-y-2 p-6 text-sm">
               <h2 className="font-semibold">{t('coop.contact')}</h2>
               {coop.contactEmail && (
-                <p dir="ltr" className="text-start text-muted">
-                  {coop.contactEmail}
+                <p>
+                  <a
+                    href={`mailto:${coop.contactEmail}`}
+                    dir="ltr"
+                    className="break-all text-muted underline-offset-2 hover:text-ink hover:underline"
+                  >
+                    {coop.contactEmail}
+                  </a>
                 </p>
               )}
               {coop.phone && (
-                <p dir="ltr" className="text-start text-muted">
-                  {coop.phone}
+                <p>
+                  <a
+                    href={`tel:${coop.phone.replace(/[^\d+]/g, '')}`}
+                    dir="ltr"
+                    className="text-muted underline-offset-2 hover:text-ink hover:underline"
+                  >
+                    {coop.phone}
+                  </a>
                 </p>
               )}
             </div>
