@@ -33,6 +33,8 @@ interface Store {
   currency: Currency;
   setCurrency: (currency: Currency) => void;
   price: (amountMad: number) => string;
+  /** Which payment provider the API uses: 'mock' in test mode, or a real gateway such as 'cmi'. */
+  paymentProvider: string;
   token: string | null;
   user: UserDto | null;
   signIn: (token: string, user: UserDto) => Promise<void>;
@@ -58,6 +60,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(deviceLocale);
   const [currency, setCurrencyState] = useState<Currency>('MAD');
   const [rates, setRates] = useState<ExchangeRates>(DEFAULT_RATES);
+  const [paymentProvider, setPaymentProvider] = useState('mock');
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserDto | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -69,7 +72,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (prefs.locale) setLocaleState(prefs.locale);
         if (prefs.currency) setCurrencyState(prefs.currency);
         setCart(JSON.parse((await AsyncStorage.getItem(CART_KEY)) ?? '[]') as CartLine[]);
-        api.rates().then((r) => setRates(r.rates)).catch(() => undefined);
+        api.rates().then((r) => {
+          setRates(r.rates);
+          setPaymentProvider(r.paymentProvider ?? 'mock');
+        }).catch(() => undefined);
         const saved = await SecureStore.getItemAsync(TOKEN_KEY);
         if (saved) {
           const me = await api.me(saved).catch(() => null);
@@ -116,6 +122,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         savePrefs({ locale, currency: next });
       },
       price: (amountMad) => formatPrice(amountMad, currency, locale, rates),
+      paymentProvider,
       token,
       user,
       signIn: async (t, u) => {
@@ -145,7 +152,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       clearCart: () => saveCart([]),
     }),
-    [ready, locale, currency, rates, token, user, cart, savePrefs, saveCart],
+    [ready, locale, currency, rates, paymentProvider, token, user, cart, savePrefs, saveCart],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

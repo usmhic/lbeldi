@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { api } from '@/api';
 import { useStore } from '@/store';
+import { colors } from '@/theme';
 import { Art, Screen, VerifiedBadge, styles } from '@/ui';
 
 export default function Discover() {
@@ -25,6 +26,9 @@ export default function Discover() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
         ListHeaderComponent={
           <View style={{ marginBottom: 16, gap: 6 }}>
+            <Text style={{ color: colors.clay, fontSize: 12, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'left' }}>
+              {t('home.heroEyebrow')}
+            </Text>
             <Text style={styles.h1}>{t('home.heroTitle')}</Text>
             <Text style={styles.muted}>{t('common.tagline')}</Text>
           </View>
@@ -32,8 +36,8 @@ export default function Discover() {
         ListEmptyComponent={loading ? undefined : <Text style={styles.muted}>{t('coop.empty')}</Text>}
         renderItem={({ item }) => (
           <Link href={{ pathname: '/cooperative/[slug]', params: { slug: item.slug } }} asChild>
-            <Pressable style={styles.card}>
-              <Art seed={item.slug} style={{ height: 120 }} />
+            <Pressable accessibilityRole="link" style={styles.card}>
+              <Art seed={item.slug} style={{ height: 150 }} />
               <View style={{ padding: 14, gap: 6 }}>
                 <Text style={styles.h2}>{item.name}</Text>
                 <VerifiedBadge status={item.status} />

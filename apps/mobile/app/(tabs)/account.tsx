@@ -9,9 +9,15 @@ import { Button, Screen, styles } from '@/ui';
 
 function Choice<T extends string>({ options, value, label, onChange }: { options: readonly T[]; value: T; label: (v: T) => string; onChange: (v: T) => void }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {options.map((o) => (
-        <Pressable key={o} onPress={() => onChange(o)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: o === value ? colors.clay : colors.white }}>
+        <Pressable
+          key={o}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: o === value }}
+          onPress={() => onChange(o)}
+          style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: o === value ? colors.ink : colors.line, backgroundColor: o === value ? colors.ink : colors.white }}
+        >
           <Text style={{ color: o === value ? colors.white : colors.ink }}>{label(o)}</Text>
         </Pressable>
       ))}

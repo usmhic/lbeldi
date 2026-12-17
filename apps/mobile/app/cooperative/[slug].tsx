@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { api } from '@/api';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
-import { Art, Loading, Screen, VerifiedBadge, styles } from '@/ui';
+import { Art, Icon, Loading, Screen, Section, VerifiedBadge, styles } from '@/ui';
 
 /** The cooperative's story, chapter by chapter, followed by what they make. */
 export default function CooperativeScreen() {
@@ -41,10 +41,27 @@ export default function CooperativeScreen() {
               <Text style={styles.body}>{localize(coop.story, locale)}</Text>
             </View>
           ) : null}
+          {coop.status === 'VERIFIED' && (
+            <Section style={{ marginTop: 12, backgroundColor: colors.majorelleSoft, borderColor: colors.majorelleSoft }}>
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                <Icon name="shield-checkmark" size={18} color={colors.majorelle} />
+                <Text style={[styles.h2, { fontSize: 16, color: colors.majorelle }]}>{t('coop.verifiedTitle')}</Text>
+              </View>
+              {(['check1', 'check2', 'check3'] as const).map((k) => (
+                <View key={k} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                  <Icon name="checkmark" size={16} color={colors.olive} />
+                  <Text style={[styles.body, { flex: 1 }]}>{t(`coop.${k}`)}</Text>
+                </View>
+              ))}
+            </Section>
+          )}
           {coop.storySections.map((s, i) => (
-            <View key={s.id} style={{ marginTop: 14, gap: 6 }}>
-              <Art seed={`${coop.slug}-${i}`} style={{ height: 120, borderRadius: 14 }} />
-              <Text style={[styles.h2, { color: colors.majorelle }]}>{localize(s.title, locale)}</Text>
+            <View key={s.id} style={{ marginTop: 18, gap: 6 }}>
+              <Art seed={`${coop.slug}-${i}`} style={{ height: 160, borderRadius: 16 }} />
+              <Text style={{ color: colors.clay, fontSize: 12, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'left' }}>
+                {t('coop.chapter', { n: i + 1 })}
+              </Text>
+              <Text style={styles.h2}>{localize(s.title, locale)}</Text>
               <Text style={styles.body}>{localize(s.body, locale)}</Text>
             </View>
           ))}
@@ -54,11 +71,14 @@ export default function CooperativeScreen() {
           <Text style={[styles.h2, { marginTop: 20 }]}>{t('coop.productsBy', { name: coop.name })}</Text>
           {(coop.products ?? []).map((p) => (
             <Link key={p.id} href={{ pathname: '/product/[id]', params: { id: p.id } }} asChild>
-              <Pressable style={[styles.card, { flexDirection: 'row', marginBottom: 0 }]}>
+              <Pressable accessibilityRole="link" style={[styles.card, { flexDirection: 'row', alignItems: 'center', marginBottom: 0 }]}>
                 <Art seed={p.id} style={{ width: 90, height: 90 }} />
                 <View style={{ flex: 1, padding: 12, gap: 4 }}>
                   <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>{localize(p.title, locale)}</Text>
                   <Text style={styles.price}>{price(p.priceMad)}</Text>
+                </View>
+                <View style={{ paddingHorizontal: 12 }}>
+                  <Icon name="chevron-forward" size={18} color={colors.muted} />
                 </View>
               </Pressable>
             </Link>

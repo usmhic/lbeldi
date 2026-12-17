@@ -12,6 +12,8 @@ function Navigator() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.sand },
         headerTintColor: colors.clay,
+        headerShadowVisible: false,
+        headerTitleStyle: { color: colors.ink, fontWeight: '600' },
         contentStyle: { backgroundColor: colors.sand },
       }}
     >

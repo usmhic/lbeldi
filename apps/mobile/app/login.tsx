@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text } from 'react-native';
 import { ApiError, api } from '@/api';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
-import { Button, Screen, styles } from '@/ui';
+import { Button, Field, Notice, Screen, Section, styles } from '@/ui';
 
 export default function Login() {
   const { t, signIn } = useStore();
@@ -31,17 +31,42 @@ export default function Login() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 6 }} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.h1, { marginBottom: 12 }]}>{t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}</Text>
-        {error && <Text style={{ color: colors.danger, marginBottom: 8 }}>{error}</Text>}
-        {mode === 'register' && <TextInput style={styles.input} placeholder={t('auth.name')} value={name} onChangeText={setName} />}
-        <TextInput style={styles.input} placeholder={t('auth.email')} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-        <TextInput style={styles.input} placeholder={t('auth.password')} secureTextEntry value={password} onChangeText={setPassword} />
-        <Button title={t('auth.submit')} disabled={busy || !email || !password} onPress={submit} />
-        <Pressable onPress={() => setMode(mode === 'login' ? 'register' : 'login')} style={{ padding: 12 }}>
-          <Text style={{ color: colors.majorelle, textAlign: 'center' }}>{t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}</Text>
-        </Pressable>
-      </ScrollView>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
+          <Text style={styles.h1}>{t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}</Text>
+          {error && <Notice tone="danger" icon="alert-circle-outline" text={error} />}
+          <Section>
+            {mode === 'register' && (
+              <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" textContentType="name" returnKeyType="next" />
+            )}
+            <Field
+              label={t('auth.email')}
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+            />
+            <Field
+              label={t('auth.password')}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              textContentType={mode === 'login' ? 'password' : 'newPassword'}
+              returnKeyType="go"
+              onSubmitEditing={() => email && password && void submit()}
+            />
+            <Button title={t('auth.submit')} busy={busy} disabled={!email || !password} onPress={submit} />
+          </Section>
+          <Pressable accessibilityRole="button" onPress={() => setMode(mode === 'login' ? 'register' : 'login')} style={{ padding: 12 }}>
+            <Text style={{ color: colors.clay, textAlign: 'center', fontWeight: '600' }}>{t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
