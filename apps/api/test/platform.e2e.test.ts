@@ -101,6 +101,19 @@ describe.skipIf(!process.env.DATABASE_URL)('platform', () => {
       .attach('file', Buffer.from('<svg onload="alert(1)"/>'), 'evil.svg');
     expect(text.status).toBe(400);
 
+    // A valid PNG header with damaged pixel data.
+    const damaged = await sharp({
+      create: { width: 8, height: 8, channels: 3, background: '#b4532a' },
+    })
+      .png()
+      .toBuffer();
+    damaged.fill(0, damaged.length - 30, damaged.length - 12);
+    const broken = await http
+      .post('/uploads')
+      .set('Authorization', `Bearer ${coopToken}`)
+      .attach('file', damaged, { filename: 'broken.png', contentType: 'image/png' });
+    expect(broken.status, JSON.stringify(broken.body)).toBe(400);
+
     const big = await http
       .post('/uploads')
       .set('Authorization', `Bearer ${coopToken}`)
