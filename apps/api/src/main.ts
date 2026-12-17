@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import 'dotenv/config';
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { configureApp } from './bootstrap.js';
@@ -11,7 +12,7 @@ async function main() {
   configureApp(app);
   const { port } = loadConfig();
   await app.listen(port);
-  console.log(`Lbeldi API on http://localhost:${port} (docs at /docs)`);
+  new Logger('Lbeldi').log(`API listening on port ${port} (docs at /docs)`);
 }
 
 void main();

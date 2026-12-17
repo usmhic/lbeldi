@@ -19,7 +19,8 @@ import type {
   User,
 } from '../generated/prisma/client.js';
 
-const text = (value: unknown): LocalizedText => (value && typeof value === 'object' ? (value as LocalizedText) : {});
+const text = (value: unknown): LocalizedText =>
+  value && typeof value === 'object' ? (value as LocalizedText) : {};
 
 export function toUserDto(user: User & { cooperative?: { id: string } | null }): UserDto {
   return {
@@ -31,7 +32,9 @@ export function toUserDto(user: User & { cooperative?: { id: string } | null }):
   };
 }
 
-export function toCooperativeSummary(coop: Cooperative & { _count?: { products: number } }): CooperativeSummaryDto {
+export function toCooperativeSummary(
+  coop: Cooperative & { _count?: { products: number } },
+): CooperativeSummaryDto {
   return {
     id: coop.id,
     slug: coop.slug,
@@ -63,7 +66,13 @@ export function toCooperativeDto(
     story: text(coop.story),
     storySections: (coop.storySections ?? [])
       .sort((a, b) => a.position - b.position)
-      .map((s) => ({ id: s.id, position: s.position, title: text(s.title), body: text(s.body), imageUrl: s.imageUrl })),
+      .map((s) => ({
+        id: s.id,
+        position: s.position,
+        title: text(s.title),
+        body: text(s.body),
+        imageUrl: s.imageUrl,
+      })),
     certifications: coop.certifications,
     contactEmail: coop.contactEmail,
     phone: coop.phone,
@@ -96,7 +105,11 @@ export function toProductDto(product: Product & { cooperative: Cooperative }): P
 }
 
 export function toOrderDto(
-  order: Order & { items: OrderItem[]; cooperative: Cooperative; buyer?: Pick<User, 'name' | 'email'> },
+  order: Order & {
+    items: OrderItem[];
+    cooperative: Cooperative;
+    buyer?: Pick<User, 'name' | 'email'>;
+  },
 ): OrderDto {
   return {
     id: order.id,
@@ -107,7 +120,11 @@ export function toOrderDto(
     shippingAddress: order.shippingAddress as unknown as Address,
     trackingNumber: order.trackingNumber,
     createdAt: order.createdAt.toISOString(),
-    cooperative: { id: order.cooperative.id, slug: order.cooperative.slug, name: order.cooperative.name },
+    cooperative: {
+      id: order.cooperative.id,
+      slug: order.cooperative.slug,
+      name: order.cooperative.name,
+    },
     ...(order.buyer ? { buyer: { name: order.buyer.name, email: order.buyer.email } } : {}),
     items: order.items.map((i) => ({
       productId: i.productId,

@@ -33,7 +33,10 @@ export class CooperativesController {
   @Patch('me/cooperative')
   @Auth('COOP_OWNER')
   @ApiZodBody(updateCooperativeSchema)
-  update(@CurrentUser() user: AuthUser, @Body(new ZodPipe(updateCooperativeSchema)) body: UpdateCooperativeInput) {
+  update(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodPipe(updateCooperativeSchema)) body: UpdateCooperativeInput,
+  ) {
     return this.cooperatives.updateMine(user, body);
   }
 }

@@ -3,36 +3,77 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+  EXPO_NO_TELEMETRY: 1
 
 jobs:
-  check:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+
+  test:
+    name: Typecheck and test
     runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: lbeldi
-          POSTGRES_PASSWORD: lbeldi
           POSTGRES_DB: lbeldi
+          # Throwaway database that only lives for this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U lbeldi"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://lbeldi:lbeldi@localhost:5432/lbeldi
-      JWT_SECRET: ci-only-secret-not-used-anywhere-else
+      DATABASE_URL: postgresql://lbeldi@localhost:5432/lbeldi
+      JWT_SECRET: ci-only-not-a-secret
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @lbeldi/shared build
       - run: pnpm --filter @lbeldi/api exec prisma migrate deploy
-      - run: pnpm --filter @lbeldi/api exec prisma generate
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter @lbeldi/web build
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Bundle the mobile app (Android and iOS)
+        run: pnpm --filter @lbeldi/mobile bundle:check

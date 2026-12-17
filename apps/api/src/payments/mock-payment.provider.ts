@@ -29,7 +29,10 @@ export class MockPaymentProvider implements PaymentProvider {
     return 'SUCCEEDED';
   }
 
-  async parseWebhook(_headers: Record<string, string | string[] | undefined>, rawBody: Buffer): Promise<PaymentEvent> {
+  async parseWebhook(
+    _headers: Record<string, string | string[] | undefined>,
+    rawBody: Buffer,
+  ): Promise<PaymentEvent> {
     let body: unknown;
     try {
       body = JSON.parse(rawBody.toString('utf8'));
@@ -37,7 +40,10 @@ export class MockPaymentProvider implements PaymentProvider {
       throw new BadRequestException('Invalid JSON');
     }
     const { providerRef, outcome } = (body ?? {}) as Partial<PaymentEvent>;
-    if (typeof providerRef !== 'string' || !['SUCCEEDED', 'FAILED', 'PENDING'].includes(String(outcome))) {
+    if (
+      typeof providerRef !== 'string' ||
+      !['SUCCEEDED', 'FAILED', 'PENDING'].includes(String(outcome))
+    ) {
       throw new BadRequestException('Expected { providerRef, outcome }');
     }
     return { providerRef, outcome: outcome as PaymentOutcome };

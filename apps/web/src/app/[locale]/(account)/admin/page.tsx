@@ -1,6 +1,12 @@
 'use client';
 
-import { COOPERATIVE_STATUSES, type CooperativeStatus, type Locale, formatMoney, localize } from '@lbeldi/shared';
+import {
+  COOPERATIVE_STATUSES,
+  type CooperativeStatus,
+  type Locale,
+  formatMoney,
+  localize,
+} from '@lbeldi/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useSession } from '@/components/providers';
@@ -26,7 +32,12 @@ export default function AdminPage() {
   }, [reload, user]);
 
   if (!ready) return <p>{t('common.loading')}</p>;
-  if (!token || user?.role !== 'ADMIN') return <Link href="/login" className="btn">{t('nav.login')}</Link>;
+  if (!token || user?.role !== 'ADMIN')
+    return (
+      <Link href="/login" className="btn">
+        {t('nav.login')}
+      </Link>
+    );
 
   const review = async (id: string, decision: 'VERIFIED' | 'REJECTED' | 'SUSPENDED') => {
     await adminApi.review(token, id, { decision, note: notes[id] || undefined });
@@ -53,8 +64,16 @@ export default function AdminPage() {
       )}
       <label className="flex items-center gap-2 text-sm">
         {t('admin.filter')}
-        <select className="input max-w-48" value={status} onChange={(e) => setStatus(e.target.value as CooperativeStatus)}>
-          {COOPERATIVE_STATUSES.map((s) => <option key={s} value={s}>{t(`coopStatus.${s}`)}</option>)}
+        <select
+          className="input max-w-48"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as CooperativeStatus)}
+        >
+          {COOPERATIVE_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`coopStatus.${s}`)}
+            </option>
+          ))}
         </select>
       </label>
       {coops?.length === 0 && <p className="text-muted">{t('admin.none')}</p>}
@@ -62,14 +81,25 @@ export default function AdminPage() {
         <div key={coop.id} className="card space-y-3 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <Link href={`/cooperatives/${coop.slug}`} className="font-serif text-xl font-semibold hover:text-clay">{coop.name}</Link>
+              <Link
+                href={`/cooperatives/${coop.slug}`}
+                className="font-serif text-xl font-semibold hover:text-clay"
+              >
+                {coop.name}
+              </Link>
               <p className="text-xs text-muted">
-                {t(`regions.${coop.region}`)} · {coop.owner.name} · <span dir="ltr">{coop.owner.email}</span> · {coop.productCount} {t('common.products')}
+                {t(`regions.${coop.region}`)} · {coop.owner.name} ·{' '}
+                <span dir="ltr">{coop.owner.email}</span> · {coop.productCount}{' '}
+                {t('common.products')}
               </p>
             </div>
-            <span className="rounded-full bg-sand-dark px-3 py-1 text-xs">{t(`coopStatus.${coop.status}`)}</span>
+            <span className="rounded-full bg-sand-dark px-3 py-1 text-xs">
+              {t(`coopStatus.${coop.status}`)}
+            </span>
           </div>
-          <p className="text-sm text-ink">{localize(coop.story, locale) || localize(coop.tagline, locale)}</p>
+          <p className="text-sm text-ink">
+            {localize(coop.story, locale) || localize(coop.tagline, locale)}
+          </p>
           <input
             className="input"
             placeholder={t('admin.note')}
@@ -77,9 +107,29 @@ export default function AdminPage() {
             onChange={(e) => setNotes({ ...notes, [coop.id]: e.target.value })}
           />
           <div className="flex flex-wrap gap-2">
-            {coop.status !== 'VERIFIED' && <button type="button" className="btn" onClick={() => review(coop.id, 'VERIFIED')}>{t('admin.approve')}</button>}
-            {coop.status === 'PENDING' && <button type="button" className="btn-ghost" onClick={() => review(coop.id, 'REJECTED')}>{t('admin.reject')}</button>}
-            {coop.status === 'VERIFIED' && <button type="button" className="btn-ghost text-red-700" onClick={() => review(coop.id, 'SUSPENDED')}>{t('admin.suspend')}</button>}
+            {coop.status !== 'VERIFIED' && (
+              <button type="button" className="btn" onClick={() => review(coop.id, 'VERIFIED')}>
+                {t('admin.approve')}
+              </button>
+            )}
+            {coop.status === 'PENDING' && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => review(coop.id, 'REJECTED')}
+              >
+                {t('admin.reject')}
+              </button>
+            )}
+            {coop.status === 'VERIFIED' && (
+              <button
+                type="button"
+                className="btn-ghost text-red-700"
+                onClick={() => review(coop.id, 'SUSPENDED')}
+              >
+                {t('admin.suspend')}
+              </button>
+            )}
           </div>
         </div>
       ))}

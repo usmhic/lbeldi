@@ -14,7 +14,10 @@ export default function ProductScreen() {
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
-    api.product(id).then(setProduct).catch(() => setProduct(null));
+    api
+      .product(id)
+      .then(setProduct)
+      .catch(() => setProduct(null));
   }, [id]);
 
   if (!product) return <Loading />;
@@ -26,12 +29,27 @@ export default function ProductScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         <Art seed={product.id} style={{ height: 300 }} />
         <View style={{ padding: 16, gap: 10 }}>
-          <Text style={[styles.muted, { textTransform: 'uppercase', letterSpacing: 0.6, color: colors.clay, fontWeight: '600', fontSize: 12 }]}>
+          <Text
+            style={[
+              styles.muted,
+              {
+                textTransform: 'uppercase',
+                letterSpacing: 0.6,
+                color: colors.clay,
+                fontWeight: '600',
+                fontSize: 12,
+              },
+            ]}
+          >
             {t(`categories.${product.category}`)}
           </Text>
           <Text style={styles.h1}>{title}</Text>
           <Text style={[styles.h2, { fontSize: 22 }]}>{price(product.priceMad)}</Text>
-          <Text style={styles.muted}>{product.stock > 0 ? t('product.inStock', { count: product.stock }) : t('product.outOfStock')}</Text>
+          <Text style={styles.muted}>
+            {product.stock > 0
+              ? t('product.inStock', { count: product.stock })
+              : t('product.outOfStock')}
+          </Text>
           {product.stock > 0 && (
             <Button
               icon={added ? 'checkmark' : 'bag-add-outline'}
@@ -56,23 +74,40 @@ export default function ProductScreen() {
             </View>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <Icon name="cube-outline" size={16} color={colors.muted} />
-              <Text style={styles.muted}>{t('product.shipsFrom', { region: t(`regions.${product.cooperative.region}`) })}</Text>
+              <Text style={styles.muted}>
+                {t('product.shipsFrom', { region: t(`regions.${product.cooperative.region}`) })}
+              </Text>
             </View>
           </View>
-          {localize(product.description, locale) ? <Text style={styles.body}>{localize(product.description, locale)}</Text> : null}
+          {localize(product.description, locale) ? (
+            <Text style={styles.body}>{localize(product.description, locale)}</Text>
+          ) : null}
           {localize(product.howItsMade, locale) ? (
-            <View style={{ backgroundColor: colors.sandDark, borderRadius: 14, padding: 14, gap: 6 }}>
+            <View
+              style={{ backgroundColor: colors.sandDark, borderRadius: 14, padding: 14, gap: 6 }}
+            >
               <Text style={styles.h2}>{t('product.howItsMade')}</Text>
               <Text style={styles.body}>{localize(product.howItsMade, locale)}</Text>
             </View>
           ) : null}
-          <Link href={{ pathname: '/cooperative/[slug]', params: { slug: product.cooperative.slug } }} asChild>
-            <Pressable accessibilityRole="link" style={[styles.card, { padding: 14, gap: 6, flexDirection: 'row', alignItems: 'center' }]}>
+          <Link
+            href={{ pathname: '/cooperative/[slug]', params: { slug: product.cooperative.slug } }}
+            asChild
+          >
+            <Pressable
+              accessibilityRole="link"
+              style={[
+                styles.card,
+                { padding: 14, gap: 6, flexDirection: 'row', alignItems: 'center' },
+              ]}
+            >
               <View style={{ flex: 1, gap: 6 }}>
                 <Text style={styles.muted}>{t('product.aboutMaker')}</Text>
                 <Text style={styles.h2}>{product.cooperative.name}</Text>
                 <VerifiedBadge status={product.cooperative.status} />
-                <Text style={{ color: colors.clay, fontWeight: '600' }}>{t('common.viewStory')}</Text>
+                <Text style={{ color: colors.clay, fontWeight: '600' }}>
+                  {t('common.viewStory')}
+                </Text>
               </View>
               <Icon name="chevron-forward" size={20} color={colors.muted} />
             </Pressable>

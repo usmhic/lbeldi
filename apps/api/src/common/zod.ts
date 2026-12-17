@@ -21,6 +21,11 @@ export class ZodPipe<T> implements PipeTransform<unknown, T> {
 /** Documents a zod schema as the request body in the OpenAPI spec. */
 export function ApiZodBody(schema: ZodType) {
   return applyDecorators(
-    ApiBody({ schema: toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Record<string, unknown> }),
+    ApiBody({
+      schema: toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Record<
+        string,
+        unknown
+      >,
+    }),
   );
 }

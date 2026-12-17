@@ -8,7 +8,13 @@ import { Cover } from './art';
 import { useShop } from './providers';
 
 /** Cart totals shown beside the cart and the checkout form. */
-export function OrderSummary({ children, showLines = false }: { children?: ReactNode; showLines?: boolean }) {
+export function OrderSummary({
+  children,
+  showLines = false,
+}: {
+  children?: ReactNode;
+  showLines?: boolean;
+}) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const { cart, price, currency } = useShop();
@@ -22,10 +28,14 @@ export function OrderSummary({ children, showLines = false }: { children?: React
             <li key={line.productId} className="flex items-center gap-3 text-sm">
               <span className="relative">
                 <Cover src={line.image} seed={line.productId} className="h-12 w-12 rounded-lg" />
-                <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-white">{line.quantity}</span>
+                <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-white">
+                  {line.quantity}
+                </span>
               </span>
               <span className="min-w-0 flex-1 truncate">{localize(line.title, locale)}</span>
-              <span className="font-medium tabular-nums">{price(line.priceMad * line.quantity)}</span>
+              <span className="font-medium tabular-nums">
+                {price(line.priceMad * line.quantity)}
+              </span>
             </li>
           ))}
         </ul>
@@ -41,7 +51,9 @@ export function OrderSummary({ children, showLines = false }: { children?: React
         </div>
       </dl>
       {currency !== 'MAD' && (
-        <p className="text-xs leading-relaxed text-muted">{t('cart.chargedInMad', { amount: formatMoney(total, 'MAD', locale) })}</p>
+        <p className="text-xs leading-relaxed text-muted">
+          {t('cart.chargedInMad', { amount: formatMoney(total, 'MAD', locale) })}
+        </p>
       )}
       <p className="text-xs leading-relaxed text-muted">{t('cart.shippingNote')}</p>
       {children}

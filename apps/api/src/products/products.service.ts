@@ -1,5 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException, Inject } from '@nestjs/common';
-import { type Paginated, type ProductDto, type ProductInput, type UpdateProductInput, localize } from '@lbeldi/shared';
+import {
+  type Paginated,
+  type ProductDto,
+  type ProductInput,
+  type UpdateProductInput,
+  localize,
+} from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { toProductDto } from '../common/mappers.js';
 import { slugify, uniqueSlug } from '../common/slug.js';
@@ -53,10 +59,14 @@ export class ProductsService {
   }
 
   async get(id: string, viewer?: AuthUser): Promise<ProductDto> {
-    const product = await this.prisma.product.findUnique({ where: { id }, include: { cooperative: true } });
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+      include: { cooperative: true },
+    });
     if (!product) throw new NotFoundException();
     const isPublic = product.status === 'ACTIVE' && product.cooperative.status === 'VERIFIED';
-    const canPreview = viewer && (viewer.role === 'ADMIN' || viewer.id === product.cooperative.ownerId);
+    const canPreview =
+      viewer && (viewer.role === 'ADMIN' || viewer.id === product.cooperative.ownerId);
     if (!isPublic && !canPreview) throw new NotFoundException();
     return toProductDto(product);
   }
@@ -75,7 +85,11 @@ export class ProductsService {
     const coop = await this.myCooperative(user);
     const base = input.slug ?? slugify(localize(input.title, 'en'));
     const slug = await uniqueSlug(base, async (s) =>
-      Boolean(await this.prisma.product.findUnique({ where: { cooperativeId_slug: { cooperativeId: coop.id, slug: s } } })),
+      Boolean(
+        await this.prisma.product.findUnique({
+          where: { cooperativeId_slug: { cooperativeId: coop.id, slug: s } },
+        }),
+      ),
     );
     const product = await this.prisma.product.create({
       data: { ...input, slug, cooperativeId: coop.id },
@@ -86,7 +100,11 @@ export class ProductsService {
 
   async update(user: AuthUser, id: string, input: UpdateProductInput): Promise<ProductDto> {
     await this.ownedProduct(user, id);
-    const product = await this.prisma.product.update({ where: { id }, data: input, include: { cooperative: true } });
+    const product = await this.prisma.product.update({
+      where: { id },
+      data: input,
+      include: { cooperative: true },
+    });
     return toProductDto(product);
   }
 
@@ -109,7 +127,10 @@ export class ProductsService {
   }
 
   private async ownedProduct(user: AuthUser, id: string) {
-    const product = await this.prisma.product.findUnique({ where: { id }, include: { cooperative: true } });
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+      include: { cooperative: true },
+    });
     if (!product || product.cooperative.ownerId !== user.id) throw new NotFoundException();
     return product;
   }

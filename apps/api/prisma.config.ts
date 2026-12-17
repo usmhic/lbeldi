@@ -8,6 +8,6 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? 'postgresql://lbeldi:lbeldi@localhost:5432/lbeldi',
+    url: process.env.DATABASE_URL ?? 'postgresql://lbeldi@localhost:5432/lbeldi',
   },
 });

@@ -51,7 +51,8 @@ export const es: Messages = {
     featuredProducts: 'Hecho por sus manos',
     howTitle: 'Por qué Lbeldi',
     how1Title: 'Verificadas, no solo publicadas',
-    how1Body: 'Nuestro equipo revisa cada cooperativa antes de que pueda vender, para que sepas a quién compras.',
+    how1Body:
+      'Nuestro equipo revisa cada cooperativa antes de que pueda vender, para que sepas a quién compras.',
     how2Title: 'Historias, no solo productos',
     how2Body: 'Cada cooperativa comparte su región, sus miembros y cómo elabora sus productos.',
     how3Title: 'Justo para quien lo hace',
@@ -64,7 +65,8 @@ export const es: Messages = {
     categoriesTitle: 'Comprar por categoría',
     coopsLead: 'Cada cooperativa te cuenta quién es, dónde trabaja y cómo elabora lo que vende.',
     forCoopsTitle: '¿Sois una cooperativa?',
-    forCoopsBody: 'Contad vuestra historia, publicad vuestros productos y vended en Marruecos y en todo el mundo. Unirse es gratis.',
+    forCoopsBody:
+      'Contad vuestra historia, publicad vuestros productos y vended en Marruecos y en todo el mundo. Unirse es gratis.',
     forCoopsCta: 'Unirse como cooperativa',
   },
   coop: {
@@ -131,9 +133,11 @@ export const es: Messages = {
     orderRef: 'Pedido {ref}',
     signInFirst: 'Inicia sesión para finalizar la compra.',
     checking: 'Comprobando tu pago…',
-    stillPending: 'Todavía no hemos recibido la respuesta del banco. Tu pedido se actualizará en cuanto llegue.',
+    stillPending:
+      'Todavía no hemos recibido la respuesta del banco. Tu pedido se actualizará en cuanto llegue.',
     failed: 'El pago no se completó. No se ha cobrado nada y tu carrito sigue aquí.',
-    securePayment: 'Pagarás en la página segura de nuestro socio de pagos marroquí (CMI). Los datos de tu tarjeta nunca pasan por Lbeldi.',
+    securePayment:
+      'Pagarás en la página segura de nuestro socio de pagos marroquí (CMI). Los datos de tu tarjeta nunca pasan por Lbeldi.',
     checkStatus: 'Ya he pagado, comprobar mi pedido',
     payment: 'Pago',
     continueToPayment: 'Continuar al pago',
@@ -168,7 +172,8 @@ export const es: Messages = {
     products: 'Productos',
     orders: 'Pedidos',
     newProduct: 'Nuevo producto',
-    pendingBanner: 'Tu cooperativa está pendiente de verificación. Ya puedes preparar tu historia y tus productos; se publicarán cuando Lbeldi te verifique.',
+    pendingBanner:
+      'Tu cooperativa está pendiente de verificación. Ya puedes preparar tu historia y tus productos; se publicarán cuando Lbeldi te verifique.',
     rejectedBanner: 'Tu verificación no fue aprobada. Nota del equipo de Lbeldi: {note}',
     name: 'Nombre',
     city: 'Ciudad',
@@ -206,7 +211,8 @@ export const es: Messages = {
     filter: 'Mostrar',
   },
   footer: {
-    about: 'Lbeldi ayuda a las cooperativas marroquíes a vender en línea, contando su historia con sus propias palabras.',
+    about:
+      'Lbeldi ayuda a las cooperativas marroquíes a vender en línea, contando su historia con sus propias palabras.',
     shop: 'Tienda',
     forCoops: 'Para cooperativas',
     join: 'Unirse a Lbeldi',

@@ -30,7 +30,15 @@ describe('parseRates', () => {
 describe('MockPaymentProvider', () => {
   it('succeeds normally and fails for totals ending in 13 centimes', async () => {
     const provider = new MockPaymentProvider();
-    const base = { currency: 'MAD' as const, description: 't', buyerEmail: 'a@b.c', buyerName: 'A', returnUrl: 'http://x', hostedPageUrl: 'http://x/pay', checkoutId: 'c' };
+    const base = {
+      currency: 'MAD' as const,
+      description: 't',
+      buyerEmail: 'a@b.c',
+      buyerName: 'A',
+      returnUrl: 'http://x',
+      hostedPageUrl: 'http://x/pay',
+      checkoutId: 'c',
+    };
     const ok = await provider.createPayment({ ...base, amountMad: 10000 });
     const ko = await provider.createPayment({ ...base, amountMad: 10013 });
     expect(await provider.confirmPayment(ok.providerRef)).toBe('SUCCEEDED');

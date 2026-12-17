@@ -4,9 +4,11 @@ import { useStore } from '@/store';
 import { colors } from '@/theme';
 import { Icon, type IconName } from '@/ui';
 
-const icon = (name: IconName) => ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-  <Icon name={(focused ? name : `${name}-outline`) as IconName} size={22} color={String(color)} />
-);
+const icon =
+  (name: IconName) =>
+  ({ color, focused }: { color: ColorValue; focused: boolean }) => (
+    <Icon name={(focused ? name : `${name}-outline`) as IconName} size={22} color={String(color)} />
+  );
 
 export default function TabsLayout() {
   const { t, cart } = useStore();
@@ -24,13 +26,24 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.sand },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('nav.cooperatives'), tabBarIcon: icon('people') }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: t('nav.cooperatives'), tabBarIcon: icon('people') }}
+      />
       <Tabs.Screen name="shop" options={{ title: t('nav.shop'), tabBarIcon: icon('storefront') }} />
       <Tabs.Screen
         name="cart"
-        options={{ title: t('nav.cart'), tabBarIcon: icon('bag-handle'), tabBarBadge: count || undefined, tabBarAccessibilityLabel: `${t('nav.cart')}, ${count}` }}
+        options={{
+          title: t('nav.cart'),
+          tabBarIcon: icon('bag-handle'),
+          tabBarBadge: count || undefined,
+          tabBarAccessibilityLabel: `${t('nav.cart')}, ${count}`,
+        }}
       />
-      <Tabs.Screen name="account" options={{ title: t('nav.account'), tabBarIcon: icon('person-circle') }} />
+      <Tabs.Screen
+        name="account"
+        options={{ title: t('nav.account'), tabBarIcon: icon('person-circle') }}
+      />
     </Tabs>
   );
 }

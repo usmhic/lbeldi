@@ -35,7 +35,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               {t('common.shopNow')}
               <Icon name="arrow" className="h-4 w-4" />
             </Link>
-            <Link href="/cooperatives" className="btn-secondary">{t('home.featuredCoops')}</Link>
+            <Link href="/cooperatives" className="btn-secondary">
+              {t('home.featuredCoops')}
+            </Link>
           </div>
         </div>
         <div className="relative hidden md:block">
@@ -56,7 +58,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 {t('common.verified')}
               </p>
               <p className="font-serif text-lg font-semibold">{spotlight.name}</p>
-              <p className="line-clamp-2 text-sm text-muted">{localize(spotlight.tagline, locale)}</p>
+              <p className="line-clamp-2 text-sm text-muted">
+                {localize(spotlight.tagline, locale)}
+              </p>
               <p className="inline-flex items-center gap-1 text-sm font-semibold text-clay">
                 {t('common.viewStory')}
                 <Icon name="arrow" className="h-4 w-4" />
@@ -80,7 +84,12 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="container-page space-y-8 py-16 md:py-20">
-        <SectionHeader title={t('home.featuredCoops')} lead={t('home.coopsLead')} href="/cooperatives" linkLabel={t('common.seeAll')} />
+        <SectionHeader
+          title={t('home.featuredCoops')}
+          lead={t('home.coopsLead')}
+          href="/cooperatives"
+          linkLabel={t('common.seeAll')}
+        />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {coops.items.slice(0, 3).map((coop) => (
             <CooperativeCard key={coop.id} coop={coop} locale={locale} />
@@ -102,7 +111,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="container-page space-y-8 pb-20">
-        <SectionHeader title={t('home.featuredProducts')} href="/shop" linkLabel={t('common.seeAll')} />
+        <SectionHeader
+          title={t('home.featuredProducts')}
+          href="/shop"
+          linkLabel={t('common.seeAll')}
+        />
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
           {products.items.slice(0, 4).map((p) => (
             <ProductCard key={p.id} product={p} locale={locale} />
@@ -127,7 +140,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p className="text-lg font-semibold">{t('home.forCoopsTitle')}</p>
               <p className="text-sm text-white/70">{t('home.forCoopsBody')}</p>
             </div>
-            <Link href="/register" className="btn bg-white text-ink hover:bg-sand-dark">{t('home.forCoopsCta')}</Link>
+            <Link href="/register" className="btn bg-white text-ink hover:bg-sand-dark">
+              {t('home.forCoopsCta')}
+            </Link>
           </div>
         </div>
       </section>

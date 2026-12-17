@@ -1,5 +1,10 @@
 import { ForbiddenException, Injectable, NotFoundException, Inject } from '@nestjs/common';
-import type { CooperativeDto, CooperativeSummaryDto, Paginated, UpdateCooperativeInput } from '@lbeldi/shared';
+import type {
+  CooperativeDto,
+  CooperativeSummaryDto,
+  Paginated,
+  UpdateCooperativeInput,
+} from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { toCooperativeDto, toCooperativeSummary } from '../common/mappers.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -15,7 +20,12 @@ const publicProducts = {
 export class CooperativesService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  async list(query: { region?: string; q?: string; page?: number; pageSize?: number }): Promise<Paginated<CooperativeSummaryDto>> {
+  async list(query: {
+    region?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<Paginated<CooperativeSummaryDto>> {
     const page = Math.max(1, query.page ?? 1);
     const pageSize = Math.min(50, Math.max(1, query.pageSize ?? 20));
     const where: Prisma.CooperativeWhereInput = {

@@ -10,7 +10,10 @@ export async function getDisplayCurrency(): Promise<Currency> {
 }
 
 /** Display rates and the payment mode, both served by GET /rates. */
-export async function getShopSettings(): Promise<{ rates: ExchangeRates; paymentProvider: string }> {
+export async function getShopSettings(): Promise<{
+  rates: ExchangeRates;
+  paymentProvider: string;
+}> {
   try {
     const { rates, paymentProvider } = await publicApi.rates();
     return { rates, paymentProvider };

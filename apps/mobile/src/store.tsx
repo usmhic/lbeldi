@@ -12,7 +12,15 @@ import {
 } from '@lbeldi/shared';
 import { getLocales } from 'expo-localization';
 import * as SecureStore from 'expo-secure-store';
-import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Alert, I18nManager } from 'react-native';
 import { api } from './api';
 
@@ -68,14 +76,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const prefs = JSON.parse((await AsyncStorage.getItem(PREFS_KEY)) ?? '{}') as { locale?: Locale; currency?: Currency };
+        const prefs = JSON.parse((await AsyncStorage.getItem(PREFS_KEY)) ?? '{}') as {
+          locale?: Locale;
+          currency?: Currency;
+        };
         if (prefs.locale) setLocaleState(prefs.locale);
         if (prefs.currency) setCurrencyState(prefs.currency);
         setCart(JSON.parse((await AsyncStorage.getItem(CART_KEY)) ?? '[]') as CartLine[]);
-        api.rates().then((r) => {
-          setRates(r.rates);
-          setPaymentProvider(r.paymentProvider ?? 'mock');
-        }).catch(() => undefined);
+        api
+          .rates()
+          .then((r) => {
+            setRates(r.rates);
+            setPaymentProvider(r.paymentProvider ?? 'mock');
+          })
+          .catch(() => undefined);
         const saved = await SecureStore.getItemAsync(TOKEN_KEY);
         if (saved) {
           const me = await api.me(saved).catch(() => null);
@@ -112,7 +126,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (I18nManager.isRTL !== isRtl(next)) {
           I18nManager.allowRTL(isRtl(next));
           I18nManager.forceRTL(isRtl(next));
-          Alert.alert(translate(next, 'common.language'), 'Restart the app to switch the layout direction.');
+          Alert.alert(
+            translate(next, 'common.language'),
+            'Restart the app to switch the layout direction.',
+          );
         }
       },
       t: (key, values) => translate(locale, key, values),
@@ -140,7 +157,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const existing = cart.find((l) => l.productId === line.productId);
         saveCart(
           existing
-            ? cart.map((l) => (l.productId === line.productId ? { ...l, quantity: Math.min(l.quantity + line.quantity, l.stock) } : l))
+            ? cart.map((l) =>
+                l.productId === line.productId
+                  ? { ...l, quantity: Math.min(l.quantity + line.quantity, l.stock) }
+                  : l,
+              )
             : [...cart, line],
         );
       },
@@ -148,7 +169,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         saveCart(
           quantity <= 0
             ? cart.filter((l) => l.productId !== productId)
-            : cart.map((l) => (l.productId === productId ? { ...l, quantity: Math.min(quantity, l.stock) } : l)),
+            : cart.map((l) =>
+                l.productId === productId ? { ...l, quantity: Math.min(quantity, l.stock) } : l,
+              ),
         ),
       clearCart: () => saveCart([]),
     }),

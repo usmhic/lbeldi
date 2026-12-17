@@ -1,4 +1,9 @@
-import { type ExecutionContext, SetMetadata, applyDecorators, createParamDecorator } from '@nestjs/common';
+import {
+  type ExecutionContext,
+  SetMetadata,
+  applyDecorators,
+  createParamDecorator,
+} from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import type { Role } from '@lbeldi/shared';
 import type { AuthedRequest, AuthUser } from './auth.types.js';
@@ -10,6 +15,8 @@ export function Auth(...roles: Role[]) {
   return applyDecorators(SetMetadata(AUTH_KEY, roles), ApiBearerAuth());
 }
 
-export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionContext): AuthUser | undefined => {
-  return ctx.switchToHttp().getRequest<AuthedRequest>().user;
-});
+export const CurrentUser = createParamDecorator(
+  (_: unknown, ctx: ExecutionContext): AuthUser | undefined => {
+    return ctx.switchToHttp().getRequest<AuthedRequest>().user;
+  },
+);

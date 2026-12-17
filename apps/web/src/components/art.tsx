@@ -21,7 +21,11 @@ export function Art({ seed, className = '' }: { seed: string; className?: string
   const turn = (hash(seed) % 4) * 11;
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: bg }} aria-hidden>
-      <svg viewBox="0 0 200 200" className="absolute inset-0 m-auto h-[72%] w-[72%]" style={{ transform: `rotate(${turn}deg)` }}>
+      <svg
+        viewBox="0 0 200 200"
+        className="absolute inset-0 m-auto h-[72%] w-[72%]"
+        style={{ transform: `rotate(${turn}deg)` }}
+      >
         <g fill="none" stroke={fg} strokeWidth="1.5" strokeOpacity="0.35">
           <rect x="45" y="45" width="110" height="110" />
           <rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" />
@@ -33,7 +37,17 @@ export function Art({ seed, className = '' }: { seed: string; className?: string
   );
 }
 
-export function Cover({ src, seed, alt = '', className = '' }: { src?: string | null; seed: string; alt?: string; className?: string }) {
+export function Cover({
+  src,
+  seed,
+  alt = '',
+  className = '',
+}: {
+  src?: string | null;
+  seed: string;
+  alt?: string;
+  className?: string;
+}) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element -- cooperatives host images anywhere
     return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
