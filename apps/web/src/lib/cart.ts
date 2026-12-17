@@ -14,13 +14,17 @@ export function addLine(lines: CartLine[], line: CartLine): CartLine[] {
   const existing = lines.find((l) => l.productId === line.productId);
   if (!existing) return [...lines, { ...line, quantity: Math.min(line.quantity, line.stock) }];
   return lines.map((l) =>
-    l.productId === line.productId ? { ...l, quantity: Math.min(l.quantity + line.quantity, line.stock) } : l,
+    l.productId === line.productId
+      ? { ...l, quantity: Math.min(l.quantity + line.quantity, line.stock) }
+      : l,
   );
 }
 
 export function setQuantity(lines: CartLine[], productId: string, quantity: number): CartLine[] {
   if (quantity <= 0) return lines.filter((l) => l.productId !== productId);
-  return lines.map((l) => (l.productId === productId ? { ...l, quantity: Math.min(quantity, l.stock) } : l));
+  return lines.map((l) =>
+    l.productId === productId ? { ...l, quantity: Math.min(quantity, l.stock) } : l,
+  );
 }
 
 export function subtotalMad(lines: CartLine[]): number {
@@ -29,6 +33,7 @@ export function subtotalMad(lines: CartLine[]): number {
 
 export function groupByCooperative(lines: CartLine[]): Map<string, CartLine[]> {
   const groups = new Map<string, CartLine[]>();
-  for (const line of lines) groups.set(line.cooperativeName, [...(groups.get(line.cooperativeName) ?? []), line]);
+  for (const line of lines)
+    groups.set(line.cooperativeName, [...(groups.get(line.cooperativeName) ?? []), line]);
   return groups;
 }

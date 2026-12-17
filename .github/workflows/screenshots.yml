@@ -1,0 +1,61 @@
+# Refreshes the README screenshots in docs/images from the browser tests.
+# Run it from the Actions tab, or push a branch named screenshots/<anything>; it commits the new
+# images to the branch it ran on.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['screenshots/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Pick a throwaway demo password
+        run: echo "SEED_DEMO_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"
+      - name: Build and start the stack
+        run: docker compose up --build --detach --wait --wait-timeout 300
+      - run: pnpm install --frozen-lockfile --filter "@lbeldi/web..."
+      - run: pnpm --filter @lbeldi/web exec playwright install --with-deps chromium
+      - name: Take the screenshots
+        run: pnpm --filter @lbeldi/web e2e
+        env:
+          E2E_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
+          SCREENSHOTS: '1'
+      - name: Copy the ones the README uses
+        run: |
+          set -euo pipefail
+          mkdir -p docs/images
+          cd apps/web/screenshots
+          for name in desktop-home desktop-story desktop-shop desktop-product-editor \
+            desktop-home-ar mobile-home mobile-product mobile-cart; do
+            cp "$name.png" "../../../docs/images/${name#desktop-}.png"
+          done
+      - name: Commit them
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/images
+          if git diff --cached --quiet; then
+            echo 'The screenshots did not change.'
+          else
+            git commit -m 'docs: refresh screenshots'
+            git push
+          fi
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes

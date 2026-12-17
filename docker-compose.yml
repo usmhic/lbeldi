@@ -1,13 +1,89 @@
+# Lbeldi on your machine: `docker compose up --build`, then open http://localhost:3000.
+#
+# This file is for trying Lbeldi and for local development. It uses a password-less database,
+# mock payments and a development sign-in secret, and publishes ports on 127.0.0.1 only.
+# For a real deployment, see docs/deployment.md.
+#
+# `pnpm db:up` starts only the database, for running the apps with `pnpm dev`.
+
+name: lbeldi
+
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: lbeldi
-      POSTGRES_PASSWORD: lbeldi
       POSTGRES_DB: lbeldi
+      # Local only: no password, and the port is published on 127.0.0.1 only.
+      POSTGRES_HOST_AUTH_METHOD: trust
     ports:
-      - "5432:5432"
+      - '127.0.0.1:5432:5432'
     volumes:
       - lbeldi-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U lbeldi -d lbeldi']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Catches every email the API sends. Inbox at http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.29
+    ports:
+      - '127.0.0.1:8025:8025'
+      - '127.0.0.1:1025:1025'
+
+  # Applies database migrations, then loads the demo data if the database is empty.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://lbeldi@db:5432/lbeldi
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      # Development mode allows mock payments and a built-in sign-in secret. Never expose it.
+      NODE_ENV: development
+      DATABASE_URL: postgresql://lbeldi@db:5432/lbeldi
+      WEB_URL: http://localhost:3000
+      API_PUBLIC_URL: http://localhost:4000
+      CORS_ORIGINS: http://localhost:3000,http://localhost:8081
+      PAYMENT_PROVIDER: mock
+      MAIL_TRANSPORT: smtp
+      SMTP_URL: smtp://mail:1025
+    ports:
+      - '127.0.0.1:4000:4000'
+    volumes:
+      - lbeldi-uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mail:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      PUBLIC_API_URL: http://localhost:4000
+      API_URL: http://api:4000
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   lbeldi-db:
+  lbeldi-uploads:

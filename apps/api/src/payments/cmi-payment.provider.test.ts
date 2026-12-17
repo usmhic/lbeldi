@@ -56,9 +56,18 @@ describe('CmiPaymentProvider', () => {
   });
 
   it('accepts an approved callback and asks CMI to capture it', async () => {
-    const body = sign({ oid: 'chk_123', ProcReturnCode: '00', Response: 'Approved', amount: '450.50' });
+    const body = sign({
+      oid: 'chk_123',
+      ProcReturnCode: '00',
+      Response: 'Approved',
+      amount: '450.50',
+    });
     const event = await provider.parseWebhook({}, Buffer.from(body.toString()));
-    expect(event).toEqual({ providerRef: 'chk_123', outcome: 'SUCCEEDED', reply: 'ACTION=POSTAUTH' });
+    expect(event).toEqual({
+      providerRef: 'chk_123',
+      outcome: 'SUCCEEDED',
+      reply: 'ACTION=POSTAUTH',
+    });
   });
 
   it('records a declined payment as failed', async () => {
@@ -70,8 +79,12 @@ describe('CmiPaymentProvider', () => {
   it('rejects callbacks with a wrong or missing signature', async () => {
     const body = sign({ oid: 'chk_123', ProcReturnCode: '05' });
     body.set('ProcReturnCode', '00');
-    await expect(provider.parseWebhook({}, Buffer.from(body.toString()))).rejects.toThrow('Invalid CMI signature');
-    await expect(provider.parseWebhook({}, Buffer.from('oid=chk_123&ProcReturnCode=00'))).rejects.toThrow();
+    await expect(provider.parseWebhook({}, Buffer.from(body.toString()))).rejects.toThrow(
+      'Invalid CMI signature',
+    );
+    await expect(
+      provider.parseWebhook({}, Buffer.from('oid=chk_123&ProcReturnCode=00')),
+    ).rejects.toThrow();
   });
 
   it('leaves the result to the callback', async () => {
@@ -79,6 +92,15 @@ describe('CmiPaymentProvider', () => {
   });
 
   it('refuses to start without credentials', () => {
-    expect(() => new CmiPaymentProvider({ clientId: '', storeKey: '', gatewayUrl: '', apiPublicUrl: '', shopUrl: '' })).toThrow();
+    expect(
+      () =>
+        new CmiPaymentProvider({
+          clientId: '',
+          storeKey: '',
+          gatewayUrl: '',
+          apiPublicUrl: '',
+          shopUrl: '',
+        }),
+    ).toThrow();
   });
 });

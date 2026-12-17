@@ -15,11 +15,20 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderDto[] | null>(null);
 
   useEffect(() => {
-    if (token) buyerApi.orders(token).then(setOrders).catch(() => setOrders([]));
+    if (token)
+      buyerApi
+        .orders(token)
+        .then(setOrders)
+        .catch(() => setOrders([]));
   }, [token]);
 
   if (!ready) return <p>{t('common.loading')}</p>;
-  if (!token) return <Link href="/login" className="btn">{t('nav.login')}</Link>;
+  if (!token)
+    return (
+      <Link href="/login" className="btn">
+        {t('nav.login')}
+      </Link>
+    );
   if (!orders) return <p>{t('common.loading')}</p>;
 
   return (
@@ -32,19 +41,30 @@ export default function OrdersPage() {
             <div>
               <p className="font-semibold">{t('checkout.orderRef', { ref: order.reference })}</p>
               <p className="text-xs text-muted">
-                {order.cooperative.name} · {t('orders.placedOn', { date: format.dateTime(new Date(order.createdAt), { dateStyle: 'medium' }) })}
+                {order.cooperative.name} ·{' '}
+                {t('orders.placedOn', {
+                  date: format.dateTime(new Date(order.createdAt), { dateStyle: 'medium' }),
+                })}
               </p>
             </div>
-            <span className="rounded-full bg-sand-dark px-3 py-1 text-xs font-medium">{t(`orderStatus.${order.status}`)}</span>
+            <span className="rounded-full bg-sand-dark px-3 py-1 text-xs font-medium">
+              {t(`orderStatus.${order.status}`)}
+            </span>
           </div>
           <ul className="text-sm text-ink">
             {order.items.map((i) => (
-              <li key={i.productId}>{i.quantity} × {localize(i.title, locale)}</li>
+              <li key={i.productId}>
+                {i.quantity} × {localize(i.title, locale)}
+              </li>
             ))}
           </ul>
           <div className="flex justify-between text-sm">
-            <span>{order.trackingNumber ? t('orders.tracking', { number: order.trackingNumber }) : ''}</span>
-            <span className="font-semibold">{t('orders.total')}: {formatMoney(order.totalMad, 'MAD', locale)}</span>
+            <span>
+              {order.trackingNumber ? t('orders.tracking', { number: order.trackingNumber }) : ''}
+            </span>
+            <span className="font-semibold">
+              {t('orders.total')}: {formatMoney(order.totalMad, 'MAD', locale)}
+            </span>
           </div>
         </div>
       ))}

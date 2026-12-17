@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- MIT license, contributing guide, code of conduct, security policy, issue and pull request templates.
+- ESLint and Prettier for the whole monorepo (`pnpm lint`, `pnpm format`, `pnpm check`).
+- CI runs lint, format check, typecheck, tests, builds and a mobile bundle on every pull request and
+  on pushes to `dev` and `main`. Dependabot keeps dependencies and actions up to date.
+- Photo uploads: cooperatives add a logo, a cover, chapter photos and up to ten photos per product
+  from their dashboard. The API re-encodes every upload to WebP, caps it at 2000 px and strips
+  location and camera data (`POST /uploads`, stored under `UPLOAD_DIR`).
+- Email notifications in the recipient's language: order confirmed and shipped for buyers, new paid
+  order for cooperatives, verification decisions for cooperatives. Emails are logged by default and
+  sent over SMTP with `MAIL_TRANSPORT=smtp` and `SMTP_URL`.
+- `GET /health` reports API and database status for load balancers and container health checks.
+- Rate limiting (`RATE_LIMIT` per minute per address, stricter `AUTH_RATE_LIMIT` on sign-in and
+  registration), security headers and a 1 MB JSON body limit.
+- Users and checkouts remember their language (`locale`), sent by the website and the app.
+- The mobile app shows cooperative photos with a swipeable product gallery, and has an app icon.
+- The website has a favicon and Apple touch icon, and shows a cooperative's logo on its page.
+- Docker images for the API and the website, and a `docker compose up --build` stack with the
+  database, migrations and demo data, the API, the website and Mailpit for emails. Version tags
+  publish the images to GitHub Container Registry.
+- `examples/api-client`: a TypeScript script that walks through the API. CI runs it against the
+  Docker stack.
+- `pnpm db:seed -- --if-empty` loads demo data only into an empty database.
+- Browser tests with Playwright (`pnpm e2e`) for browsing, buying, the cooperative dashboard and
+  admin review, at desktop and phone sizes. CI runs them against the Docker stack and keeps
+  screenshots.
+- Guides in `docs/`: development, architecture, configuration, deployment and payments.
+- The website ships its own fonts (Inter, Fraunces, Noto Sans Arabic and Noto Naskh Arabic), so
+  it looks the same on every system and makes no third-party font requests.
+- Product page thumbnails switch the main photo. The home page shows cooperatives' own photos.
+
+### Changed
+
+- Cart lines keep their controls on one row on phones. Cooperative contact details are links.
+- The demo accounts' password now comes from `SEED_DEMO_PASSWORD`, or is generated and printed by the
+  seed. The seed refuses to run with `NODE_ENV=production`.
+- The local PostgreSQL started by `pnpm db:up` no longer uses a password and only listens on
+  `127.0.0.1`. The default `DATABASE_URL` is now `postgresql://lbeldi@localhost:5432/lbeldi`.
+  If you already have a database volume from an earlier version, keep the password in your
+  `DATABASE_URL` (`postgresql://lbeldi:lbeldi@…`) or recreate the volume with `docker compose down -v`.
+- The cooperative dashboard is split into smaller components, its tabs work with the keyboard and
+  screen readers, and its forms report errors.
+- Moving an order to a new status is now safe against two people updating it at once.
+- The website reads the API address for browsers (`PUBLIC_API_URL`) when it starts instead of at
+  build time, so one image works at any address. `NEXT_PUBLIC_API_URL` still works.
+
+### Fixed
+
+- Uploading a damaged image returns a clear 400 error instead of a server error.
+- The language and currency pickers in the header no longer repeat element ids.
+
+## [0.1.0] - 2026-12-17
+
+### Added
+
+- First version: NestJS API, Next.js website and Expo mobile app with cooperative story pages,
+  admin verification, cart, checkout, orders, four languages with right-to-left Arabic, multi-currency
+  display and CMI card payments in test mode.

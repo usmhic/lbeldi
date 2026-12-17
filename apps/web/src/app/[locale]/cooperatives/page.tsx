@@ -24,22 +24,32 @@ export default async function Cooperatives({
       </div>
       <form role="search" className="flex flex-wrap items-end gap-3">
         <div className="w-full sm:w-64">
-          <label htmlFor="q" className="label">{t('common.search')}</label>
+          <label htmlFor="q" className="label">
+            {t('common.search')}
+          </label>
           <input id="q" name="q" type="search" defaultValue={q} className="input" />
         </div>
         <div className="w-full sm:w-64">
-          <label htmlFor="region" className="label">{t('coop.region')}</label>
+          <label htmlFor="region" className="label">
+            {t('coop.region')}
+          </label>
           <select id="region" name="region" defaultValue={region ?? ''} className="input">
             <option value="">{t('common.all')}</option>
             {REGIONS.map((r) => (
-              <option key={r} value={r}>{t(`regions.${r}`)}</option>
+              <option key={r} value={r}>
+                {t(`regions.${r}`)}
+              </option>
             ))}
           </select>
         </div>
-        <button className="btn" type="submit">{t('common.search')}</button>
+        <button className="btn" type="submit">
+          {t('common.search')}
+        </button>
       </form>
       {coops.items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line py-16 text-center text-muted">{t('coop.empty')}</p>
+        <p className="rounded-2xl border border-dashed border-line py-16 text-center text-muted">
+          {t('coop.empty')}
+        </p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {coops.items.map((coop) => (

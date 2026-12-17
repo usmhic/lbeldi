@@ -20,12 +20,30 @@ export function QuantityStepper({
 }) {
   const t = useTranslations('cart');
   return (
-    <div className="inline-flex h-11 items-center rounded-full border border-line bg-white" role="group" aria-label={label}>
-      <button type="button" className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-30" aria-label={t('decrease')} disabled={value <= 1} onClick={() => onChange(value - 1)}>
+    <div
+      className="inline-flex h-11 items-center rounded-full border border-line bg-white"
+      role="group"
+      aria-label={label}
+    >
+      <button
+        type="button"
+        className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-30"
+        aria-label={t('decrease')}
+        disabled={value <= 1}
+        onClick={() => onChange(value - 1)}
+      >
         <Icon name="minus" className="h-4 w-4" />
       </button>
-      <span className="w-8 text-center text-sm font-semibold tabular-nums" aria-live="polite">{value}</span>
-      <button type="button" className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-30" aria-label={t('increase')} disabled={value >= max} onClick={() => onChange(value + 1)}>
+      <span className="w-8 text-center text-sm font-semibold tabular-nums" aria-live="polite">
+        {value}
+      </span>
+      <button
+        type="button"
+        className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-30"
+        aria-label={t('increase')}
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+      >
         <Icon name="plus" className="h-4 w-4" />
       </button>
     </div>
@@ -42,7 +60,12 @@ export function AddToCart({ product }: { product: ProductDto }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <QuantityStepper value={quantity} max={product.stock} onChange={setQuantity} label={t('product.quantity')} />
+        <QuantityStepper
+          value={quantity}
+          max={product.stock}
+          onChange={setQuantity}
+          label={t('product.quantity')}
+        />
         <button
           type="button"
           className="btn flex-1 sm:flex-none sm:px-10"
@@ -69,7 +92,9 @@ export function AddToCart({ product }: { product: ProductDto }) {
           <span className="inline-flex items-center gap-2 text-olive">
             <Icon name="check" className="h-4 w-4" />
             {t('common.added')} ·{' '}
-            <Link href="/cart" className="font-semibold underline underline-offset-2">{t('nav.cart')}</Link>
+            <Link href="/cart" className="font-semibold underline underline-offset-2">
+              {t('nav.cart')}
+            </Link>
           </span>
         )}
       </p>

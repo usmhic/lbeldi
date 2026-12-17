@@ -7,7 +7,7 @@ import { colors } from '@/theme';
 import { Button, Field, Notice, Screen, Section, styles } from '@/ui';
 
 export default function Login() {
-  const { t, signIn } = useStore();
+  const { t, signIn, locale } = useStore();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -19,11 +19,20 @@ export default function Login() {
     setBusy(true);
     setError(null);
     try {
-      const result = mode === 'login' ? await api.login(email.trim(), password) : await api.register({ email: email.trim(), password, name });
+      const result =
+        mode === 'login'
+          ? await api.login(email.trim(), password)
+          : await api.register({ email: email.trim(), password, name, locale });
       await signIn(result.token, result.user);
       router.back();
     } catch (e) {
-      setError(e instanceof ApiError && e.status === 401 ? t('auth.invalid') : e instanceof Error ? e.message : t('common.error'));
+      setError(
+        e instanceof ApiError && e.status === 401
+          ? t('auth.invalid')
+          : e instanceof Error
+            ? e.message
+            : t('common.error'),
+      );
     } finally {
       setBusy(false);
     }
@@ -31,13 +40,28 @@ export default function Login() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
-          <Text style={styles.h1}>{t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}</Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={{ padding: 20, gap: 16 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.h1}>
+            {t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}
+          </Text>
           {error && <Notice tone="danger" icon="alert-circle-outline" text={error} />}
           <Section>
             {mode === 'register' && (
-              <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" textContentType="name" returnKeyType="next" />
+              <Field
+                label={t('auth.name')}
+                value={name}
+                onChangeText={setName}
+                autoComplete="name"
+                textContentType="name"
+                returnKeyType="next"
+              />
             )}
             <Field
               label={t('auth.email')}
@@ -60,10 +84,21 @@ export default function Login() {
               returnKeyType="go"
               onSubmitEditing={() => email && password && void submit()}
             />
-            <Button title={t('auth.submit')} busy={busy} disabled={!email || !password} onPress={submit} />
+            <Button
+              title={t('auth.submit')}
+              busy={busy}
+              disabled={!email || !password}
+              onPress={submit}
+            />
           </Section>
-          <Pressable accessibilityRole="button" onPress={() => setMode(mode === 'login' ? 'register' : 'login')} style={{ padding: 12 }}>
-            <Text style={{ color: colors.clay, textAlign: 'center', fontWeight: '600' }}>{t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setMode(mode === 'login' ? 'register' : 'login')}
+            style={{ padding: 12 }}
+          >
+            <Text style={{ color: colors.clay, textAlign: 'center', fontWeight: '600' }}>
+              {t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}
+            </Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

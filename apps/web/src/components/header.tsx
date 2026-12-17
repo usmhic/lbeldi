@@ -3,7 +3,7 @@
 import { CURRENCIES, type Currency, LOCALES, LOCALE_LABELS, type Locale } from '@lbeldi/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter as useNextRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { StarMark } from './art';
 import { Icon } from './icons';
@@ -16,22 +16,31 @@ function Preferences({ className = '' }: { className?: string }) {
   const router = useRouter();
   const nextRouter = useNextRouter();
   const { currency, setCurrency } = useShop();
+  // The header renders this in up to three places (wide screens, tablets, the phone menu), so
+  // each copy needs its own ids for its labels to work.
+  const id = useId();
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <label className="sr-only" htmlFor="pref-locale">{t('common.language')}</label>
+      <label className="sr-only" htmlFor={`${id}-locale`}>
+        {t('common.language')}
+      </label>
       <select
-        id="pref-locale"
+        id={`${id}-locale`}
         className="select"
         value={locale}
         onChange={(e) => router.replace(pathname, { locale: e.target.value as Locale })}
       >
         {LOCALES.map((l) => (
-          <option key={l} value={l} lang={l}>{LOCALE_LABELS[l]}</option>
+          <option key={l} value={l} lang={l}>
+            {LOCALE_LABELS[l]}
+          </option>
         ))}
       </select>
-      <label className="sr-only" htmlFor="pref-currency">{t('common.currency')}</label>
+      <label className="sr-only" htmlFor={`${id}-currency`}>
+        {t('common.currency')}
+      </label>
       <select
-        id="pref-currency"
+        id={`${id}-currency`}
         className="select"
         value={currency}
         onChange={(e) => {
@@ -40,7 +49,9 @@ function Preferences({ className = '' }: { className?: string }) {
         }}
       >
         {CURRENCIES.map((c) => (
-          <option key={c} value={c}>{c}</option>
+          <option key={c} value={c}>
+            {c}
+          </option>
         ))}
       </select>
     </div>
@@ -69,13 +80,22 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-sand/90 backdrop-blur-md">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+      >
         {t('common.skipToContent')}
       </a>
       <div className="container-page flex h-16 items-center gap-6">
-        <Link href="/" className="flex items-center gap-2 text-clay" aria-label={t('common.appName')}>
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-clay"
+          aria-label={t('common.appName')}
+        >
           <StarMark className="h-7 w-7" />
-          <span className="font-serif text-2xl font-semibold tracking-tight">{t('common.appName')}</span>
+          <span className="font-serif text-2xl font-semibold tracking-tight">
+            {t('common.appName')}
+          </span>
         </Link>
 
         <nav aria-label={t('common.menu')} className="hidden items-center gap-1 md:flex">
@@ -93,7 +113,11 @@ export function Header() {
 
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
           <Preferences className="hidden lg:flex" />
-          <Link href="/cart" className="btn-ghost relative" aria-label={`${t('nav.cart')} (${count})`}>
+          <Link
+            href="/cart"
+            className="btn-ghost relative"
+            aria-label={`${t('nav.cart')} (${count})`}
+          >
             <Icon name="cart" className="h-6 w-6" />
             {count > 0 && (
               <span className="absolute -top-0.5 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold text-white">
@@ -135,23 +159,42 @@ export function Header() {
         <div id="mobile-menu" className="border-t border-line bg-sand md:hidden">
           <nav aria-label={t('common.menu')} className="container-page flex flex-col py-3">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark">
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={isActive(l.href) ? 'page' : undefined}
+                className={`rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark ${isActive(l.href) ? 'text-clay' : ''}`}
+              >
                 {l.label}
               </Link>
             ))}
             {user ? (
-              <button type="button" className="rounded-xl px-3 py-3 text-start text-base font-medium hover:bg-sand-dark" onClick={() => { signOut(); router.push('/'); }}>
+              <button
+                type="button"
+                className="rounded-xl px-3 py-3 text-start text-base font-medium hover:bg-sand-dark"
+                onClick={() => {
+                  signOut();
+                  router.push('/');
+                }}
+              >
                 {t('nav.logout')}
               </button>
             ) : (
-              <Link href="/login" className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark">{t('nav.login')}</Link>
+              <Link
+                href="/login"
+                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark"
+              >
+                {t('nav.login')}
+              </Link>
             )}
             <Preferences className="px-3 pt-3 pb-2" />
           </nav>
         </div>
       )}
       <div className="hidden border-t border-line md:block lg:hidden">
-        <div className="container-page flex justify-end py-2"><Preferences /></div>
+        <div className="container-page flex justify-end py-2">
+          <Preferences />
+        </div>
       </div>
     </header>
   );

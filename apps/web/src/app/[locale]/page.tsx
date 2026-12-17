@@ -1,6 +1,6 @@
 import { type Locale, PRODUCT_CATEGORIES, localize } from '@lbeldi/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Art } from '@/components/art';
+import { Cover } from '@/components/art';
 import { CooperativeCard, ProductCard, SectionHeader } from '@/components/cards';
 import { Icon, type IconName } from '@/components/icons';
 import { Link } from '@/i18n/navigation';
@@ -22,6 +22,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
     publicApi.products().catch(() => ({ items: [] })),
   ]);
   const spotlight = coops.items[0];
+  // Real photos from cooperatives when they have some, generated patterns otherwise.
+  const heroPhotos = [
+    ...coops.items.map((c) => c.coverUrl),
+    ...products.items.map((p) => p.images[0]),
+  ].filter((src): src is string => Boolean(src));
 
   return (
     <div>
@@ -35,15 +40,17 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               {t('common.shopNow')}
               <Icon name="arrow" className="h-4 w-4" />
             </Link>
-            <Link href="/cooperatives" className="btn-secondary">{t('home.featuredCoops')}</Link>
+            <Link href="/cooperatives" className="btn-secondary">
+              {t('home.featuredCoops')}
+            </Link>
           </div>
         </div>
         <div className="relative hidden md:block">
           <div className="grid grid-cols-2 gap-4" aria-hidden>
-            <Art seed="hero-a" className="aspect-[4/5] rounded-3xl" />
+            <Cover src={heroPhotos[0]} seed="hero-a" className="aspect-[4/5] rounded-3xl" />
             <div className="grid gap-4 pt-10">
-              <Art seed="hero-b" className="aspect-square rounded-3xl" />
-              <Art seed="hero-d" className="aspect-[4/3] rounded-3xl" />
+              <Cover src={heroPhotos[1]} seed="hero-b" className="aspect-square rounded-3xl" />
+              <Cover src={heroPhotos[2]} seed="hero-d" className="aspect-[4/3] rounded-3xl" />
             </div>
           </div>
           {spotlight && (
@@ -56,7 +63,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 {t('common.verified')}
               </p>
               <p className="font-serif text-lg font-semibold">{spotlight.name}</p>
-              <p className="line-clamp-2 text-sm text-muted">{localize(spotlight.tagline, locale)}</p>
+              <p className="line-clamp-2 text-sm text-muted">
+                {localize(spotlight.tagline, locale)}
+              </p>
               <p className="inline-flex items-center gap-1 text-sm font-semibold text-clay">
                 {t('common.viewStory')}
                 <Icon name="arrow" className="h-4 w-4" />
@@ -80,7 +89,12 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="container-page space-y-8 py-16 md:py-20">
-        <SectionHeader title={t('home.featuredCoops')} lead={t('home.coopsLead')} href="/cooperatives" linkLabel={t('common.seeAll')} />
+        <SectionHeader
+          title={t('home.featuredCoops')}
+          lead={t('home.coopsLead')}
+          href="/cooperatives"
+          linkLabel={t('common.seeAll')}
+        />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {coops.items.slice(0, 3).map((coop) => (
             <CooperativeCard key={coop.id} coop={coop} locale={locale} />
@@ -102,7 +116,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="container-page space-y-8 pb-20">
-        <SectionHeader title={t('home.featuredProducts')} href="/shop" linkLabel={t('common.seeAll')} />
+        <SectionHeader
+          title={t('home.featuredProducts')}
+          href="/shop"
+          linkLabel={t('common.seeAll')}
+        />
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
           {products.items.slice(0, 4).map((p) => (
             <ProductCard key={p.id} product={p} locale={locale} />
@@ -127,7 +145,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p className="text-lg font-semibold">{t('home.forCoopsTitle')}</p>
               <p className="text-sm text-white/70">{t('home.forCoopsBody')}</p>
             </div>
-            <Link href="/register" className="btn bg-white text-ink hover:bg-sand-dark">{t('home.forCoopsCta')}</Link>
+            <Link href="/register" className="btn bg-white text-ink hover:bg-sand-dark">
+              {t('home.forCoopsCta')}
+            </Link>
           </div>
         </div>
       </section>

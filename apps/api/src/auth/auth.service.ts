@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException, Inject } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+  Inject,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import type { AuthResponse, LoginInput, RegisterInput, UserDto } from '@lbeldi/shared';
@@ -35,8 +41,13 @@ export class AuthService {
         name: input.name,
         passwordHash,
         role: isCoop ? 'COOP_OWNER' : 'BUYER',
+        ...(input.locale ? { locale: input.locale } : {}),
         ...(isCoop
-          ? { cooperative: { create: { name: input.cooperativeName!, region: input.region!, slug: slug! } } }
+          ? {
+              cooperative: {
+                create: { name: input.cooperativeName!, region: input.region!, slug: slug! },
+              },
+            }
           : {}),
       },
       include: { cooperative: { select: { id: true } } },

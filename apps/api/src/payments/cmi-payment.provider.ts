@@ -42,7 +42,10 @@ export function cmiHash(params: Record<string, string>, storeKey: string): strin
       const y = b.toLowerCase();
       return x < y ? -1 : x > y ? 1 : 0;
     });
-  const plain = [...names.map((name) => escapeValue(params[name] ?? '')), escapeValue(storeKey)].join('|');
+  const plain = [
+    ...names.map((name) => escapeValue(params[name] ?? '')),
+    escapeValue(storeKey),
+  ].join('|');
   return createHash('sha512').update(plain, 'utf8').digest('base64');
 }
 
@@ -77,7 +80,10 @@ export class CmiPaymentProvider implements PaymentProvider {
 
   async createPayment(request: CreatePaymentRequest): Promise<CreatePaymentResult> {
     // CMI identifies the payment by our order id (oid); we use the checkout id.
-    return { providerRef: request.checkoutId, action: { type: 'redirect', url: request.hostedPageUrl } };
+    return {
+      providerRef: request.checkoutId,
+      action: { type: 'redirect', url: request.hostedPageUrl },
+    };
   }
 
   hostedForm(request: CreatePaymentRequest): HostedForm {
@@ -110,7 +116,10 @@ export class CmiPaymentProvider implements PaymentProvider {
     return 'PENDING';
   }
 
-  async parseWebhook(_headers: Record<string, string | string[] | undefined>, rawBody: Buffer): Promise<PaymentEvent> {
+  async parseWebhook(
+    _headers: Record<string, string | string[] | undefined>,
+    rawBody: Buffer,
+  ): Promise<PaymentEvent> {
     const params = Object.fromEntries(new URLSearchParams(rawBody.toString('utf8')));
     const received = params.HASH ?? params.hash;
     if (!received || !params.oid || !sameHash(received, cmiHash(params, this.config.storeKey))) {

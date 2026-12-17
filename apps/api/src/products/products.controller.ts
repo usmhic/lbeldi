@@ -1,6 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
-import { type ProductInput, type UpdateProductInput, productInputSchema, updateProductSchema } from '@lbeldi/shared';
+import {
+  type ProductInput,
+  type UpdateProductInput,
+  productInputSchema,
+  updateProductSchema,
+} from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { Auth, CurrentUser } from '../auth/decorators.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
@@ -24,7 +29,13 @@ export class ProductsController {
     @Query('region') region?: string,
     @Query('page') page?: string,
   ) {
-    return this.products.list({ q, category, cooperative, region, page: page ? Number(page) : undefined });
+    return this.products.list({
+      q,
+      category,
+      cooperative,
+      region,
+      page: page ? Number(page) : undefined,
+    });
   }
 
   @Get('products/:id')

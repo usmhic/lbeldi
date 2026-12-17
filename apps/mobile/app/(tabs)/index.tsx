@@ -13,7 +13,11 @@ export default function Discover() {
   const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
     setLoading(true);
-    api.cooperatives().then((r) => setCoops(r.items)).catch(() => setCoops([])).finally(() => setLoading(false));
+    api
+      .cooperatives()
+      .then((r) => setCoops(r.items))
+      .catch(() => setCoops([]))
+      .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
 
@@ -26,18 +30,29 @@ export default function Discover() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
         ListHeaderComponent={
           <View style={{ marginBottom: 16, gap: 6 }}>
-            <Text style={{ color: colors.clay, fontSize: 12, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'left' }}>
+            <Text
+              style={{
+                color: colors.clay,
+                fontSize: 12,
+                fontWeight: '600',
+                letterSpacing: 0.6,
+                textTransform: 'uppercase',
+                textAlign: 'left',
+              }}
+            >
               {t('home.heroEyebrow')}
             </Text>
             <Text style={styles.h1}>{t('home.heroTitle')}</Text>
             <Text style={styles.muted}>{t('common.tagline')}</Text>
           </View>
         }
-        ListEmptyComponent={loading ? undefined : <Text style={styles.muted}>{t('coop.empty')}</Text>}
+        ListEmptyComponent={
+          loading ? undefined : <Text style={styles.muted}>{t('coop.empty')}</Text>
+        }
         renderItem={({ item }) => (
           <Link href={{ pathname: '/cooperative/[slug]', params: { slug: item.slug } }} asChild>
             <Pressable accessibilityRole="link" style={styles.card}>
-              <Art seed={item.slug} style={{ height: 150 }} />
+              <Art seed={item.slug} src={item.coverUrl} style={{ height: 150 }} />
               <View style={{ padding: 14, gap: 6 }}>
                 <Text style={styles.h2}>{item.name}</Text>
                 <VerifiedBadge status={item.status} />

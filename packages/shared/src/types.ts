@@ -1,4 +1,11 @@
-import type { CooperativeStatus, OrderStatus, ProductCategory, ProductStatus, Region, Role } from './catalog';
+import type {
+  CooperativeStatus,
+  OrderStatus,
+  ProductCategory,
+  ProductStatus,
+  Region,
+  Role,
+} from './catalog';
 import type { Currency, ExchangeRates } from './currency';
 import type { LocalizedText } from './locales';
 import type { Address } from './schemas';
@@ -117,4 +124,17 @@ export interface Paginated<T> {
   total: number;
   page: number;
   pageSize: number;
+}
+
+export interface UploadResponse {
+  /** Public address of the stored image (always WebP, at most 2000 px on its longest side). */
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface HealthResponse {
+  ok: boolean;
+  database: 'up' | 'down';
+  version: string;
 }
