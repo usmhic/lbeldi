@@ -33,7 +33,7 @@ export class ProductsService {
       ...(query.category ? { category: query.category } : {}),
       ...(query.q
         ? {
-            OR: ['en', 'fr', 'ar'].map((locale) => ({
+            OR: ['en', 'fr', 'es', 'ar'].map((locale) => ({
               title: { path: [locale], string_contains: query.q },
             })),
           }

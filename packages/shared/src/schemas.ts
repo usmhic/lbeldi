@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { CURRENCIES } from './currency';
+import { LOCALES } from './locales';
 import { ORDER_STATUSES, PRODUCT_CATEGORIES, PRODUCT_STATUSES, REGIONS } from './catalog';
 
 export const localizedTextSchema = z
   .object({
     en: z.string().max(5000).optional(),
     fr: z.string().max(5000).optional(),
+    es: z.string().max(5000).optional(),
     ar: z.string().max(5000).optional(),
   })
   .strict();
@@ -104,6 +106,8 @@ export const checkoutSchema = z.object({
   shippingAddress: addressSchema,
   /** The currency the buyer was browsing in, recorded for their receipt. */
   displayCurrency: z.enum(CURRENCIES).default('MAD'),
+  /** The buyer's language, passed to hosted payment pages that support it. */
+  locale: z.enum(LOCALES).optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 

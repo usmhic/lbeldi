@@ -1,11 +1,12 @@
 import type { Locale } from '../locales';
 import { ar } from './ar';
 import { en, type Messages } from './en';
+import { es } from './es';
 import { fr } from './fr';
 
 export type { Messages };
 
-export const MESSAGES: Record<Locale, Messages> = { en, fr, ar };
+export const MESSAGES: Record<Locale, Messages> = { en, fr, es, ar };
 
 /** Look up "section.key" and fill {placeholders}. Used by the mobile app; the web app uses next-intl. */
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}): string {

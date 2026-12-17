@@ -1,4 +1,4 @@
-export const LOCALES = ['en', 'fr', 'ar'] as const;
+export const LOCALES = ['en', 'fr', 'es', 'ar'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -8,6 +8,7 @@ export const RTL_LOCALES: readonly Locale[] = ['ar'];
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   fr: 'Français',
+  es: 'Español',
   ar: 'العربية',
 };
 
@@ -29,7 +30,7 @@ export function textDirection(locale: Locale): 'rtl' | 'ltr' {
  */
 export type LocalizedText = Partial<Record<Locale, string>>;
 
-const FALLBACK_ORDER: readonly Locale[] = ['en', 'fr', 'ar'];
+const FALLBACK_ORDER: readonly Locale[] = ['en', 'fr', 'es', 'ar'];
 
 export function localize(text: LocalizedText | null | undefined, locale: Locale): string {
   if (!text) return '';

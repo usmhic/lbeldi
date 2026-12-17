@@ -36,6 +36,7 @@ export function convertFromMad(amountMadMinor: number, to: Currency, rates: Exch
 const INTL_LOCALE: Record<Locale, string> = {
   en: 'en-GB',
   fr: 'fr-MA',
+  es: 'es-ES',
   ar: 'ar-MA',
 };
 

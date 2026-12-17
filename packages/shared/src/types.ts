@@ -88,7 +88,10 @@ export interface OrderDto {
 }
 
 export interface PaymentAction {
-  /** "redirect": send the buyer to url. "confirm": call the confirm endpoint (mock/test provider). */
+  /**
+   * "redirect": send the buyer to url (a hosted payment page), then they come back to the return page.
+   * "confirm": call the confirm endpoint straight away (mock/test provider only).
+   */
   type: 'redirect' | 'confirm';
   url?: string;
 }
@@ -103,6 +106,8 @@ export interface CheckoutResponse {
 
 export interface RatesResponse {
   base: 'MAD';
+  /** Which payment provider checkout uses ("mock" means test mode). */
+  paymentProvider: string;
   rates: ExchangeRates;
   updatedAt: string;
 }
