@@ -1,8 +1,9 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   type CheckoutInput,
   type CheckoutResponse,
+  type Locale,
   type OrderDto,
   type UpdateOrderStatusInput,
   canTransition,
@@ -12,7 +13,13 @@ import type { AuthUser } from '../auth/auth.types.js';
 import { toOrderDto } from '../common/mappers.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { PAYMENT_PROVIDER, type PaymentOutcome, type PaymentProvider } from '../payments/payment-provider.js';
+import {
+  type CreatePaymentRequest,
+  type HostedForm,
+  PAYMENT_PROVIDER,
+  type PaymentOutcome,
+  type PaymentProvider,
+} from '../payments/payment-provider.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const orderInclude = { items: true, cooperative: true } satisfies Prisma.OrderInclude;
@@ -96,14 +103,9 @@ export class OrdersService {
       return created;
     });
 
-    const payment = await this.payments.createPayment({
-      checkoutId: checkout.id,
-      amountMad: totalMad,
-      currency: 'MAD',
-      description: `Lbeldi order ${checkout.id}`,
-      buyerEmail: buyer.email,
-      returnUrl: `${this.config.webUrl}/checkout/return?checkout=${checkout.id}`,
-    });
+    const payment = await this.payments.createPayment(
+      this.paymentRequest(checkout.id, totalMad, buyer, input.locale),
+    );
     await this.prisma.checkout.update({ where: { id: checkout.id }, data: { providerRef: payment.providerRef } });
 
     const orders = await this.prisma.order.findMany({ where: { checkoutId: checkout.id }, include: orderInclude });
@@ -114,6 +116,45 @@ export class OrdersService {
       orders: orders.map(toOrderDto),
       payment: payment.action,
     };
+  }
+
+  private paymentRequest(
+    checkoutId: string,
+    amountMad: number,
+    buyer: { email: string; name: string },
+    locale: Locale | undefined,
+  ): CreatePaymentRequest {
+    const lang = locale ?? 'fr';
+    const api = this.config.apiPublicUrl.replace(/\/$/, '');
+    return {
+      checkoutId,
+      amountMad,
+      currency: 'MAD',
+      description: `Lbeldi order ${checkoutId}`,
+      buyerEmail: buyer.email,
+      buyerName: buyer.name,
+      locale,
+      returnUrl: `${this.config.webUrl}/checkout/return?checkout=${checkoutId}`,
+      hostedPageUrl: `${api}/payments/${this.payments.name}/pay/${checkoutId}?lang=${lang}&sig=${this.sign(checkoutId, lang)}`,
+    };
+  }
+
+  /** Links to the hosted payment page carry a signature so they can't be built for other checkouts. */
+  private sign(checkoutId: string, lang: string): string {
+    return createHmac('sha256', this.config.jwtSecret).update(`pay:${checkoutId}:${lang}`).digest('base64url');
+  }
+
+  /** The signed form that sends the buyer's browser to the provider's payment page. */
+  async hostedForm(checkoutId: string, lang: string, sig: string): Promise<HostedForm> {
+    const expected = Buffer.from(this.sign(checkoutId, lang));
+    const given = Buffer.from(sig ?? '');
+    if (expected.length !== given.length || !timingSafeEqual(expected, given) || !this.payments.hostedForm) {
+      throw new NotFoundException();
+    }
+    const checkout = await this.prisma.checkout.findUnique({ where: { id: checkoutId }, include: { buyer: true } });
+    if (!checkout || checkout.paymentStatus !== 'PENDING') throw new NotFoundException();
+    const locale = (['en', 'fr', 'es', 'ar'] as const).find((l) => l === lang);
+    return this.payments.hostedForm(this.paymentRequest(checkout.id, checkout.totalMad, checkout.buyer, locale));
   }
 
   /** Called by the buyer's app after the provider step. */

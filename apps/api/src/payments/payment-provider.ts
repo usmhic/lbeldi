@@ -1,4 +1,4 @@
-import type { PaymentAction } from '@lbeldi/shared';
+import type { Locale, PaymentAction } from '@lbeldi/shared';
 
 export interface CreatePaymentRequest {
   checkoutId: string;
@@ -7,8 +7,18 @@ export interface CreatePaymentRequest {
   currency: 'MAD';
   description: string;
   buyerEmail: string;
+  buyerName: string;
+  locale?: Locale;
   /** Where the provider should send the buyer back after paying. */
   returnUrl: string;
+  /** Our own page that posts the buyer to a provider's hosted form (see hostedForm). */
+  hostedPageUrl: string;
+}
+
+/** A form the buyer's browser posts to the provider's payment page. */
+export interface HostedForm {
+  url: string;
+  fields: Record<string, string>;
 }
 
 export interface CreatePaymentResult {
@@ -21,6 +31,8 @@ export type PaymentOutcome = 'SUCCEEDED' | 'FAILED' | 'PENDING';
 export interface PaymentEvent {
   providerRef: string;
   outcome: PaymentOutcome;
+  /** Plain-text body the provider expects in answer to its callback, if any. */
+  reply?: string;
 }
 
 /**
@@ -31,6 +43,8 @@ export interface PaymentEvent {
 export interface PaymentProvider {
   readonly name: string;
   createPayment(request: CreatePaymentRequest): Promise<CreatePaymentResult>;
+  /** For providers whose payment page is reached by posting a signed form. */
+  hostedForm?(request: CreatePaymentRequest): HostedForm;
   /**
    * Called when the buyer comes back or the client confirms. Providers that
    * only report results by webhook should return PENDING here.

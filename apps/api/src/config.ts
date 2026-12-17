@@ -6,6 +6,8 @@ export interface AppConfig {
   corsOrigins: string[];
   paymentProvider: string;
   webUrl: string;
+  /** Public address of this API, used in payment provider callbacks. */
+  apiPublicUrl: string;
   rates: ExchangeRates;
 }
 
@@ -34,6 +36,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .filter(Boolean),
     paymentProvider: env.PAYMENT_PROVIDER ?? 'mock',
     webUrl: env.WEB_URL ?? 'http://localhost:3000',
+    apiPublicUrl: env.API_PUBLIC_URL ?? `http://localhost:${env.PORT ?? 4000}`,
     rates: parseRates(env.EXCHANGE_RATES),
   };
 }

@@ -42,6 +42,14 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
   });
 
   afterAll(async () => {
+    // Remove everything this run created so the dev database keeps only seed data.
+    if (prisma) {
+      const users = { email: { endsWith: `-${run}@test.local` } };
+      await prisma.order.deleteMany({ where: { OR: [{ buyer: users }, { cooperative: { owner: users } }] } });
+      await prisma.checkout.deleteMany({ where: { buyer: users } });
+      await prisma.cooperative.deleteMany({ where: { owner: users } });
+      await prisma.user.deleteMany({ where: users });
+    }
     await app?.close();
   });
 
