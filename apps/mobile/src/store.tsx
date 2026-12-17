@@ -1,0 +1,158 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  type Currency,
+  DEFAULT_RATES,
+  type ExchangeRates,
+  type Locale,
+  type UserDto,
+  formatPrice,
+  isLocale,
+  isRtl,
+  translate,
+} from '@lbeldi/shared';
+import { getLocales } from 'expo-localization';
+import * as SecureStore from 'expo-secure-store';
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Alert, I18nManager } from 'react-native';
+import { api } from './api';
+
+export interface CartLine {
+  productId: string;
+  quantity: number;
+  title: Record<string, string>;
+  priceMad: number;
+  cooperativeName: string;
+  stock: number;
+}
+
+interface Store {
+  ready: boolean;
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  t: (key: string, values?: Record<string, string | number>) => string;
+  currency: Currency;
+  setCurrency: (currency: Currency) => void;
+  price: (amountMad: number) => string;
+  token: string | null;
+  user: UserDto | null;
+  signIn: (token: string, user: UserDto) => Promise<void>;
+  signOut: () => Promise<void>;
+  cart: CartLine[];
+  addToCart: (line: CartLine) => void;
+  setQuantity: (productId: string, quantity: number) => void;
+  clearCart: () => void;
+}
+
+const StoreContext = createContext<Store | null>(null);
+const TOKEN_KEY = 'lbeldi_token';
+const PREFS_KEY = 'lbeldi_prefs';
+const CART_KEY = 'lbeldi_cart';
+
+function deviceLocale(): Locale {
+  const code = getLocales()[0]?.languageCode;
+  return isLocale(code) ? code : 'en';
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [locale, setLocaleState] = useState<Locale>(deviceLocale);
+  const [currency, setCurrencyState] = useState<Currency>('MAD');
+  const [rates, setRates] = useState<ExchangeRates>(DEFAULT_RATES);
+  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<UserDto | null>(null);
+  const [cart, setCart] = useState<CartLine[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const prefs = JSON.parse((await AsyncStorage.getItem(PREFS_KEY)) ?? '{}') as { locale?: Locale; currency?: Currency };
+        if (prefs.locale) setLocaleState(prefs.locale);
+        if (prefs.currency) setCurrencyState(prefs.currency);
+        setCart(JSON.parse((await AsyncStorage.getItem(CART_KEY)) ?? '[]') as CartLine[]);
+        api.rates().then((r) => setRates(r.rates)).catch(() => undefined);
+        const saved = await SecureStore.getItemAsync(TOKEN_KEY);
+        if (saved) {
+          const me = await api.me(saved).catch(() => null);
+          if (me) {
+            setToken(saved);
+            setUser(me);
+          } else {
+            await SecureStore.deleteItemAsync(TOKEN_KEY);
+          }
+        }
+      } finally {
+        setReady(true);
+      }
+    })();
+  }, []);
+
+  const savePrefs = useCallback((next: { locale: Locale; currency: Currency }) => {
+    void AsyncStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  }, []);
+
+  const saveCart = useCallback((next: CartLine[]) => {
+    setCart(next);
+    void AsyncStorage.setItem(CART_KEY, JSON.stringify(next));
+  }, []);
+
+  const value = useMemo<Store>(
+    () => ({
+      ready,
+      locale,
+      setLocale: (next) => {
+        setLocaleState(next);
+        savePrefs({ locale: next, currency });
+        // React Native applies a layout direction change after the app restarts.
+        if (I18nManager.isRTL !== isRtl(next)) {
+          I18nManager.allowRTL(isRtl(next));
+          I18nManager.forceRTL(isRtl(next));
+          Alert.alert(translate(next, 'common.language'), 'Restart the app to switch the layout direction.');
+        }
+      },
+      t: (key, values) => translate(locale, key, values),
+      currency,
+      setCurrency: (next) => {
+        setCurrencyState(next);
+        savePrefs({ locale, currency: next });
+      },
+      price: (amountMad) => formatPrice(amountMad, currency, locale, rates),
+      token,
+      user,
+      signIn: async (t, u) => {
+        await SecureStore.setItemAsync(TOKEN_KEY, t);
+        setToken(t);
+        setUser(u);
+      },
+      signOut: async () => {
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        setToken(null);
+        setUser(null);
+      },
+      cart,
+      addToCart: (line) => {
+        const existing = cart.find((l) => l.productId === line.productId);
+        saveCart(
+          existing
+            ? cart.map((l) => (l.productId === line.productId ? { ...l, quantity: Math.min(l.quantity + line.quantity, l.stock) } : l))
+            : [...cart, line],
+        );
+      },
+      setQuantity: (productId, quantity) =>
+        saveCart(
+          quantity <= 0
+            ? cart.filter((l) => l.productId !== productId)
+            : cart.map((l) => (l.productId === productId ? { ...l, quantity: Math.min(quantity, l.stock) } : l)),
+        ),
+      clearCart: () => saveCart([]),
+    }),
+    [ready, locale, currency, rates, token, user, cart, savePrefs, saveCart],
+  );
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): Store {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used inside StoreProvider');
+  return ctx;
+}
