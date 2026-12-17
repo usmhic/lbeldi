@@ -1,0 +1,115 @@
+import type { CooperativeStatus, OrderStatus, ProductCategory, ProductStatus, Region, Role } from './catalog';
+import type { Currency, ExchangeRates } from './currency';
+import type { LocalizedText } from './locales';
+import type { Address } from './schemas';
+
+export interface UserDto {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+  cooperativeId: string | null;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserDto;
+}
+
+export interface StorySectionDto {
+  id: string;
+  position: number;
+  title: LocalizedText;
+  body: LocalizedText;
+  imageUrl: string | null;
+}
+
+export interface CooperativeSummaryDto {
+  id: string;
+  slug: string;
+  name: string;
+  region: Region;
+  city: string | null;
+  tagline: LocalizedText;
+  logoUrl: string | null;
+  coverUrl: string | null;
+  status: CooperativeStatus;
+  verifiedAt: string | null;
+  womenLed: boolean;
+  memberCount: number | null;
+  productCount: number;
+}
+
+export interface CooperativeDto extends CooperativeSummaryDto {
+  foundedYear: number | null;
+  story: LocalizedText;
+  storySections: StorySectionDto[];
+  certifications: string[];
+  contactEmail: string | null;
+  phone: string | null;
+  reviewNote?: string | null;
+  products?: ProductDto[];
+}
+
+export interface ProductDto {
+  id: string;
+  slug: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  howItsMade: LocalizedText;
+  category: ProductCategory;
+  priceMad: number;
+  stock: number;
+  weightGrams: number | null;
+  images: string[];
+  status: ProductStatus;
+  cooperative: Pick<CooperativeSummaryDto, 'id' | 'slug' | 'name' | 'region' | 'status'>;
+}
+
+export interface OrderItemDto {
+  productId: string;
+  title: LocalizedText;
+  unitPriceMad: number;
+  quantity: number;
+}
+
+export interface OrderDto {
+  id: string;
+  reference: string;
+  status: OrderStatus;
+  totalMad: number;
+  displayCurrency: Currency;
+  shippingAddress: Address;
+  trackingNumber: string | null;
+  createdAt: string;
+  cooperative: Pick<CooperativeSummaryDto, 'id' | 'slug' | 'name'>;
+  buyer?: { name: string; email: string };
+  items: OrderItemDto[];
+}
+
+export interface PaymentAction {
+  /** "redirect": send the buyer to url. "confirm": call the confirm endpoint (mock/test provider). */
+  type: 'redirect' | 'confirm';
+  url?: string;
+}
+
+export interface CheckoutResponse {
+  checkoutId: string;
+  provider: string;
+  totalMad: number;
+  orders: OrderDto[];
+  payment: PaymentAction;
+}
+
+export interface RatesResponse {
+  base: 'MAD';
+  rates: ExchangeRates;
+  updatedAt: string;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
