@@ -1,3 +1,8 @@
+// Fonts ship with the site (no third-party requests). Browsers only download the scripts a page uses.
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/noto-sans-arabic/wght.css';
+import '@fontsource-variable/noto-naskh-arabic/wght.css';
 import '../globals.css';
 import { type Locale, textDirection } from '@lbeldi/shared';
 import type { Metadata } from 'next';
