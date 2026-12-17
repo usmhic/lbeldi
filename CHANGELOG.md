@@ -30,6 +30,10 @@ All notable changes to this project are documented here. The format follows
 - `examples/api-client`: a TypeScript script that walks through the API. CI runs it against the
   Docker stack.
 - `pnpm db:seed -- --if-empty` loads demo data only into an empty database.
+- Browser tests with Playwright (`pnpm e2e`) for browsing, buying, the cooperative dashboard and
+  admin review, at desktop and phone sizes. CI runs them against the Docker stack and keeps
+  screenshots.
+- Guides in `docs/`: development, architecture, configuration, deployment and payments.
 
 ### Changed
 
