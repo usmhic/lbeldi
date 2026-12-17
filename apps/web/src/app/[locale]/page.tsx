@@ -1,6 +1,6 @@
 import { type Locale, PRODUCT_CATEGORIES, localize } from '@lbeldi/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Art } from '@/components/art';
+import { Cover } from '@/components/art';
 import { CooperativeCard, ProductCard, SectionHeader } from '@/components/cards';
 import { Icon, type IconName } from '@/components/icons';
 import { Link } from '@/i18n/navigation';
@@ -22,6 +22,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
     publicApi.products().catch(() => ({ items: [] })),
   ]);
   const spotlight = coops.items[0];
+  // Real photos from cooperatives when they have some, generated patterns otherwise.
+  const heroPhotos = [
+    ...coops.items.map((c) => c.coverUrl),
+    ...products.items.map((p) => p.images[0]),
+  ].filter((src): src is string => Boolean(src));
 
   return (
     <div>
@@ -42,10 +47,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         </div>
         <div className="relative hidden md:block">
           <div className="grid grid-cols-2 gap-4" aria-hidden>
-            <Art seed="hero-a" className="aspect-[4/5] rounded-3xl" />
+            <Cover src={heroPhotos[0]} seed="hero-a" className="aspect-[4/5] rounded-3xl" />
             <div className="grid gap-4 pt-10">
-              <Art seed="hero-b" className="aspect-square rounded-3xl" />
-              <Art seed="hero-d" className="aspect-[4/3] rounded-3xl" />
+              <Cover src={heroPhotos[1]} seed="hero-b" className="aspect-square rounded-3xl" />
+              <Cover src={heroPhotos[2]} seed="hero-d" className="aspect-[4/3] rounded-3xl" />
             </div>
           </div>
           {spotlight && (
