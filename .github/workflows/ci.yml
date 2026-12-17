@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lbeldi
+          POSTGRES_PASSWORD: lbeldi
+          POSTGRES_DB: lbeldi
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lbeldi"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lbeldi:lbeldi@localhost:5432/lbeldi
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @lbeldi/shared build
+      - run: pnpm --filter @lbeldi/api exec prisma migrate deploy
+      - run: pnpm --filter @lbeldi/api exec prisma generate
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @lbeldi/web build

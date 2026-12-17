@@ -1,0 +1,158 @@
+'use client';
+
+import { CURRENCIES, type Currency, LOCALES, LOCALE_LABELS, type Locale } from '@lbeldi/shared';
+import { useLocale, useTranslations } from 'next-intl';
+import { useRouter as useNextRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { StarMark } from './art';
+import { Icon } from './icons';
+import { useSession, useShop } from './providers';
+
+function Preferences({ className = '' }: { className?: string }) {
+  const t = useTranslations();
+  const locale = useLocale() as Locale;
+  const pathname = usePathname();
+  const router = useRouter();
+  const nextRouter = useNextRouter();
+  const { currency, setCurrency } = useShop();
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      <label className="sr-only" htmlFor="pref-locale">{t('common.language')}</label>
+      <select
+        id="pref-locale"
+        className="select"
+        value={locale}
+        onChange={(e) => router.replace(pathname, { locale: e.target.value as Locale })}
+      >
+        {LOCALES.map((l) => (
+          <option key={l} value={l} lang={l}>{LOCALE_LABELS[l]}</option>
+        ))}
+      </select>
+      <label className="sr-only" htmlFor="pref-currency">{t('common.currency')}</label>
+      <select
+        id="pref-currency"
+        className="select"
+        value={currency}
+        onChange={(e) => {
+          setCurrency(e.target.value as Currency);
+          nextRouter.refresh();
+        }}
+      >
+        {CURRENCIES.map((c) => (
+          <option key={c} value={c}>{c}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function Header() {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, signOut } = useSession();
+  const { cart } = useShop();
+  const [open, setOpen] = useState(false);
+  const count = cart.reduce((n, l) => n + l.quantity, 0);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  const links = [
+    { href: '/cooperatives', label: t('nav.cooperatives') },
+    { href: '/shop', label: t('nav.shop') },
+    ...(user ? [{ href: '/orders', label: t('nav.orders') }] : []),
+    ...(user?.role === 'COOP_OWNER' ? [{ href: '/dashboard', label: t('nav.dashboard') }] : []),
+    ...(user?.role === 'ADMIN' ? [{ href: '/admin', label: t('nav.admin') }] : []),
+  ];
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-line bg-sand/90 backdrop-blur-md">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+        {t('common.skipToContent')}
+      </a>
+      <div className="container-page flex h-16 items-center gap-6">
+        <Link href="/" className="flex items-center gap-2 text-clay" aria-label={t('common.appName')}>
+          <StarMark className="h-7 w-7" />
+          <span className="font-serif text-2xl font-semibold tracking-tight">{t('common.appName')}</span>
+        </Link>
+
+        <nav aria-label={t('common.menu')} className="hidden items-center gap-1 md:flex">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              className={`rounded-full px-3 py-2 text-sm font-medium transition hover:bg-sand-dark ${isActive(l.href) ? 'text-clay' : 'text-ink'}`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ms-auto flex items-center gap-1 sm:gap-2">
+          <Preferences className="hidden lg:flex" />
+          <Link href="/cart" className="btn-ghost relative" aria-label={`${t('nav.cart')} (${count})`}>
+            <Icon name="cart" className="h-6 w-6" />
+            {count > 0 && (
+              <span className="absolute -top-0.5 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold text-white">
+                {count}
+              </span>
+            )}
+          </Link>
+          {user ? (
+            <button
+              type="button"
+              className="btn-ghost hidden md:inline-flex"
+              onClick={() => {
+                signOut();
+                router.push('/');
+              }}
+            >
+              {t('nav.logout')}
+            </button>
+          ) : (
+            <Link href="/login" className="btn-secondary hidden md:inline-flex">
+              <Icon name="user" className="h-4 w-4" />
+              {t('nav.login')}
+            </Link>
+          )}
+          <button
+            type="button"
+            className="btn-ghost md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={t('common.menu')}
+            onClick={() => setOpen((o) => !o)}
+          >
+            <Icon name={open ? 'close' : 'menu'} className="h-6 w-6" />
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div id="mobile-menu" className="border-t border-line bg-sand md:hidden">
+          <nav aria-label={t('common.menu')} className="container-page flex flex-col py-3">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark">
+                {l.label}
+              </Link>
+            ))}
+            {user ? (
+              <button type="button" className="rounded-xl px-3 py-3 text-start text-base font-medium hover:bg-sand-dark" onClick={() => { signOut(); router.push('/'); }}>
+                {t('nav.logout')}
+              </button>
+            ) : (
+              <Link href="/login" className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark">{t('nav.login')}</Link>
+            )}
+            <Preferences className="px-3 pt-3 pb-2" />
+          </nav>
+        </div>
+      )}
+      <div className="hidden border-t border-line md:block lg:hidden">
+        <div className="container-page flex justify-end py-2"><Preferences /></div>
+      </div>
+    </header>
+  );
+}

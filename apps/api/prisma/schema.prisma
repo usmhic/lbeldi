@@ -1,0 +1,173 @@
+// Lbeldi data model. Prices are integers in MAD centimes.
+// Translatable text is stored as JSON: { "en": "...", "fr": "...", "ar": "..." }.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  BUYER
+  COOP_OWNER
+  ADMIN
+}
+
+enum CooperativeStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  name         String
+  role         Role         @default(BUYER)
+  cooperative  Cooperative?
+  orders       Order[]
+  checkouts    Checkout[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Cooperative {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  name           String
+  region         String
+  city           String?
+  foundedYear    Int?
+  memberCount    Int?
+  womenLed       Boolean           @default(false)
+  tagline        Json              @default("{}")
+  story          Json              @default("{}")
+  certifications String[]          @default([])
+  logoUrl        String?
+  coverUrl       String?
+  contactEmail   String?
+  phone          String?
+  status         CooperativeStatus @default(PENDING)
+  verifiedAt     DateTime?
+  reviewNote     String?
+  owner          User              @relation(fields: [ownerId], references: [id])
+  ownerId        String            @unique
+  storySections  StorySection[]
+  products       Product[]
+  orders         Order[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status, region])
+}
+
+model StorySection {
+  id            String      @id @default(cuid())
+  cooperative   Cooperative @relation(fields: [cooperativeId], references: [id], onDelete: Cascade)
+  cooperativeId String
+  position      Int
+  title         Json        @default("{}")
+  body          Json        @default("{}")
+  imageUrl      String?
+
+  @@index([cooperativeId, position])
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  slug          String
+  cooperative   Cooperative   @relation(fields: [cooperativeId], references: [id], onDelete: Cascade)
+  cooperativeId String
+  title         Json
+  description   Json          @default("{}")
+  howItsMade    Json          @default("{}")
+  category      String
+  priceMad      Int
+  stock         Int           @default(0)
+  weightGrams   Int?
+  images        String[]      @default([])
+  status        ProductStatus @default(DRAFT)
+  orderItems    OrderItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([cooperativeId, slug])
+  @@index([status, category])
+}
+
+/// One buyer payment, which may cover orders from several cooperatives.
+model Checkout {
+  id              String        @id @default(cuid())
+  buyer           User          @relation(fields: [buyerId], references: [id])
+  buyerId         String
+  totalMad        Int
+  displayCurrency String        @default("MAD")
+  provider        String
+  providerRef     String?       @unique
+  paymentStatus   PaymentStatus @default(PENDING)
+  orders          Order[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+/// What one cooperative has to prepare and ship.
+model Order {
+  id              String      @id @default(cuid())
+  reference       String      @unique
+  checkout        Checkout    @relation(fields: [checkoutId], references: [id])
+  checkoutId      String
+  buyer           User        @relation(fields: [buyerId], references: [id])
+  buyerId         String
+  cooperative     Cooperative @relation(fields: [cooperativeId], references: [id])
+  cooperativeId   String
+  status          OrderStatus @default(PENDING_PAYMENT)
+  totalMad        Int
+  displayCurrency String      @default("MAD")
+  shippingAddress Json
+  trackingNumber  String?
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([cooperativeId, status])
+  @@index([buyerId])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId      String
+  product      Product @relation(fields: [productId], references: [id])
+  productId    String
+  title        Json
+  unitPriceMad Int
+  quantity     Int
+}

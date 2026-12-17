@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lbeldi
+      POSTGRES_PASSWORD: lbeldi
+      POSTGRES_DB: lbeldi
+    ports:
+      - "5432:5432"
+    volumes:
+      - lbeldi-db:/var/lib/postgresql/data
+volumes:
+  lbeldi-db:

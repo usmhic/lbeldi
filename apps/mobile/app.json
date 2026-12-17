@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Lbeldi",
+    "slug": "lbeldi",
+    "scheme": "lbeldi",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "ma.lbeldi.app" },
+    "android": { "package": "ma.lbeldi.app" },
+    "extra": { "supportsRTL": true },
+    "plugins": ["expo-router", "expo-localization", "expo-secure-store"],
+    "experiments": { "typedRoutes": false }
+  }
+}
