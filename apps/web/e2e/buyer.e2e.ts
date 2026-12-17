@@ -16,10 +16,10 @@ test('a buyer orders a product and finds it in their orders', async ({ page }) =
 
   await page.getByRole('link', { name: 'Checkout' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
-  await page.getByLabel('Full name').fill('Sarah Buyer');
-  await page.getByLabel('Address', { exact: true }).fill('12 Rue des Tests');
-  await page.getByLabel('City').fill('Lyon');
-  await page.getByLabel('Country code (e.g. MA, FR, US)').fill('FR');
+  await page.getByRole('textbox', { name: 'Full name' }).fill('Sarah Buyer');
+  await page.getByRole('textbox', { name: 'Address', exact: true }).fill('12 Rue des Tests');
+  await page.getByRole('textbox', { name: 'City' }).fill('Lyon');
+  await page.getByRole('textbox', { name: 'Country code (e.g. MA, FR, US)' }).fill('FR');
   await capture(page, 'checkout');
   await page.getByRole('button', { name: 'Continue to payment' }).click();
 
