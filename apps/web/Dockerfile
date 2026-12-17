@@ -9,6 +9,8 @@ ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
+# pnpm's default layout, so only the website's dependencies are installed (the repo is flat for Expo).
+ENV npm_config_node_linker=isolated
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc tsconfig.base.json ./
 COPY apps/web/package.json apps/web/

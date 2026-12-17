@@ -10,7 +10,7 @@ ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN corepack enable
 WORKDIR /repo
 
-# Install dependencies for the API and the shared package only.
+# Install dependencies and build the API and the shared package.
 FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
@@ -24,12 +24,19 @@ RUN pnpm --filter @lbeldi/shared build && pnpm --filter @lbeldi/api build
 # Optional peer dependencies such as the Prisma CLI and TypeScript are left out.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm --filter @lbeldi/api deploy --prod --legacy --config.auto-install-peers=false /out
+# The migration runner: Prisma CLI, migrations, the generated client and the seed.
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm --filter @lbeldi/api deploy --legacy /migrate \
+ && cp -r apps/api/prisma apps/api/prisma.config.ts /migrate/ \
+ && mkdir -p /migrate/src && cp -r apps/api/src/generated /migrate/src/generated
 
 # Runs pending migrations, then loads demo data into an empty database.
-FROM build AS migrate
-WORKDIR /repo/apps/api
-ENV SEED_DEMO_DATA=true
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy && if [ \"$SEED_DEMO_DATA\" = true ]; then pnpm exec tsx prisma/seed.ts --if-empty; fi"]
+FROM node:${NODE_VERSION}-alpine AS migrate
+ENV PATH=/app/node_modules/.bin:$PATH SEED_DEMO_DATA=true
+WORKDIR /app
+COPY --from=build /migrate ./
+USER node
+CMD ["sh", "-c", "prisma migrate deploy && if [ \"$SEED_DEMO_DATA\" = true ]; then tsx prisma/seed.ts --if-empty; fi"]
 
 FROM node:${NODE_VERSION}-alpine AS runtime
 ENV NODE_ENV=production PORT=4000 UPLOAD_DIR=/data/uploads

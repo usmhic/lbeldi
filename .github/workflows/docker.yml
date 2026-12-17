@@ -1,6 +1,6 @@
 name: Docker images
 
-# Publishes the API and website images to GitHub Container Registry when a version tag is pushed.
+# Publishes the API, migration and website images to GitHub Container Registry when a version tag is pushed.
 on:
   push:
     tags: ['v*']
@@ -12,11 +12,20 @@ permissions:
 
 jobs:
   publish:
-    name: Publish ${{ matrix.app }}
+    name: Publish ${{ matrix.image }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [api, web]
+        include:
+          - image: api
+            dockerfile: apps/api/Dockerfile
+            target: runtime
+          - image: migrate
+            dockerfile: apps/api/Dockerfile
+            target: migrate
+          - image: web
+            dockerfile: apps/web/Dockerfile
+            target: runtime
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
@@ -29,7 +38,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}-${{ matrix.app }}
+          images: ghcr.io/${{ github.repository }}-${{ matrix.image }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -37,10 +46,11 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: apps/${{ matrix.app }}/Dockerfile
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

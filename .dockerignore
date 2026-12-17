@@ -16,5 +16,3 @@ apps/api/src/generated
 .github
 docs
 examples
-*.md
-!apps/**/README.md
