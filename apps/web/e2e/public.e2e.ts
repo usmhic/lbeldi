@@ -6,7 +6,10 @@ test('the home page introduces the cooperatives', async ({ page }) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Buy directly from the cooperatives of Morocco' }),
   ).toBeVisible();
-  await expect(page.locator('main a[href^="/en/cooperatives/"]').first()).toBeVisible();
+  // Some links are only shown on wide screens, so look for a visible one.
+  await expect(
+    page.locator('main a[href^="/en/cooperatives/"]').filter({ visible: true }).first(),
+  ).toBeVisible();
   await capture(page, 'home');
 });
 
@@ -46,6 +49,6 @@ test('a product page shows the maker and the price', async ({ page }) => {
   await page.locator('main a[href^="/en/products/"]').first().click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
-  await expect(page.getByText('MAD').first()).toBeVisible();
+  await expect(page.getByRole('main').getByText(/MAD/).first()).toBeVisible();
   await capture(page, 'product');
 });

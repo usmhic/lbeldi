@@ -32,3 +32,30 @@ export async function capture(page: Page, name: string) {
 export function isMobile(page: Page) {
   return (page.viewportSize()?.width ?? 1280) < 768;
 }
+
+/** Draws a photo-like JPEG in the browser, so upload tests need no files on disk. */
+export async function photo(page: Page): Promise<Buffer> {
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 900;
+    const ctx = canvas.getContext('2d')!;
+    const sky = ctx.createLinearGradient(0, 0, 0, 900);
+    sky.addColorStop(0, '#f3e3cf');
+    sky.addColorStop(1, '#c98b5e');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 900, 900);
+    // A bar of soap on a cloth.
+    ctx.fillStyle = '#7a8450';
+    ctx.fillRect(0, 620, 900, 280);
+    ctx.fillStyle = '#efe6d2';
+    ctx.beginPath();
+    ctx.roundRect(240, 430, 420, 240, 48);
+    ctx.fill();
+    ctx.strokeStyle = '#b4532a';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    return canvas.toDataURL('image/jpeg', 0.85);
+  });
+  return Buffer.from(dataUrl.split(',')[1], 'base64');
+}

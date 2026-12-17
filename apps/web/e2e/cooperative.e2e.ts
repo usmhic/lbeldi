@@ -1,11 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { accounts, capture, signIn } from './support';
-
-// A tiny valid PNG, so the test does not depend on files on disk.
-const PHOTO = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGO8duAOAwMDEwMDAwMDAwAkBgMB9Gpa0QAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { accounts, capture, photo, signIn } from './support';
 
 test('a cooperative adds a product with a photo', async ({ page }) => {
   await signIn(page, accounts.cooperative, '/dashboard');
@@ -24,9 +18,10 @@ test('a cooperative adds a product with a photo', async ({ page }) => {
   await page.getByLabel('Price (MAD)').fill('45');
   await page.getByLabel('Stock').fill('3');
 
+  const image = await photo(page);
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Add photos' }).click();
-  await (await chooser).setFiles({ name: 'soap.png', mimeType: 'image/png', buffer: PHOTO });
+  await (await chooser).setFiles({ name: 'soap.jpg', mimeType: 'image/jpeg', buffer: image });
   await expect(page.getByText('Main photo')).toBeVisible();
   await capture(page, 'product-editor');
 

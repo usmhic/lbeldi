@@ -7,7 +7,7 @@ test('a buyer orders a product and finds it in their orders', async ({ page }) =
   await page.locator('main a[href^="/en/products/"]').first().click();
   const title = (await page.getByRole('heading', { level: 1 }).textContent())?.trim() ?? '';
   await page.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page.getByRole('button', { name: 'Added to cart' })).toBeVisible();
+  await expect(page.getByText('Added to cart')).toBeVisible();
 
   await page.goto('/en/cart');
   await expect(page.getByRole('heading', { level: 1, name: 'Your cart' })).toBeVisible();
