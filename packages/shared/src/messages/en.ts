@@ -25,6 +25,8 @@ export const en = {
     all: 'All',
     back: 'Back',
     skipToContent: 'Skip to content',
+    breadcrumb: 'Breadcrumb',
+    photoOf: 'Photo {n} of {total}',
     menu: 'Menu',
     seeAll: 'See all',
   },

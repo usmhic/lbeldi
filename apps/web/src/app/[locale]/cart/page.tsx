@@ -65,23 +65,26 @@ export default function CartPage() {
                       </Link>
                       <p className="text-sm text-muted tabular-nums">{price(line.priceMad)}</p>
                     </div>
-                    <QuantityStepper
-                      value={line.quantity}
-                      max={line.stock}
-                      onChange={(q) => updateQuantity(line.productId, q)}
-                      label={`${t('cart.quantity')}: ${localize(line.title, locale)}`}
-                    />
-                    <p className="w-24 text-end font-semibold tabular-nums">
-                      {price(line.priceMad * line.quantity)}
-                    </p>
-                    <button
-                      type="button"
-                      className="btn-ghost text-muted"
-                      aria-label={`${t('cart.remove')}: ${localize(line.title, locale)}`}
-                      onClick={() => updateQuantity(line.productId, 0)}
-                    >
-                      <Icon name="trash" className="h-5 w-5" />
-                    </button>
+                    {/* On phones the controls take their own row under the photo and title. */}
+                    <div className="flex w-full items-center gap-3 sm:w-auto">
+                      <QuantityStepper
+                        value={line.quantity}
+                        max={line.stock}
+                        onChange={(q) => updateQuantity(line.productId, q)}
+                        label={`${t('cart.quantity')}: ${localize(line.title, locale)}`}
+                      />
+                      <p className="ms-auto w-24 text-end font-semibold tabular-nums sm:ms-0">
+                        {price(line.priceMad * line.quantity)}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-ghost text-muted"
+                        aria-label={`${t('cart.remove')}: ${localize(line.title, locale)}`}
+                        onClick={() => updateQuantity(line.productId, 0)}
+                      >
+                        <Icon name="trash" className="h-5 w-5" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

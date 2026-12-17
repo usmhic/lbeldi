@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AddToCart } from '@/components/add-to-cart';
 import { Cover } from '@/components/art';
+import { ProductGallery } from '@/components/product-gallery';
 import { VerifiedBadge } from '@/components/cards';
 import { Icon } from '@/components/icons';
 import { Price } from '@/components/providers';
@@ -40,7 +41,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <div className="container-page py-8">
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted">
+      <nav aria-label={t('common.breadcrumb')} className="mb-6 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
             <Link href="/shop" className="hover:text-ink">
@@ -59,29 +60,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </ol>
       </nav>
       <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
-        <div className="space-y-3">
-          <div className="overflow-hidden rounded-3xl border border-line">
-            <Cover
-              src={product.images[0]}
-              seed={product.id}
-              alt={title}
-              className="aspect-square w-full"
-            />
-          </div>
-          {product.images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
-              {product.images.slice(1).map((src) => (
-                <Cover
-                  key={src}
-                  src={src}
-                  seed={src}
-                  alt={title}
-                  className="aspect-square w-full rounded-xl"
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductGallery images={product.images} seed={product.id} alt={title} />
 
         <div className="space-y-8">
           <div className="space-y-3">
@@ -143,7 +122,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
             <Icon
               name="arrow"
-              className="h-5 w-5 text-muted transition group-hover:translate-x-0.5"
+              className="h-5 w-5 text-muted transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
             />
           </Link>
         </div>

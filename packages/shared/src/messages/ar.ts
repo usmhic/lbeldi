@@ -27,6 +27,8 @@ export const ar: Messages = {
     all: 'الكل',
     back: 'رجوع',
     skipToContent: 'انتقل إلى المحتوى',
+    breadcrumb: 'مسار التنقل',
+    photoOf: 'الصورة {n} من {total}',
     menu: 'القائمة',
     seeAll: 'عرض الكل',
   },
