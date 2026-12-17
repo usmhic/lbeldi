@@ -7,7 +7,7 @@ import { colors } from '@/theme';
 import { Button, Field, Notice, Screen, Section, styles } from '@/ui';
 
 export default function Login() {
-  const { t, signIn } = useStore();
+  const { t, signIn, locale } = useStore();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -22,7 +22,7 @@ export default function Login() {
       const result =
         mode === 'login'
           ? await api.login(email.trim(), password)
-          : await api.register({ email: email.trim(), password, name });
+          : await api.register({ email: email.trim(), password, name, locale });
       await signIn(result.token, result.user);
       router.back();
     } catch (e) {

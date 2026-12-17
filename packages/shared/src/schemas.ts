@@ -26,8 +26,12 @@ export const registerSchema = z.object({
   /** Required when accountType is "cooperative". */
   cooperativeName: z.string().min(2).max(120).optional(),
   region: z.enum(REGIONS).optional(),
+  /** Language for emails. Defaults to French on the server. */
+  locale: z.enum(LOCALES).optional(),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
+/** What a client sends: fields with server defaults are optional. */
+export type RegisterRequest = z.input<typeof registerSchema>;
 
 export const loginSchema = z.object({
   email: z.email(),

@@ -15,6 +15,7 @@ import type {
   UpdateCooperativeInput,
   UpdateOrderStatusInput,
   UpdateProductInput,
+  UploadResponse,
   UserDto,
 } from '@lbeldi/shared';
 
@@ -108,6 +109,28 @@ export const buyerApi = {
     }),
   orders: (token: string) => api<OrderDto[]>('/orders', { token }),
 };
+
+/** Sends one image as multipart form data; the API resizes it and strips its metadata. */
+export async function uploadImage(token: string, file: File): Promise<UploadResponse> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${BASE}/uploads`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  if (!res.ok) {
+    let message = res.status === 413 ? 'File too large' : res.statusText;
+    try {
+      const data = (await res.json()) as { message?: string };
+      if (data.message) message = data.message;
+    } catch {
+      /* not JSON */
+    }
+    throw new ApiError(res.status, message);
+  }
+  return (await res.json()) as UploadResponse;
+}
 
 export const coopApi = {
   get: (token: string) => api<CooperativeDto>('/me/cooperative', { token }),

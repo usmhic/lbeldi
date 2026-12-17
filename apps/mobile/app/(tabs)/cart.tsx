@@ -86,6 +86,7 @@ export default function Cart() {
                   >
                     <Art
                       seed={line.productId}
+                      src={line.image}
                       style={{ width: 64, height: 64, borderRadius: 12 }}
                     />
                     <View style={{ flex: 1, gap: 6 }}>

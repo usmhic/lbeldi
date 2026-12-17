@@ -125,3 +125,16 @@ export interface Paginated<T> {
   page: number;
   pageSize: number;
 }
+
+export interface UploadResponse {
+  /** Public address of the stored image (always WebP, at most 2000 px on its longest side). */
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface HealthResponse {
+  ok: boolean;
+  database: 'up' | 'down';
+  version: string;
+}

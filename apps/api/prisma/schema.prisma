@@ -52,6 +52,8 @@ model User {
   passwordHash String
   name         String
   role         Role         @default(BUYER)
+  /// Language for emails (en, fr, es or ar).
+  locale       String       @default("fr")
   cooperative  Cooperative?
   orders       Order[]
   checkouts    Checkout[]
@@ -130,6 +132,8 @@ model Checkout {
   buyerId         String
   totalMad        Int
   displayCurrency String        @default("MAD")
+  /// The buyer's language at checkout, used for payment pages and order emails.
+  locale          String        @default("fr")
   provider        String
   providerRef     String?       @unique
   paymentStatus   PaymentStatus @default(PENDING)

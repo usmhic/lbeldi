@@ -3,6 +3,7 @@ import { type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -51,8 +52,31 @@ function hash(input: string): number {
   return h;
 }
 
-/** Placeholder tile shown until a cooperative uploads photos. */
-export function Art({ seed, label, style }: { seed: string; label?: string; style?: ViewStyle }) {
+/** A cooperative's photo, or a patterned placeholder tile until they upload one. */
+export function Art({
+  seed,
+  src,
+  label,
+  style,
+}: {
+  seed: string;
+  src?: string | null;
+  label?: string;
+  style?: ViewStyle;
+}) {
+  if (src)
+    return (
+      <View style={[styles.art, { backgroundColor: colors.sandDark }, style]}>
+        <Image
+          source={{ uri: src }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+          accessible={Boolean(label)}
+          accessibilityLabel={label}
+        />
+      </View>
+    );
   const [fg, bg] = PALETTES[hash(seed) % PALETTES.length];
   return (
     <View style={[styles.art, { backgroundColor: bg }, style]}>

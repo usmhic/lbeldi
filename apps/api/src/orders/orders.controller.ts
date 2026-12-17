@@ -14,6 +14,7 @@ import {
   Res,
 } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import {
   type CheckoutInput,
@@ -56,6 +57,7 @@ export class OrdersController {
 
   /** Payment provider callbacks. The provider verifies its own signature. */
   @Post('payments/webhooks/:provider')
+  @SkipThrottle()
   @HttpCode(200)
   @ApiExcludeEndpoint()
   async webhook(

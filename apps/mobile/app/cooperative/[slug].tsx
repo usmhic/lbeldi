@@ -33,7 +33,7 @@ export default function CooperativeScreen() {
     <Screen>
       <Stack.Screen options={{ title: coop.name }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <Art seed={coop.slug} style={{ height: 180 }} />
+        <Art seed={coop.slug} src={coop.coverUrl} style={{ height: 180 }} />
         <View style={{ padding: 16, gap: 8 }}>
           <Text style={styles.h1}>{coop.name}</Text>
           <VerifiedBadge status={coop.status} />
@@ -74,7 +74,11 @@ export default function CooperativeScreen() {
           )}
           {coop.storySections.map((s, i) => (
             <View key={s.id} style={{ marginTop: 18, gap: 6 }}>
-              <Art seed={`${coop.slug}-${i}`} style={{ height: 160, borderRadius: 16 }} />
+              <Art
+                seed={`${coop.slug}-${i}`}
+                src={s.imageUrl}
+                style={{ height: 160, borderRadius: 16 }}
+              />
               <Text
                 style={{
                   color: colors.clay,
@@ -108,7 +112,7 @@ export default function CooperativeScreen() {
                   { flexDirection: 'row', alignItems: 'center', marginBottom: 0 },
                 ]}
               >
-                <Art seed={p.id} style={{ width: 90, height: 90 }} />
+                <Art seed={p.id} src={p.images[0]} style={{ width: 90, height: 90 }} />
                 <View style={{ flex: 1, padding: 12, gap: 4 }}>
                   <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>
                     {localize(p.title, locale)}

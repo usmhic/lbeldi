@@ -31,6 +31,8 @@ export interface CartLine {
   priceMad: number;
   cooperativeName: string;
   stock: number;
+  /** First product photo, if any. */
+  image?: string | null;
 }
 
 interface Store {

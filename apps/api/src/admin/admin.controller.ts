@@ -18,13 +18,17 @@ import {
 import { Auth } from '../auth/decorators.js';
 import { toCooperativeDto } from '../common/mappers.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
+import { NotificationsService } from '../mail/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @ApiTags('admin')
 @Controller('admin')
 @Auth('ADMIN')
 export class AdminController {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   @Get('cooperatives')
   @ApiQuery({ name: 'status', required: false, enum: COOPERATIVE_STATUSES })
@@ -63,6 +67,7 @@ export class AdminController {
       },
       include: { storySections: true, _count: { select: { products: true } } },
     });
+    if (coop.status !== body.decision) void this.notifications.cooperativeReviewed(id);
     return toCooperativeDto(updated, { includePrivate: true });
   }
 

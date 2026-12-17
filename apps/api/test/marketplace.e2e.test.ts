@@ -2,16 +2,13 @@
  * End-to-end flow against a real PostgreSQL database (DATABASE_URL).
  * Run `pnpm db:migrate` first. Each run uses fresh, uniquely named accounts.
  */
-import 'reflect-metadata';
-import 'dotenv/config';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import bcrypt from 'bcryptjs';
-import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/bootstrap.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
+import type request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { MailService } from '../src/mail/mail.service.js';
+import type { PrismaService } from '../src/prisma/prisma.service.js';
+import { cleanUp, createTestApp } from './helpers.js';
 
 const run = Date.now().toString(36);
 const address = { fullName: 'Sarah Test', line1: '12 Rue des Tests', city: 'Lyon', country: 'FR' };
@@ -26,14 +23,10 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
   let coopId = '';
   let coopSlug = '';
   let productId = '';
+  const sentTo = (email: string) => app.get(MailService).sent.filter((m) => m.to === email);
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication({ rawBody: true });
-    configureApp(app);
-    await app.init();
-    prisma = app.get(PrismaService);
-    http = request(app.getHttpServer());
+    ({ app, prisma, http } = await createTestApp());
 
     await prisma.user.create({
       data: {
@@ -52,15 +45,7 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
 
   afterAll(async () => {
     // Remove everything this run created so the dev database keeps only seed data.
-    if (prisma) {
-      const users = { email: { endsWith: `-${run}@test.local` } };
-      await prisma.order.deleteMany({
-        where: { OR: [{ buyer: users }, { cooperative: { owner: users } }] },
-      });
-      await prisma.checkout.deleteMany({ where: { buyer: users } });
-      await prisma.cooperative.deleteMany({ where: { owner: users } });
-      await prisma.user.deleteMany({ where: users });
-    }
+    if (prisma) await cleanUp(prisma, run);
     await app?.close();
   });
 
@@ -149,6 +134,11 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
 
     const page = await http.get(`/cooperatives/${coopSlug}`);
     expect(page.status).toBe(200);
+    await vi.waitFor(() =>
+      expect(sentTo(`coop-${run}@test.local`).map((m) => m.subject)).toContain(
+        'Votre coopérative est vérifiée sur Lbeldi',
+      ),
+    );
     expect(page.body.products.map((p: { id: string }) => p.id)).toContain(productId);
   });
 
@@ -160,6 +150,7 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
         items: [{ productId, quantity: 2 }],
         shippingAddress: address,
         displayCurrency: 'EUR',
+        locale: 'en',
       });
     expect(checkout.status).toBe(201);
     expect(checkout.body.totalMad).toBe(20000);
@@ -191,6 +182,18 @@ describe.skipIf(!process.env.DATABASE_URL)('marketplace flow', () => {
       .set('Authorization', `Bearer ${coopToken}`)
       .send({ status: 'SHIPPED', trackingNumber: 'RR123456789MA' });
     expect(shipped.body.status).toBe('SHIPPED');
+
+    await vi.waitFor(() => {
+      const buyerMail = sentTo(`buyer-${run}@test.local`);
+      expect(buyerMail.map((m) => m.subject)).toEqual([
+        `Your Lbeldi order ${shipped.body.reference} is confirmed`,
+        `Your order ${shipped.body.reference} is on its way`,
+      ]);
+      expect(buyerMail[1].text).toContain('RR123456789MA');
+      expect(sentTo(`coop-${run}@test.local`).map((m) => m.subject)).toContain(
+        `Nouvelle commande payée ${shipped.body.reference}`,
+      );
+    });
 
     const mine = await http.get('/orders').set('Authorization', `Bearer ${buyerToken}`);
     expect(mine.body[0]).toMatchObject({
