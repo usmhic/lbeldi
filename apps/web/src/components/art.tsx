@@ -1,13 +1,13 @@
 /**
- * Decorative placeholder used when a cooperative or product has no photo yet.
- * A simple eight-point star pattern in the colours of the category.
+ * Calm placeholder for cooperatives and products that have no photo yet:
+ * a soft tint with one large zellige star, picked from the item's id.
  */
 const PALETTES = [
-  ['#b4532a', '#f3e3c9'],
-  ['#2346a0', '#e4e9f7'],
-  ['#5b6b2f', '#ecefd9'],
-  ['#8a3b54', '#f6e3ea'],
-  ['#c48a1c', '#fbf0d6'],
+  ['#b4532a', '#f6e6dc'],
+  ['#2346a0', '#e7ecf8'],
+  ['#4f6128', '#ebefdc'],
+  ['#8a3b54', '#f5e4ea'],
+  ['#a87412', '#f8edd3'],
 ] as const;
 
 function hash(input: string): number {
@@ -16,39 +16,38 @@ function hash(input: string): number {
   return h;
 }
 
-export function Art({ seed, label, className = '' }: { seed: string; label?: string; className?: string }) {
+export function Art({ seed, className = '' }: { seed: string; className?: string }) {
   const [fg, bg] = PALETTES[hash(seed) % PALETTES.length];
-  const id = `p${hash(seed)}`;
+  const turn = (hash(seed) % 4) * 11;
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: bg }} aria-hidden={!label}>
-      <svg className="absolute inset-0 h-full w-full" role="presentation">
-        <defs>
-          <pattern id={id} width="56" height="56" patternUnits="userSpaceOnUse">
-            <path
-              d="M28 6 L34 22 L50 28 L34 34 L28 50 L22 34 L6 28 L22 22 Z"
-              fill="none"
-              stroke={fg}
-              strokeOpacity="0.35"
-              strokeWidth="2"
-            />
-            <rect x="20" y="20" width="16" height="16" transform="rotate(45 28 28)" fill={fg} fillOpacity="0.12" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${id})`} />
+    <div className={`relative overflow-hidden ${className}`} style={{ background: bg }} aria-hidden>
+      <svg viewBox="0 0 200 200" className="absolute inset-0 m-auto h-[72%] w-[72%]" style={{ transform: `rotate(${turn}deg)` }}>
+        <g fill="none" stroke={fg} strokeWidth="1.5" strokeOpacity="0.35">
+          <rect x="45" y="45" width="110" height="110" />
+          <rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" />
+          <circle cx="100" cy="100" r="30" />
+        </g>
+        <circle cx="100" cy="100" r="8" fill={fg} fillOpacity="0.25" />
       </svg>
-      {label ? (
-        <span className="absolute inset-0 flex items-center justify-center p-4 text-center text-lg font-semibold" style={{ color: fg }}>
-          {label}
-        </span>
-      ) : null}
     </div>
   );
 }
 
-export function Cover({ src, seed, label, className = '' }: { src?: string | null; seed: string; label?: string; className?: string }) {
+export function Cover({ src, seed, alt = '', className = '' }: { src?: string | null; seed: string; alt?: string; className?: string }) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element -- cooperatives host images anywhere
-    return <img src={src} alt={label ?? ''} className={`object-cover ${className}`} />;
+    return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
   }
-  return <Art seed={seed} label={label} className={className} />;
+  return <Art seed={seed} className={className} />;
+}
+
+export function StarMark({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <g fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="5" y="5" width="14" height="14" rx="1" />
+        <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
+      </g>
+    </svg>
+  );
 }

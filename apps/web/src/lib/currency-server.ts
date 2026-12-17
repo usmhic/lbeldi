@@ -9,10 +9,12 @@ export async function getDisplayCurrency(): Promise<Currency> {
   return isCurrency(value) ? value : 'MAD';
 }
 
-export async function getRates(): Promise<ExchangeRates> {
+/** Display rates and the payment mode, both served by GET /rates. */
+export async function getShopSettings(): Promise<{ rates: ExchangeRates; paymentProvider: string }> {
   try {
-    return (await publicApi.rates()).rates;
+    const { rates, paymentProvider } = await publicApi.rates();
+    return { rates, paymentProvider };
   } catch {
-    return DEFAULT_RATES;
+    return { rates: DEFAULT_RATES, paymentProvider: 'mock' };
   }
 }

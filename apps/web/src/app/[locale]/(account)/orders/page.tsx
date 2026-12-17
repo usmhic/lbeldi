@@ -24,20 +24,20 @@ export default function OrdersPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="font-serif text-3xl font-bold">{t('orders.title')}</h1>
-      {orders.length === 0 && <p className="text-ink/60">{t('orders.empty')}</p>}
+      <h1 className="h-section">{t('orders.title')}</h1>
+      {orders.length === 0 && <p className="text-muted">{t('orders.empty')}</p>}
       {orders.map((order) => (
         <div key={order.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-semibold">{t('checkout.orderRef', { ref: order.reference })}</p>
-              <p className="text-xs text-ink/60">
+              <p className="text-xs text-muted">
                 {order.cooperative.name} · {t('orders.placedOn', { date: format.dateTime(new Date(order.createdAt), { dateStyle: 'medium' }) })}
               </p>
             </div>
             <span className="rounded-full bg-sand-dark px-3 py-1 text-xs font-medium">{t(`orderStatus.${order.status}`)}</span>
           </div>
-          <ul className="text-sm text-ink/80">
+          <ul className="text-sm text-ink">
             {order.items.map((i) => (
               <li key={i.productId}>{i.quantity} × {localize(i.title, locale)}</li>
             ))}

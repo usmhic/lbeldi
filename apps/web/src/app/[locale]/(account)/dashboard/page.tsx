@@ -41,20 +41,20 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl font-bold">{coop.name}</h1>
+        <h1 className="h-section">{coop.name}</h1>
         <Link href={`/cooperatives/${coop.slug}`} className="btn-ghost">{t('common.viewStory')}</Link>
       </div>
       {coop.status === 'PENDING' && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t('dashboard.pendingBanner')}</p>}
       {coop.status === 'REJECTED' && (
         <p className="rounded-xl bg-red-50 p-4 text-sm text-red-900">{t('dashboard.rejectedBanner', { note: coop.reviewNote ?? '' })}</p>
       )}
-      <div className="flex gap-2 border-b border-ink/10">
+      <div className="flex gap-2 border-b border-line">
         {(['profile', 'story', 'products', 'orders'] as Tab[]).map((key) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === key ? 'border-clay text-clay' : 'border-transparent text-ink/60'}`}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === key ? 'border-clay text-clay' : 'border-transparent text-muted'}`}
           >
             {t(`dashboard.${key}`)}
           </button>
@@ -175,7 +175,7 @@ function StoryForm({ coop, token, onSaved }: { coop: CooperativeDto; token: stri
 
   return (
     <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); void run(); }}>
-      <p className="text-sm text-ink/60">{t('dashboard.translateHint')}</p>
+      <p className="text-sm text-muted">{t('dashboard.translateHint')}</p>
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="card space-y-6 p-6">
         <LocalizedField label={t('dashboard.taglineLabel')} value={tagline} onChange={setTagline} />
@@ -240,12 +240,12 @@ function Products({ token }: { token: string }) {
   return (
     <div className="space-y-4">
       <button type="button" className="btn" onClick={() => setEditing({ data: emptyProduct })}>{t('dashboard.newProduct')}</button>
-      <div className="card divide-y divide-ink/5">
+      <div className="card divide-y divide-line">
         {products.map((p) => (
           <div key={p.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
             <div className="flex-1">
               <p className="font-medium">{localize(p.title, locale)}</p>
-              <p className="text-xs text-ink/60">
+              <p className="text-xs text-muted">
                 {formatMoney(p.priceMad, 'MAD', locale)} · {t('dashboard.stock')}: {p.stock} · {t(`productStatus.${p.status}`)}
               </p>
             </div>
@@ -305,7 +305,7 @@ function ProductEditor({ initial, onSave, onCancel }: { initial: ProductInput; o
         }
       }}
     >
-      <p className="text-sm text-ink/60">{t('dashboard.translateHint')}</p>
+      <p className="text-sm text-muted">{t('dashboard.translateHint')}</p>
       {error && <p className="text-sm text-red-700">{error}</p>}
       <LocalizedField label={t('dashboard.titleLabel')} value={p.title} onChange={(title) => setP({ ...p, title })} />
       <LocalizedField label={t('dashboard.descriptionLabel')} value={p.description} onChange={(description) => setP({ ...p, description })} multiline />
@@ -347,7 +347,7 @@ function Orders({ token }: { token: string }) {
   useEffect(() => void reload(), [reload]);
 
   if (!orders) return <p>{t('common.loading')}</p>;
-  if (orders.length === 0) return <p className="text-ink/60">{t('dashboard.noOrders')}</p>;
+  if (orders.length === 0) return <p className="text-muted">{t('dashboard.noOrders')}</p>;
 
   return (
     <div className="space-y-4">
@@ -356,7 +356,7 @@ function Orders({ token }: { token: string }) {
           <div className="flex flex-wrap justify-between gap-2">
             <div>
               <p className="font-semibold">{order.reference}</p>
-              <p className="text-xs text-ink/60">{order.buyer?.name} · {order.shippingAddress.city}, {order.shippingAddress.country}</p>
+              <p className="text-xs text-muted">{order.buyer?.name} · {order.shippingAddress.city}, {order.shippingAddress.country}</p>
             </div>
             <span className="rounded-full bg-sand-dark px-3 py-1 text-xs font-medium">{t(`orderStatus.${order.status}`)}</span>
           </div>

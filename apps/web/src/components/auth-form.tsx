@@ -46,17 +46,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      <h1 className="font-serif text-3xl font-bold">{t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}</h1>
-      <form onSubmit={submit} className="card space-y-4 p-6">
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+    <div className="mx-auto max-w-md space-y-6 py-6">
+      <h1 className="h-section text-center">{t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}</h1>
+      <form onSubmit={submit} className="card space-y-5 p-6 sm:p-8">
+        {error && <p role="alert" className="notice bg-red-50 text-red-800">{error}</p>}
         {mode === 'register' && (
           <>
             <fieldset>
               <legend className="label">{t('auth.accountType')}</legend>
               <div className="flex gap-3">
                 {(['buyer', 'cooperative'] as const).map((type) => (
-                  <label key={type} className={`btn-ghost flex-1 cursor-pointer ${accountType === type ? 'border-clay bg-clay/10' : ''}`}>
+                  <label key={type} className={`chip min-h-11 flex-1 cursor-pointer justify-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-majorelle ${accountType === type ? 'chip-active' : ''}`}>
                     <input type="radio" name="accountType" className="sr-only" checked={accountType === type} onChange={() => setAccountType(type)} />
                     {t(`auth.${type}`)}
                   </label>
@@ -85,14 +85,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         )}
         <div>
           <label className="label" htmlFor="email">{t('auth.email')}</label>
-          <input id="email" name="email" type="email" required className="input" dir="ltr" />
+          <input id="email" name="email" type="email" autoComplete="email" required className="input" dir="ltr" />
         </div>
         <div>
           <label className="label" htmlFor="password">{t('auth.password')}</label>
-          <input id="password" name="password" type="password" required minLength={mode === 'register' ? 8 : 1} className="input" dir="ltr" />
+          <input id="password" name="password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required minLength={mode === 'register' ? 8 : 1} className="input" dir="ltr" />
         </div>
         <button type="submit" className="btn w-full" disabled={busy}>{t('auth.submit')}</button>
-        <Link href={mode === 'login' ? '/register' : '/login'} className="block text-center text-sm text-majorelle">
+        <Link href={mode === 'login' ? '/register' : '/login'} className="block text-center text-sm font-medium text-majorelle">
           {t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}
         </Link>
       </form>

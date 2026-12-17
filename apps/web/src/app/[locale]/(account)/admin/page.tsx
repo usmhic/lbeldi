@@ -35,7 +35,7 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-3xl font-bold">{t('admin.title')}</h1>
+      <h1 className="h-section">{t('admin.title')}</h1>
       {stats && (
         <div className="grid gap-4 sm:grid-cols-4">
           {[
@@ -45,7 +45,7 @@ export default function AdminPage() {
             [t('orders.total'), formatMoney(stats.salesMad, 'MAD', locale)],
           ].map(([label, value]) => (
             <div key={String(label)} className="card p-4">
-              <p className="text-xs text-ink/60">{label}</p>
+              <p className="text-xs text-muted">{label}</p>
               <p className="text-2xl font-semibold">{value}</p>
             </div>
           ))}
@@ -57,19 +57,19 @@ export default function AdminPage() {
           {COOPERATIVE_STATUSES.map((s) => <option key={s} value={s}>{t(`coopStatus.${s}`)}</option>)}
         </select>
       </label>
-      {coops?.length === 0 && <p className="text-ink/60">{t('admin.none')}</p>}
+      {coops?.length === 0 && <p className="text-muted">{t('admin.none')}</p>}
       {coops?.map((coop) => (
         <div key={coop.id} className="card space-y-3 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <Link href={`/cooperatives/${coop.slug}`} className="font-serif text-xl font-semibold hover:text-clay">{coop.name}</Link>
-              <p className="text-xs text-ink/60">
+              <p className="text-xs text-muted">
                 {t(`regions.${coop.region}`)} · {coop.owner.name} · <span dir="ltr">{coop.owner.email}</span> · {coop.productCount} {t('common.products')}
               </p>
             </div>
             <span className="rounded-full bg-sand-dark px-3 py-1 text-xs">{t(`coopStatus.${coop.status}`)}</span>
           </div>
-          <p className="text-sm text-ink/75">{localize(coop.story, locale) || localize(coop.tagline, locale)}</p>
+          <p className="text-sm text-ink">{localize(coop.story, locale) || localize(coop.tagline, locale)}</p>
           <input
             className="input"
             placeholder={t('admin.note')}

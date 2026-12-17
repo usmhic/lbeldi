@@ -7,7 +7,12 @@ import { useSession, useShop } from '@/components/providers';
 import { Link } from '@/i18n/navigation';
 import { buyerApi } from '@/lib/api';
 
-/** Where hosted-payment providers send the buyer back. */
+const MAX_CHECKS = 10;
+
+/**
+ * Where hosted-payment providers send the buyer back. Some providers (CMI) report
+ * the result to our server separately, so we check a few times while it arrives.
+ */
 function Return() {
   const t = useTranslations();
   const checkoutId = useSearchParams().get('checkout');
@@ -17,21 +22,41 @@ function Return() {
 
   useEffect(() => {
     if (!ready || !token || !checkoutId) return;
-    buyerApi
-      .confirm(token, checkoutId)
-      .then((r) => {
-        setStatus(r.status);
-        if (r.status === 'SUCCEEDED') clearCart();
-      })
-      .catch(() => setStatus('FAILED'));
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = (attempt: number) => {
+      buyerApi
+        .confirm(token, checkoutId)
+        .then((r) => {
+          if (cancelled) return;
+          if (r.status === 'PENDING' && attempt < MAX_CHECKS) {
+            timer = setTimeout(() => check(attempt + 1), 2000);
+            return;
+          }
+          setStatus(r.status);
+          if (r.status === 'SUCCEEDED') clearCart();
+        })
+        .catch(() => !cancelled && setStatus('FAILED'));
+    };
+    check(1);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, token, checkoutId]);
 
-  if (!status) return <p>{t('common.loading')}</p>;
+  const message =
+    status === null ? t('checkout.checking') : status === 'SUCCEEDED' ? t('checkout.success') : status === 'PENDING' ? t('checkout.stillPending') : t('checkout.failed');
+
   return (
-    <div className="py-16 text-center">
-      <p className="mb-6 text-xl">{status === 'SUCCEEDED' ? t('checkout.success') : t('common.error')}</p>
-      <Link href="/orders" className="btn">{t('nav.orders')}</Link>
+    <div className="container-page max-w-md py-20 text-center" role="status" aria-live="polite">
+      <p className="mb-8 text-xl font-medium">{message}</p>
+      {status !== null && (
+        <Link href={status === 'FAILED' ? '/cart' : '/orders'} className="btn">
+          {status === 'FAILED' ? t('nav.cart') : t('nav.orders')}
+        </Link>
+      )}
     </div>
   );
 }

@@ -21,6 +21,8 @@ interface Session {
 
 interface Shop {
   locale: Locale;
+  /** "mock" means test mode: no real money moves. */
+  paymentProvider: string;
   currency: Currency;
   rates: ExchangeRates;
   setCurrency: (currency: Currency) => void;
@@ -42,11 +44,13 @@ export function Providers({
   locale,
   currency: initialCurrency,
   rates,
+  paymentProvider,
 }: {
   children: ReactNode;
   locale: Locale;
   currency: Currency;
   rates: ExchangeRates;
+  paymentProvider: string;
 }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserDto | null>(null);
@@ -102,6 +106,7 @@ export function Providers({
   const shop = useMemo<Shop>(
     () => ({
       locale,
+      paymentProvider,
       currency,
       rates,
       setCurrency: (c) => {
@@ -114,7 +119,7 @@ export function Providers({
       updateQuantity: (id, q) => persistCart(setQuantity(cart, id, q)),
       clearCart: () => persistCart([]),
     }),
-    [locale, currency, rates, cart, persistCart],
+    [locale, paymentProvider, currency, rates, cart, persistCart],
   );
 
   return (

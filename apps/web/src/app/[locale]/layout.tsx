@@ -9,7 +9,7 @@ import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { Providers } from '@/components/providers';
 import { routing } from '@/i18n/routing';
-import { getDisplayCurrency, getRates } from '@/lib/currency-server';
+import { getDisplayCurrency, getShopSettings } from '@/lib/currency-server';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -25,16 +25,16 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [currency, rates] = await Promise.all([getDisplayCurrency(), getRates()]);
+  const [currency, { rates, paymentProvider }] = await Promise.all([getDisplayCurrency(), getShopSettings()]);
 
   return (
     <html lang={locale} dir={textDirection(locale as Locale)}>
-      <body className="min-h-screen font-sans antialiased">
+      <body className="min-h-screen font-sans text-[15px] antialiased">
         <NextIntlClientProvider>
-          <Providers locale={locale as Locale} currency={currency} rates={rates}>
+          <Providers locale={locale as Locale} currency={currency} rates={rates} paymentProvider={paymentProvider}>
             <div className="flex min-h-screen flex-col">
               <Header />
-              <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+              <main id="main" className="flex-1">{children}</main>
               <Footer />
             </div>
           </Providers>

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Cover } from '@/components/art';
 import { ProductCard, VerifiedBadge } from '@/components/cards';
+import { Icon } from '@/components/icons';
 import { ApiError, publicApi } from '@/lib/api';
 
 type Params = Promise<{ locale: Locale; slug: string }>;
@@ -29,84 +30,116 @@ export default async function CooperativePage({ params }: { params: Params }) {
   setRequestLocale(locale);
   const [coop, t, format] = await Promise.all([load(slug), getTranslations(), getFormatter()]);
   const story = localize(coop.story, locale);
+  const facts = [
+    { label: t('coop.region'), value: `${t(`regions.${coop.region}`)}${coop.city ? `, ${coop.city}` : ''}` },
+    coop.foundedYear ? { label: t('dashboard.foundedYear'), value: String(coop.foundedYear) } : null,
+    coop.memberCount ? { label: t('dashboard.memberCount'), value: String(coop.memberCount) } : null,
+  ].filter((f): f is { label: string; value: string } => f !== null);
 
   return (
-    <article className="space-y-12">
-      <header className="card overflow-hidden">
-        <Cover src={coop.coverUrl} seed={coop.slug} className="h-56 w-full md:h-72" />
-        <div className="space-y-3 p-6 md:p-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-serif text-3xl font-bold md:text-4xl">{coop.name}</h1>
-            <VerifiedBadge status={coop.status} />
+    <article>
+      <header className="container-page pt-8">
+        <div className="relative overflow-hidden rounded-3xl">
+          <Cover src={coop.coverUrl} seed={coop.slug} className="h-64 w-full md:h-96" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 space-y-3 p-6 text-white md:p-10">
+            <div className="flex flex-wrap items-center gap-2">
+              <VerifiedBadge status={coop.status} />
+              {coop.womenLed && <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-clay">{t('common.womenLed')}</span>}
+            </div>
+            <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">{coop.name}</h1>
+            <p className="max-w-2xl text-lg text-white/90">{localize(coop.tagline, locale)}</p>
           </div>
-          <p className="text-lg text-ink/75">{localize(coop.tagline, locale)}</p>
-          <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink/60">
-            <div>{t(`regions.${coop.region}`)}{coop.city ? `, ${coop.city}` : ''}</div>
-            {coop.foundedYear && <div>{t('common.founded', { year: coop.foundedYear })}</div>}
-            {coop.memberCount && <div>{t('common.members', { count: coop.memberCount })}</div>}
-            {coop.womenLed && <div className="font-medium text-clay">{t('common.womenLed')}</div>}
-          </dl>
         </div>
+        <dl className="mt-6 grid grid-cols-2 gap-4 border-b border-line pb-8 sm:grid-cols-3">
+          {facts.map((f) => (
+            <div key={f.label}>
+              <dt className="text-xs text-muted">{f.label}</dt>
+              <dd className="mt-1 font-semibold">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
       </header>
 
       {coop.status !== 'VERIFIED' && (
-        <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t('coop.pendingNotice')}</p>
+        <p className="container-page mt-6"><span className="notice block bg-amber-50 text-amber-900">{t('coop.pendingNotice')}</span></p>
       )}
 
-      <section className="grid gap-10 md:grid-cols-[2fr_1fr]">
-        <div className="space-y-8">
+      <div className="container-page grid gap-12 py-12 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-14">
           {story && (
-            <div>
-              <h2 className="mb-3 font-serif text-2xl font-bold">{t('coop.ourStory')}</h2>
-              <p className="whitespace-pre-line text-lg leading-relaxed text-ink/80">{story}</p>
-            </div>
+            <section className="space-y-4">
+              <p className="eyebrow">{t('coop.ourStory')}</p>
+              <p className="font-serif text-2xl leading-relaxed whitespace-pre-line md:text-[28px]">{story}</p>
+            </section>
           )}
           {coop.storySections.map((section, i) => (
-            <div key={section.id} className="grid items-center gap-6 md:grid-cols-2">
+            <section key={section.id} className="grid items-center gap-8 md:grid-cols-2">
               <Cover
                 src={section.imageUrl}
                 seed={`${coop.slug}-${i}`}
-                className={`h-52 w-full rounded-2xl ${i % 2 ? 'md:order-2' : ''}`}
+                alt={localize(section.title, locale)}
+                className={`aspect-[4/3] w-full rounded-3xl ${i % 2 ? 'md:order-2' : ''}`}
               />
-              <div>
-                <h3 className="mb-2 font-serif text-xl font-semibold text-majorelle">{localize(section.title, locale)}</h3>
-                <p className="whitespace-pre-line text-ink/75">{localize(section.body, locale)}</p>
+              <div className="space-y-3">
+                <p className="eyebrow">{t('coop.chapter', { n: i + 1 })}</p>
+                <h2 className="font-serif text-2xl font-semibold">{localize(section.title, locale)}</h2>
+                <p className="leading-relaxed whitespace-pre-line text-muted">{localize(section.body, locale)}</p>
               </div>
-            </div>
+            </section>
           ))}
         </div>
-        <aside className="card h-fit space-y-4 p-6 text-sm">
-          {coop.verifiedAt && (
-            <p className="text-majorelle">
-              {t('coop.verifiedNote', { date: format.dateTime(new Date(coop.verifiedAt), { dateStyle: 'long' }) })}
-            </p>
+
+        <aside className="h-fit space-y-6 lg:sticky lg:top-24">
+          {coop.status === 'VERIFIED' && (
+            <div className="space-y-4 rounded-2xl border border-majorelle/20 bg-majorelle-soft/50 p-6">
+              <p className="flex items-center gap-2 font-semibold text-majorelle">
+                <Icon name="shield" />
+                {t('coop.verifiedTitle')}
+              </p>
+              <ul className="space-y-2 text-sm">
+                {(['check1', 'check2', 'check3'] as const).map((k) => (
+                  <li key={k} className="flex gap-2">
+                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-olive" />
+                    {t(`coop.${k}`)}
+                  </li>
+                ))}
+              </ul>
+              {coop.verifiedAt && (
+                <p className="text-xs text-muted">
+                  {t('coop.verifiedNote', { date: format.dateTime(new Date(coop.verifiedAt), { dateStyle: 'long' }) })}
+                </p>
+              )}
+            </div>
           )}
           {coop.certifications.length > 0 && (
-            <div>
-              <h3 className="mb-1 font-semibold">{t('coop.certifications')}</h3>
-              <ul className="list-inside list-disc text-ink/70">
-                {coop.certifications.map((c) => <li key={c}>{c}</li>)}
+            <div className="card space-y-3 p-6">
+              <h2 className="font-semibold">{t('coop.certifications')}</h2>
+              <ul className="flex flex-wrap gap-2">
+                {coop.certifications.map((c) => (
+                  <li key={c} className="rounded-full bg-olive-soft px-3 py-1 text-xs font-medium text-olive">{c}</li>
+                ))}
               </ul>
             </div>
           )}
           {(coop.contactEmail || coop.phone) && (
-            <div>
-              <h3 className="mb-1 font-semibold">{t('coop.contact')}</h3>
-              {coop.contactEmail && <p dir="ltr" className="text-start">{coop.contactEmail}</p>}
-              {coop.phone && <p dir="ltr" className="text-start">{coop.phone}</p>}
+            <div className="card space-y-2 p-6 text-sm">
+              <h2 className="font-semibold">{t('coop.contact')}</h2>
+              {coop.contactEmail && <p dir="ltr" className="text-start text-muted">{coop.contactEmail}</p>}
+              {coop.phone && <p dir="ltr" className="text-start text-muted">{coop.phone}</p>}
             </div>
           )}
         </aside>
-      </section>
+      </div>
 
-      <section className="space-y-6">
-        <h2 className="font-serif text-2xl font-bold">{t('coop.productsBy', { name: coop.name })}</h2>
+      <section className="container-page space-y-8 border-t border-line pt-12">
+        <h2 className="h-section">{t('coop.productsBy', { name: coop.name })}</h2>
         {coop.products?.length ? (
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-            {coop.products.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4">
+            {coop.products.map((p) => <ProductCard key={p.id} product={{ ...p, cooperative: { ...p.cooperative, status: coop.status } }} locale={locale} />)}
           </div>
         ) : (
-          <p className="text-ink/60">{t('coop.noProducts')}</p>
+          <p className="text-muted">{t('coop.noProducts')}</p>
         )}
       </section>
     </article>

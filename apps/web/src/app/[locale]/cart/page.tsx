@@ -1,72 +1,84 @@
 'use client';
 
-import { type Locale, formatMoney, localize } from '@lbeldi/shared';
+import { type Locale, localize } from '@lbeldi/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { QuantityStepper } from '@/components/add-to-cart';
 import { Cover } from '@/components/art';
+import { Icon } from '@/components/icons';
+import { OrderSummary } from '@/components/order-summary';
 import { useShop } from '@/components/providers';
 import { Link } from '@/i18n/navigation';
-import { groupByCooperative, subtotalMad } from '@/lib/cart';
+import { groupByCooperative } from '@/lib/cart';
 
 export default function CartPage() {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const { cart, price, updateQuantity, currency } = useShop();
-  const total = subtotalMad(cart);
+  const { cart, price, updateQuantity } = useShop();
   const groups = groupByCooperative(cart);
 
   if (cart.length === 0) {
     return (
-      <div className="py-16 text-center">
-        <p className="mb-6 text-ink/60">{t('cart.empty')}</p>
+      <div className="container-page py-24 text-center">
+        <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-clay-soft text-clay"><Icon name="cart" className="h-7 w-7" /></span>
+        <h1 className="mb-2 text-2xl font-semibold">{t('cart.title')}</h1>
+        <p className="mb-8 text-muted">{t('cart.empty')}</p>
         <Link href="/shop" className="btn">{t('common.shopNow')}</Link>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
-      <div className="space-y-6">
-        <h1 className="font-serif text-3xl font-bold">{t('cart.title')}</h1>
-        {groups.size > 1 && <p className="text-sm text-ink/60">{t('cart.splitNotice')}</p>}
-        {[...groups].map(([coopName, lines]) => (
-          <section key={coopName} className="card divide-y divide-ink/5">
-            <h2 className="px-5 py-3 font-semibold">{coopName}</h2>
-            {lines.map((line) => (
-              <div key={line.productId} className="flex items-center gap-4 px-5 py-4">
-                <Cover src={line.image} seed={line.productId} className="h-16 w-16 shrink-0 rounded-lg" />
-                <div className="flex-1">
-                  <Link href={`/products/${line.productId}`} className="font-medium hover:text-clay">
-                    {localize(line.title, locale)}
-                  </Link>
-                  <p className="text-sm text-ink/60">{price(line.priceMad)}</p>
-                </div>
-                <input
-                  aria-label={t('cart.quantity')}
-                  type="number"
-                  min={0}
-                  max={line.stock}
-                  value={line.quantity}
-                  onChange={(e) => updateQuantity(line.productId, Number(e.target.value) || 0)}
-                  className="input w-20"
-                />
-                <button type="button" className="text-sm text-ink/50 hover:text-clay" onClick={() => updateQuantity(line.productId, 0)}>
-                  {t('cart.remove')}
-                </button>
-              </div>
-            ))}
-          </section>
-        ))}
-      </div>
-      <aside className="card h-fit space-y-4 p-6">
-        <div className="flex justify-between font-semibold">
-          <span>{t('cart.subtotal')}</span>
-          <span>{price(total)}</span>
+    <div className="container-page py-10">
+      <h1 className="h-section mb-8">{t('cart.title')}</h1>
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-6">
+          {groups.size > 1 && <p className="notice bg-majorelle-soft text-majorelle">{t('cart.splitNotice')}</p>}
+          {[...groups].map(([coopName, lines]) => (
+            <section key={coopName} className="card">
+              <h2 className="flex items-center gap-2 border-b border-line px-5 py-4 text-sm font-semibold">
+                <Icon name="shield" className="h-4 w-4 text-majorelle" />
+                {coopName}
+              </h2>
+              <ul className="divide-y divide-line">
+                {lines.map((line) => (
+                  <li key={line.productId} className="flex flex-wrap items-center gap-4 px-5 py-5 sm:flex-nowrap">
+                    <Cover src={line.image} seed={line.productId} className="h-20 w-20 shrink-0 rounded-xl" />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <Link href={`/products/${line.productId}`} className="font-medium hover:text-clay">{localize(line.title, locale)}</Link>
+                      <p className="text-sm text-muted tabular-nums">{price(line.priceMad)}</p>
+                    </div>
+                    <QuantityStepper
+                      value={line.quantity}
+                      max={line.stock}
+                      onChange={(q) => updateQuantity(line.productId, q)}
+                      label={`${t('cart.quantity')}: ${localize(line.title, locale)}`}
+                    />
+                    <p className="w-24 text-end font-semibold tabular-nums">{price(line.priceMad * line.quantity)}</p>
+                    <button
+                      type="button"
+                      className="btn-ghost text-muted"
+                      aria-label={`${t('cart.remove')}: ${localize(line.title, locale)}`}
+                      onClick={() => updateQuantity(line.productId, 0)}
+                    >
+                      <Icon name="trash" className="h-5 w-5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <Link href="/shop" className="inline-flex items-center gap-2 text-sm font-semibold text-clay">
+            <Icon name="arrow" className="h-4 w-4 rotate-180" />
+            {t('cart.continueShopping')}
+          </Link>
         </div>
-        {currency !== 'MAD' && (
-          <p className="text-xs text-ink/60">{t('cart.chargedInMad', { amount: formatMoney(total, 'MAD', locale) })}</p>
-        )}
-        <Link href="/checkout" className="btn w-full">{t('cart.checkout')}</Link>
-      </aside>
+        <OrderSummary>
+          <Link href="/checkout" className="btn w-full">
+            <Icon name="lock" className="h-4 w-4" />
+            {t('cart.checkout')}
+          </Link>
+        </OrderSummary>
+      </div>
     </div>
   );
 }

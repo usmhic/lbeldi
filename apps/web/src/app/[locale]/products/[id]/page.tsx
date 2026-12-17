@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AddToCart } from '@/components/add-to-cart';
 import { Cover } from '@/components/art';
 import { VerifiedBadge } from '@/components/cards';
+import { Icon } from '@/components/icons';
 import { Price } from '@/components/providers';
 import { Link } from '@/i18n/navigation';
 import { ApiError, publicApi } from '@/lib/api';
@@ -31,49 +32,70 @@ export default async function ProductPage({ params }: { params: Params }) {
   setRequestLocale(locale);
   const [product, t] = await Promise.all([load(id), getTranslations()]);
   const title = localize(product.title, locale);
+  const description = localize(product.description, locale);
   const howItsMade = localize(product.howItsMade, locale);
 
   return (
-    <div className="grid gap-10 md:grid-cols-2">
-      <div className="space-y-3">
-        <Cover src={product.images[0]} seed={product.id} label={product.images[0] ? undefined : title} className="aspect-square w-full rounded-2xl" />
-        {product.images.length > 1 && (
-          <div className="grid grid-cols-4 gap-2">
-            {product.images.slice(1).map((src) => <Cover key={src} src={src} seed={src} className="aspect-square w-full rounded-lg" />)}
+    <div className="container-page py-8">
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted">
+        <ol className="flex flex-wrap items-center gap-2">
+          <li><Link href="/shop" className="hover:text-ink">{t('nav.shop')}</Link></li>
+          <li aria-hidden>/</li>
+          <li><Link href={{ pathname: '/shop', query: { category: product.category } }} className="hover:text-ink">{t(`categories.${product.category}`)}</Link></li>
+        </ol>
+      </nav>
+      <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+        <div className="space-y-3">
+          <div className="overflow-hidden rounded-3xl border border-line">
+            <Cover src={product.images[0]} seed={product.id} alt={title} className="aspect-square w-full" />
           </div>
-        )}
-      </div>
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <p className="text-sm text-ink/60">{t(`categories.${product.category}`)}</p>
-          <h1 className="font-serif text-3xl font-bold">{title}</h1>
-          <Price amountMad={product.priceMad} className="block text-2xl font-semibold text-clay" />
-          <p className="text-sm text-ink/60">
-            {product.stock > 0 ? t('product.inStock', { count: product.stock }) : t('product.outOfStock')}
-            {product.weightGrams ? ` · ${t('product.weight', { grams: product.weightGrams })}` : ''}
-          </p>
+          {product.images.length > 1 && (
+            <div className="grid grid-cols-4 gap-3">
+              {product.images.slice(1).map((src) => <Cover key={src} src={src} seed={src} alt={title} className="aspect-square w-full rounded-xl" />)}
+            </div>
+          )}
         </div>
-        <AddToCart product={product} />
-        {localize(product.description, locale) && (
-          <p className="whitespace-pre-line text-ink/80">{localize(product.description, locale)}</p>
-        )}
-        {howItsMade && (
-          <div className="rounded-2xl bg-sand-dark/60 p-5">
-            <h2 className="mb-2 font-serif text-lg font-semibold">{t('product.howItsMade')}</h2>
-            <p className="whitespace-pre-line text-sm text-ink/80">{howItsMade}</p>
+
+        <div className="space-y-8">
+          <div className="space-y-3">
+            <Link href={`/cooperatives/${product.cooperative.slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink">
+              {product.cooperative.name}
+              <VerifiedBadge status={product.cooperative.status} compact />
+            </Link>
+            <h1 className="font-serif text-3xl leading-tight font-semibold md:text-4xl">{title}</h1>
+            <Price amountMad={product.priceMad} className="block text-2xl font-semibold" />
+            <p className={`text-sm font-medium ${product.stock > 0 ? 'text-olive' : 'text-red-700'}`}>
+              {product.stock > 0 ? t('product.inStock', { count: product.stock }) : t('product.outOfStock')}
+              {product.weightGrams ? <span className="text-muted"> · {t('product.weight', { grams: product.weightGrams })}</span> : null}
+            </p>
           </div>
-        )}
-        <Link href={`/cooperatives/${product.cooperative.slug}`} className="card flex items-center justify-between gap-4 p-5 hover:shadow-md">
-          <div>
-            <p className="text-xs text-ink/60">{t('product.madeBy')}</p>
-            <p className="font-serif text-lg font-semibold">{product.cooperative.name}</p>
-            <p className="text-xs text-ink/60">{t(`regions.${product.cooperative.region}`)}</p>
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <VerifiedBadge status={product.cooperative.status} />
-            <span className="text-sm font-medium text-clay">{t('common.viewStory')}</span>
-          </div>
-        </Link>
+
+          <AddToCart product={product} />
+
+          <ul className="space-y-2 border-y border-line py-5 text-sm text-muted">
+            <li className="flex items-center gap-3"><Icon name="lock" className="h-5 w-5 text-ink" />{t('product.secureNote')}</li>
+            <li className="flex items-center gap-3"><Icon name="truck" className="h-5 w-5 text-ink" />{t('product.shipsFrom', { region: t(`regions.${product.cooperative.region}`) })}</li>
+          </ul>
+
+          {description && <p className="leading-relaxed whitespace-pre-line">{description}</p>}
+
+          {howItsMade && (
+            <section className="space-y-2 rounded-2xl bg-sand-dark/60 p-6">
+              <h2 className="font-serif text-lg font-semibold">{t('product.howItsMade')}</h2>
+              <p className="text-sm leading-relaxed whitespace-pre-line text-muted">{howItsMade}</p>
+            </section>
+          )}
+
+          <Link href={`/cooperatives/${product.cooperative.slug}`} className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition hover:shadow-lg hover:shadow-ink/5">
+            <Cover seed={product.cooperative.slug} className="h-14 w-14 shrink-0 rounded-xl" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted">{t('product.aboutMaker')}</p>
+              <p className="font-serif text-lg font-semibold">{product.cooperative.name}</p>
+              <p className="text-sm font-medium text-clay">{t('common.viewStory')}</p>
+            </div>
+            <Icon name="arrow" className="h-5 w-5 text-muted transition group-hover:translate-x-0.5" />
+          </Link>
+        </div>
       </div>
     </div>
   );
