@@ -33,6 +33,8 @@ Lbeldi has a website, an Android and iOS app, and an API, in English, French, Sp
   GBP. The charge is always in MAD.
 - **Payments.** A mock provider for development and a [CMI](docs/payments.md) provider for Moroccan
   cards, behind one interface so other gateways can be added.
+- **Ready to grow.** Stateless containers, S3-compatible photo storage and a
+  [scaling plan](docs/scaling.md) from one server to many.
 - **Accessible.** Labelled fields, keyboard navigation, visible focus, a skip link, large touch
   targets and reduced-motion support, on web and mobile.
 
@@ -98,7 +100,7 @@ packages/
   shared/       Types, zod schemas, currency maths and translations used by every app
 examples/
   api-client/   A script that buys through the API, run in CI
-docs/           Development, architecture, configuration, deployment and payments guides
+docs/           Guides, the scaling plan and a hands-on tutorial
 ```
 
 Each app and package has its own README with its scripts and layout: [API](apps/api),
@@ -106,8 +108,10 @@ Each app and package has its own README with its scripts and layout: [API](apps/
 
 ## Documentation
 
+- [Tutorial](docs/tutorial/README.md): run it, follow an order through the code, ship a first change
 - [Development](docs/development.md): setup, scripts, tests, migrations, translations
 - [Architecture](docs/architecture.md): how the parts fit, data model, order lifecycle
+- [Scaling and hosting](docs/scaling.md): from one server to many, where to host each part, costs
 - [Configuration](docs/configuration.md): every environment variable
 - [Deployment](docs/deployment.md): Docker image names and tags, production checklist, mobile builds
 - [Payments](docs/payments.md): the mock provider, CMI, and adding a gateway
@@ -124,7 +128,7 @@ Each app and package has its own README with its scripts and layout: [API](apps/
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+Contributions are welcome, from people and from AI coding assistants (see [AGENTS.md](AGENTS.md)). Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [code of conduct](CODE_OF_CONDUCT.md), and open pull requests against the `dev` branch. Report
 security problems privately as described in [SECURITY.md](SECURITY.md).
 

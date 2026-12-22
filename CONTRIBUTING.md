@@ -18,7 +18,8 @@ pnpm db:migrate && pnpm db:seed              # the seed prints the demo password
 pnpm dev                                     # API on :4000, web on :3000
 ```
 
-The full guide, including the mobile app, is in [docs/development.md](docs/development.md).
+The full guide, including the mobile app, is in [docs/development.md](docs/development.md). New
+here? The [tutorial](docs/tutorial/README.md) walks you through the code in about an hour.
 
 ## Branches
 
@@ -60,6 +61,16 @@ A good pull request:
 - adds a Prisma migration (`pnpm --filter @lbeldi/api exec prisma migrate dev --name what-changed`)
   for schema changes, and never edits a migration that is already on `dev`;
 - includes screenshots for UI changes, on a phone width and a desktop width.
+
+## Using AI tools
+
+AI coding assistants are welcome. [AGENTS.md](AGENTS.md) gives them (and you) the commands,
+conventions and checks for this repository; `CLAUDE.md` and `.github/copilot-instructions.md`
+point to it.
+
+- You are responsible for what you submit: read it, run it and test it as if you wrote it.
+- Say in the pull request if an AI tool wrote a substantial part of the change.
+- Never paste secrets, credentials or other people's personal data into a prompt.
 
 ## Code style
 
