@@ -90,6 +90,14 @@ Run these from the repository root.
 The API's HTTP tests need PostgreSQL. With `pnpm db:up` running, `DATABASE_URL` from
 `apps/api/.env` is enough. Each test run uses its own data, so you can keep your seeded database.
 
+The S3 photo storage test also runs against a real S3-compatible server when
+`S3_TEST_ENDPOINT` is set, as in CI:
+
+```bash
+docker run -d --name lbeldi-s3 -p 8333:8333 chrislusf/seaweedfs:4.59 server -s3 -dir=/data
+S3_TEST_ENDPOINT=http://localhost:8333 pnpm --filter @lbeldi/api test
+```
+
 ### Browser tests
 
 The browser tests sign in with the demo accounts, so they need a seeded stack and its password:

@@ -1,6 +1,8 @@
 # Architecture
 
-Lbeldi is a TypeScript monorepo with three apps that share one package.
+Lbeldi is a TypeScript monorepo with three apps that share one package. This page explains how
+the code is organised. [Scaling and hosting](./scaling.md) explains how to run it in production
+and grow it, and the [tutorial](./tutorial/README.md) walks through it hands-on.
 
 ```mermaid
 flowchart LR
@@ -122,8 +124,10 @@ cooperative owner when an admin reviews their cooperative.
 `POST /uploads` accepts JPEG, PNG, WebP, AVIF, GIF, TIFF and HEIF. The API re-encodes every
 photo to WebP with sharp, limits it to 2000 px, applies the camera rotation and removes all
 metadata (including GPS position), then stores it under a random name. Storage is behind the
-`FileStorage` interface (`uploads/storage.ts`); the built-in implementation writes to a local
-folder, and an S3-compatible implementation can be added without touching the controllers.
+`FileStorage` interface (`uploads/storage.ts`) with two implementations, chosen by
+`STORAGE_DRIVER`: `local` writes to a folder that the API serves at `/uploads`, and `s3` writes to
+S3-compatible object storage (AWS S3, Cloudflare R2, SeaweedFS…) so that several API containers
+can share the photos and a CDN can serve them.
 
 ## Website
 

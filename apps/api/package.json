@@ -18,6 +18,7 @@
     "db:reset": "prisma migrate reset --force"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
     "@lbeldi/shared": "workspace:*",
     "@nestjs/common": "^12.7.2",
     "@nestjs/config": "^12.1.1",
