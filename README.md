@@ -101,12 +101,15 @@ examples/
 docs/           Development, architecture, configuration, deployment and payments guides
 ```
 
+Each app and package has its own README with its scripts and layout: [API](apps/api),
+[website](apps/web), [mobile app](apps/mobile) and [shared code](packages/shared).
+
 ## Documentation
 
 - [Development](docs/development.md): setup, scripts, tests, migrations, translations
 - [Architecture](docs/architecture.md): how the parts fit, data model, order lifecycle
 - [Configuration](docs/configuration.md): every environment variable
-- [Deployment](docs/deployment.md): Docker images, production checklist, mobile builds
+- [Deployment](docs/deployment.md): Docker image names and tags, production checklist, mobile builds
 - [Payments](docs/payments.md): the mock provider, CMI, and adding a gateway
 - [Examples](examples/README.md)
 - [Changelog](CHANGELOG.md)
@@ -122,7 +125,7 @@ docs/           Development, architecture, configuration, deployment and payment
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against `main`. Report
+[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against the `dev` branch. Report
 security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License

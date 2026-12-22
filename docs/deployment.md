@@ -9,20 +9,34 @@ payments and a password-less database. Use it to try Lbeldi, not to host it.
 
 ## Images
 
-Version tags (`v1.2.3`) publish three images to GitHub Container Registry, for `amd64` and
-`arm64`:
+The [Docker images workflow](../.github/workflows/docker.yml) publishes three images to GitHub
+Container Registry:
 
-- `ghcr.io/usmhic/lbeldi-api`: the API server
-- `ghcr.io/usmhic/lbeldi-migrate`: applies database migrations, then exits
-- `ghcr.io/usmhic/lbeldi-web`: the website
+| Image                           | What it runs                                     |
+| ------------------------------- | ------------------------------------------------ |
+| `ghcr.io/usmhic/lbeldi-api`     | the API server                                   |
+| `ghcr.io/usmhic/lbeldi-migrate` | database migrations and demo data, then it exits |
+| `ghcr.io/usmhic/lbeldi-web`     | the website                                      |
 
-Or build them yourself from the repository root:
+| Tag                         | Comes from                  | Platforms                    |
+| --------------------------- | --------------------------- | ---------------------------- |
+| `1.2.3`, `1.2` and `latest` | a version tag `v1.2.3`      | `linux/amd64`, `linux/arm64` |
+| `main`                      | the latest commit on `main` | `linux/amd64`                |
+| `sha-<commit>`              | one exact commit            | as above                     |
+
+Use a version tag in production and the same one for all three images. Each image carries the
+standard `org.opencontainers.image.*` labels (title, description, source, license, version and
+commit), so `docker inspect` shows what it is and where it came from.
+
+To build them yourself, from the repository root:
 
 ```sh
-docker build -f apps/api/Dockerfile -t lbeldi-api .
-docker build -f apps/api/Dockerfile --target migrate -t lbeldi-migrate .
-docker build -f apps/web/Dockerfile -t lbeldi-web .
+docker build -f apps/api/Dockerfile -t lbeldi-api:local .
+docker build -f apps/api/Dockerfile --target migrate -t lbeldi-migrate:local .
+docker build -f apps/web/Dockerfile -t lbeldi-web:local .
 ```
+
+`docker compose up --build` builds the same three images under these names.
 
 Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
 
@@ -39,7 +53,7 @@ Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
 2. **Migrations.** Before each new version of the API starts, apply migrations once:
 
    ```sh
-   docker run --rm -e DATABASE_URL=… -e SEED_DEMO_DATA=false ghcr.io/usmhic/lbeldi-migrate:1
+   docker run --rm -e DATABASE_URL=… -e SEED_DEMO_DATA=false ghcr.io/usmhic/lbeldi-migrate:0.2
    ```
 
    Keep `SEED_DEMO_DATA=false` in production. The demo data is fictional.
@@ -81,12 +95,12 @@ A minimal production compose file, assuming a reverse proxy in front that sends
 ```yaml
 services:
   migrate:
-    image: ghcr.io/usmhic/lbeldi-migrate:1
+    image: ghcr.io/usmhic/lbeldi-migrate:0.2
     environment:
       DATABASE_URL: ${DATABASE_URL}
       SEED_DEMO_DATA: 'false'
   api:
-    image: ghcr.io/usmhic/lbeldi-api:1
+    image: ghcr.io/usmhic/lbeldi-api:0.2
     env_file: api.env # the API environment from the checklist above
     ports: ['127.0.0.1:4000:4000']
     volumes: ['uploads:/data/uploads']
@@ -95,7 +109,7 @@ services:
       migrate:
         condition: service_completed_successfully
   web:
-    image: ghcr.io/usmhic/lbeldi-web:1
+    image: ghcr.io/usmhic/lbeldi-web:0.2
     environment:
       PUBLIC_API_URL: https://api.lbeldi.example
       API_URL: http://api:4000
@@ -105,7 +119,7 @@ volumes:
   uploads:
 ```
 
-Use the same version tag for all three images.
+The examples use `0.2`. Use the release you deploy, the same one for all three images.
 
 ## Mobile app
 

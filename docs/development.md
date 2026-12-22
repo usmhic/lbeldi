@@ -106,7 +106,7 @@ and keeps the screenshots as a build artifact.
 
 To refresh the README images in `docs/images/`, push a branch named `screenshots/<anything>`. The
 Screenshots workflow runs the tests on it, commits the new images to that branch, and you merge it
-into `main` with a pull request.
+into `dev` with a pull request.
 
 ## Database changes
 
@@ -115,7 +115,7 @@ into `main` with a pull request.
    `apps/api/prisma/migrations/` with your change.
 3. Update `prisma/seed.ts` if the demo data needs the new field.
 
-Never edit a migration that is already on `main`; add a new one instead.
+Never edit a migration that is already on `dev`; add a new one instead.
 
 ## Translations
 
