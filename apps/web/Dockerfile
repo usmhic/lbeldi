@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # Lbeldi website. Build from the repository root:
-#   docker build -f apps/web/Dockerfile -t lbeldi-web .
+#   docker build -f apps/web/Dockerfile -t lbeldi-web:local .
+# Released image: ghcr.io/usmhic/lbeldi-web.
 # Runtime settings: PUBLIC_API_URL is the API address that visitors' browsers use;
 # API_URL is how this server reaches the API (defaults to PUBLIC_API_URL).
 
@@ -22,6 +23,10 @@ COPY apps/web apps/web
 RUN pnpm --filter @lbeldi/shared build && pnpm --filter @lbeldi/web build
 
 FROM node:${NODE_VERSION}-alpine AS runtime
+LABEL org.opencontainers.image.title="lbeldi-web" \
+      org.opencontainers.image.description="Lbeldi website (Next.js)" \
+      org.opencontainers.image.source="https://github.com/usmhic/lbeldi" \
+      org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./

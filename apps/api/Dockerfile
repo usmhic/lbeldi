@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 # Lbeldi API. Build from the repository root:
-#   docker build -f apps/api/Dockerfile -t lbeldi-api .
+#   docker build -f apps/api/Dockerfile -t lbeldi-api:local .
+#   docker build -f apps/api/Dockerfile --target migrate -t lbeldi-migrate:local .
 # Targets: `runtime` (default, the API server) and `migrate` (database migrations and demo data).
+# Released images: ghcr.io/usmhic/lbeldi-api and ghcr.io/usmhic/lbeldi-migrate.
 
 ARG NODE_VERSION=22
 
@@ -32,6 +34,10 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 # Runs pending migrations, then loads demo data into an empty database.
 FROM node:${NODE_VERSION}-alpine AS migrate
+LABEL org.opencontainers.image.title="lbeldi-migrate" \
+      org.opencontainers.image.description="Lbeldi database migrations and demo data" \
+      org.opencontainers.image.source="https://github.com/usmhic/lbeldi" \
+      org.opencontainers.image.licenses="MIT"
 ENV PATH=/app/node_modules/.bin:$PATH SEED_DEMO_DATA=true
 WORKDIR /app
 COPY --from=build /migrate ./
@@ -39,6 +45,10 @@ USER node
 CMD ["sh", "-c", "prisma migrate deploy && if [ \"$SEED_DEMO_DATA\" = true ]; then tsx prisma/seed.ts --if-empty; fi"]
 
 FROM node:${NODE_VERSION}-alpine AS runtime
+LABEL org.opencontainers.image.title="lbeldi-api" \
+      org.opencontainers.image.description="Lbeldi API server (NestJS)" \
+      org.opencontainers.image.source="https://github.com/usmhic/lbeldi" \
+      org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production PORT=4000 UPLOAD_DIR=/data/uploads
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
