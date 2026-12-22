@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { accounts, capture, photo, signIn } from './support';
+import { API_URL, PASSWORD, accounts, capture, photo, signIn } from './support';
 
 test('a cooperative adds a product with a photo', async ({ page }) => {
   await signIn(page, accounts.cooperative, '/dashboard');
@@ -32,9 +32,41 @@ test('a cooperative adds a product with a photo', async ({ page }) => {
   await expect(row.locator('img')).toHaveAttribute('src', /\/uploads\/.+\.webp$/);
 });
 
-test('a cooperative sees its orders', async ({ page }) => {
+test('a cooperative sees a new paid order', async ({ page, request }) => {
+  test.skip(!PASSWORD, 'Set E2E_PASSWORD to the demo password.');
+  // The buyer pays for one of this cooperative's products through the API (mock payments).
+  const login = await request.post(`${API_URL}/auth/login`, {
+    data: { email: accounts.buyer, password: PASSWORD },
+  });
+  expect(login.ok()).toBe(true);
+  const { token } = (await login.json()) as { token: string };
+  const products = await request.get(`${API_URL}/products?cooperative=tamount-argan`);
+  const { items } = (await products.json()) as { items: { id: string; stock: number }[] };
+  const product = items.find((p) => p.stock > 0);
+  expect(product, 'a Tamount product in stock').toBeTruthy();
+  const auth = { authorization: `Bearer ${token}` };
+  const checkout = await request.post(`${API_URL}/checkout`, {
+    headers: auth,
+    data: {
+      items: [{ productId: product!.id, quantity: 1 }],
+      shippingAddress: {
+        fullName: 'Sarah Buyer',
+        line1: '12 Rue des Tests',
+        city: 'Lyon',
+        country: 'FR',
+      },
+      displayCurrency: 'EUR',
+      locale: 'fr',
+    },
+  });
+  expect(checkout.ok()).toBe(true);
+  const { checkoutId } = (await checkout.json()) as { checkoutId: string };
+  const paid = await request.post(`${API_URL}/checkout/${checkoutId}/confirm`, { headers: auth });
+  const { orders } = (await paid.json()) as { orders: { reference: string; status: string }[] };
+  expect(orders[0]?.status).toBe('PAID');
+
   await signIn(page, accounts.cooperative, '/dashboard');
   await page.getByRole('tab', { name: 'Orders' }).click();
-  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('heading', { name: orders[0].reference })).toBeVisible();
   await capture(page, 'dashboard-orders');
 });
