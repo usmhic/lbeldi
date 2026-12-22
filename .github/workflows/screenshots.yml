@@ -27,6 +27,8 @@ jobs:
           cache: pnpm
       - name: Pick a throwaway demo password
         run: echo "SEED_DEMO_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"
+      - name: Allow the browser tests' many sign-ins
+        run: echo "AUTH_RATE_LIMIT=100" >> "$GITHUB_ENV"
       - name: Build and start the stack
         run: docker compose up --build --detach --wait --wait-timeout 300
       - run: pnpm install --frozen-lockfile --filter "@lbeldi/web..."

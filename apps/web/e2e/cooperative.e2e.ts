@@ -38,7 +38,7 @@ test('a cooperative sees a new paid order', async ({ page, request }) => {
   const login = await request.post(`${API_URL}/auth/login`, {
     data: { email: accounts.buyer, password: PASSWORD },
   });
-  expect(login.ok()).toBe(true);
+  expect(login.status(), await login.text()).toBe(200);
   const { token } = (await login.json()) as { token: string };
   const products = await request.get(`${API_URL}/products?cooperative=tamount-argan`);
   const { items } = (await products.json()) as { items: { id: string; stock: number }[] };
@@ -59,7 +59,7 @@ test('a cooperative sees a new paid order', async ({ page, request }) => {
       locale: 'fr',
     },
   });
-  expect(checkout.ok()).toBe(true);
+  expect(checkout.status(), await checkout.text()).toBe(201);
   const { checkoutId } = (await checkout.json()) as { checkoutId: string };
   const paid = await request.post(`${API_URL}/checkout/${checkoutId}/confirm`, { headers: auth });
   const { orders } = (await paid.json()) as { orders: { reference: string; status: string }[] };

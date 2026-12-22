@@ -71,6 +71,7 @@ Never commit a real secret. `.env` files are ignored by git.
 | `SEED_DEMO_DATA`     | `true`  | Load the demo cooperatives, products and accounts into an empty database. Existing data is never touched.             |
 | `SEED_DEMO_PASSWORD` | random  | Password for the demo accounts. `docker compose logs migrate` shows it when it is random.                             |
 | `STORAGE_DRIVER`     | `local` | `s3` keeps photos in the SeaweedFS service of the optional `storage` profile (`docker compose --profile storage up`). |
+| `AUTH_RATE_LIMIT`    | `10`    | Sign-in and registration attempts per minute per address. CI raises it for the browser tests.                         |
 
 ## API client example (`examples/api-client`)
 
