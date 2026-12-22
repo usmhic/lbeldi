@@ -27,6 +27,8 @@ The order confirmation emails land in Mailpit at <http://localhost:8025>.
 
 ## Settings
 
+Copy `.env.example` to `.env` in this folder, or set the variables in your shell.
+
 | Variable          | Default                 | Meaning                 |
 | ----------------- | ----------------------- | ----------------------- |
 | `LBELDI_API_URL`  | `http://localhost:4000` | API to call             |
