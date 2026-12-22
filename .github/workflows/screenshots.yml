@@ -1,6 +1,6 @@
 # Refreshes the README screenshots in docs/images from the browser tests.
 # Push a branch named screenshots/<anything> (or run it from the Actions tab on such a branch).
-# It commits the new images to that branch; merge them into dev with a pull request.
+# It commits the new images to that branch; merge them into main with a pull request.
 name: Screenshots
 
 on:
@@ -27,6 +27,8 @@ jobs:
           cache: pnpm
       - name: Pick a throwaway demo password
         run: echo "SEED_DEMO_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"
+      - name: Allow the browser tests' many sign-ins
+        run: echo "AUTH_RATE_LIMIT=100" >> "$GITHUB_ENV"
       - name: Build and start the stack
         run: docker compose up --build --detach --wait --wait-timeout 300
       - run: pnpm install --frozen-lockfile --filter "@lbeldi/web..."
@@ -41,8 +43,9 @@ jobs:
           set -euo pipefail
           mkdir -p docs/images
           cd apps/web/screenshots
-          for name in desktop-home desktop-story desktop-shop desktop-product-editor \
-            desktop-home-ar mobile-home mobile-product mobile-cart; do
+          for name in desktop-home desktop-story desktop-shop desktop-product desktop-checkout \
+            desktop-orders desktop-product-editor desktop-dashboard-orders desktop-admin \
+            desktop-home-ar mobile-home mobile-story mobile-product mobile-cart; do
             cp "$name.png" "../../../docs/images/${name#desktop-}.png"
           done
       - name: Commit them

@@ -28,10 +28,10 @@ Ideas that touch one or two layers, good for a first pull request:
 
 ## Contribute
 
-1. Read [CONTRIBUTING.md](../../CONTRIBUTING.md): branch from `dev`, Conventional Commits,
+1. Read [CONTRIBUTING.md](../../CONTRIBUTING.md): branch from `main`, Conventional Commits,
    `pnpm check` before you push.
 2. Using an AI coding assistant? Point it at [AGENTS.md](../../AGENTS.md), and review what it
    writes as carefully as your own code.
-3. Open a pull request against `dev` and fill in the template.
+3. Open a pull request against `main` and fill in the template.
 
 Thanks for learning your way around Lbeldi. The cooperatives will be glad you did. 🌿

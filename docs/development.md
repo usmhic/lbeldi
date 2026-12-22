@@ -10,6 +10,12 @@ This guide covers working on Lbeldi from source. To only try it, the Docker quic
 - **Docker**, for PostgreSQL and Mailpit. You can use your own PostgreSQL 16 instead.
 - For the mobile app: the **Expo Go** app on a phone, or an Android emulator / iOS simulator.
 
+Or skip the setup: the repository has a [dev container](../.devcontainer/devcontainer.json) with
+Node 22, pnpm and Docker already installed. Open the folder in VS Code with the Dev Containers
+extension ("Reopen in Container"), or start a GitHub Codespace, and continue with the first run
+below. The recommended editor extensions (ESLint, Prettier, Prisma, Tailwind CSS, Vitest,
+Playwright) are listed in `.vscode/extensions.json`.
+
 ## First run
 
 ```bash
@@ -108,13 +114,13 @@ pnpm --filter @lbeldi/web exec playwright install chromium  # once
 E2E_PASSWORD=<demo password> pnpm e2e
 ```
 
-Set `E2E_BASE_URL` to test another address, and `SCREENSHOTS=1` to save the screenshots used in
+Set `E2E_BASE_URL` (and `E2E_API_URL` for its API) to test another address, and `SCREENSHOTS=1` to save the screenshots used in
 the README to `apps/web/screenshots/`. CI runs them against the Docker stack on every pull request
 and keeps the screenshots as a build artifact.
 
 To refresh the README images in `docs/images/`, push a branch named `screenshots/<anything>`. The
 Screenshots workflow runs the tests on it, commits the new images to that branch, and you merge it
-into `dev` with a pull request.
+into `main` with a pull request.
 
 ## Database changes
 
@@ -123,7 +129,7 @@ into `dev` with a pull request.
    `apps/api/prisma/migrations/` with your change.
 3. Update `prisma/seed.ts` if the demo data needs the new field.
 
-Never edit a migration that is already on `dev`; add a new one instead.
+Never edit a migration that is already on `main`; add a new one instead.
 
 ## Translations
 

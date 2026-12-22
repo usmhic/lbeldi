@@ -2,6 +2,9 @@ import { type Page, expect, test } from '@playwright/test';
 
 export const PASSWORD = process.env.E2E_PASSWORD ?? process.env.SEED_DEMO_PASSWORD ?? '';
 
+/** The API behind the website under test, for setting up data without clicking through it. */
+export const API_URL = (process.env.E2E_API_URL ?? 'http://localhost:4000').replace(/\/+$/, '');
+
 export const accounts = {
   admin: 'admin@lbeldi.test',
   buyer: 'buyer@lbeldi.test',

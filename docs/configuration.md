@@ -55,6 +55,7 @@ Never commit a real secret. `.env` files are ignored by git.
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `PUBLIC_API_URL` | `http://localhost:4000` | API address that visitors' browsers use. Read when the server starts, so one build or image works anywhere. `NEXT_PUBLIC_API_URL` is accepted too, but is fixed at build time. |
 | `API_URL`        | `PUBLIC_API_URL`        | How the website's server reaches the API, if different (for example `http://api:4000` inside Docker).                                                                          |
+| `SITE_URL`       | `http://localhost:3000` | Public address of the website, used in `/sitemap.xml` and `/robots.txt`. Set it in production so search engines find every cooperative and product in all four languages.      |
 | `PORT`           | `3000`                  | Port of the server in the Docker image. `pnpm dev` and `pnpm start` always use 3000.                                                                                           |
 
 ## Mobile app (`apps/mobile`)
@@ -70,6 +71,7 @@ Never commit a real secret. `.env` files are ignored by git.
 | `SEED_DEMO_DATA`     | `true`  | Load the demo cooperatives, products and accounts into an empty database. Existing data is never touched.             |
 | `SEED_DEMO_PASSWORD` | random  | Password for the demo accounts. `docker compose logs migrate` shows it when it is random.                             |
 | `STORAGE_DRIVER`     | `local` | `s3` keeps photos in the SeaweedFS service of the optional `storage` profile (`docker compose --profile storage up`). |
+| `AUTH_RATE_LIMIT`    | `10`    | Sign-in and registration attempts per minute per address. CI raises it for the browser tests.                         |
 
 ## API client example (`examples/api-client`)
 
@@ -87,4 +89,5 @@ Set these in your shell; Playwright doesn't read `.env` files.
 | -------------- | ----------------------- | ---------------------------------------------------------- |
 | `E2E_PASSWORD` | `SEED_DEMO_PASSWORD`    | Password of the demo accounts. Required.                   |
 | `E2E_BASE_URL` | `http://localhost:3000` | Website to test.                                           |
+| `E2E_API_URL`  | `http://localhost:4000` | API behind that website, used to set up test orders.       |
 | `SCREENSHOTS`  | unset                   | Set to `1` to save screenshots to `apps/web/screenshots/`. |

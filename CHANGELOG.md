@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `/sitemap.xml` and `/robots.txt` on the website: every cooperative story and product, with
+  links between the four language versions, so search engines in Morocco and abroad show buyers
+  the page in their language. Set `SITE_URL` to the public address.
+- A dev container for VS Code and GitHub Codespaces, and recommended editor extensions.
+- CodeQL code scanning (runs once the repository is public), grouped release notes, a support
+  page and a question issue template.
+- A documentation index (`docs/README.md`), more screenshots in the README, a tech stack table,
+  and configuration, roadmap and security sections.
 - S3-compatible photo storage (`STORAGE_DRIVER=s3` and `S3_*` settings) for AWS S3, Cloudflare R2,
   SeaweedFS and others, so several API containers can share photos and a CDN can serve them. The
   local folder stays the default. `docker compose --profile storage` runs SeaweedFS to try it.
@@ -20,7 +28,7 @@ All notable changes to this project are documented here. The format follows
 - MIT license, contributing guide, code of conduct, security policy, issue and pull request templates.
 - ESLint and Prettier for the whole monorepo (`pnpm lint`, `pnpm format`, `pnpm check`).
 - CI runs lint, format check, typecheck, tests, builds and a mobile bundle on every pull request and
-  on pushes to `dev` and `main`. Dependabot keeps dependencies and actions up to date.
+  on pushes to `main`. Dependabot keeps dependencies and actions up to date.
 - Photo uploads: cooperatives add a logo, a cover, chapter photos and up to ten photos per product
   from their dashboard. The API re-encodes every upload to WebP, caps it at 2000 px and strips
   location and camera data (`POST /uploads`, stored under `UPLOAD_DIR`).
@@ -49,6 +57,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- `main` is the only long-lived branch: pull requests go to `main` from short-lived branches.
 - Cart lines keep their controls on one row on phones. Cooperative contact details are links.
 - The demo accounts' password now comes from `SEED_DEMO_PASSWORD`, or is generated and printed by the
   seed. The seed refuses to run with `NODE_ENV=production`.
