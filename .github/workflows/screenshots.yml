@@ -1,6 +1,6 @@
 # Refreshes the README screenshots in docs/images from the browser tests.
 # Push a branch named screenshots/<anything> (or run it from the Actions tab on such a branch).
-# It commits the new images to that branch; merge them into main with a pull request.
+# It commits the new images to that branch; merge them into dev with a pull request.
 name: Screenshots
 
 on:
