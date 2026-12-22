@@ -25,9 +25,9 @@ here? The [tutorial](docs/tutorial/README.md) walks you through the code in abou
 
 ## Branches
 
-- `dev` is where work comes together. **Open pull requests against `dev`.**
-- `main` holds released code and always passes CI. It only receives merges from `dev`.
-- Work on a short-lived branch from `dev`, named after the kind of change: `feat/…`, `fix/…`,
+- `main` is the only long-lived branch, and it always passes CI. **Open pull requests against
+  `main`.**
+- Work on a short-lived branch from `main`, named after the kind of change: `feat/…`, `fix/…`,
   `docs/…`, `refactor/…`, `test/…`, `ci/…`, `chore/…`. It is deleted once the pull request is
   merged.
 - Releases are version tags (`v0.2.0`, …) on `main`, with the changes listed in `CHANGELOG.md`.
@@ -61,7 +61,7 @@ A good pull request:
   when it adds interface text, and checks Arabic (right-to-left) layouts;
 - updates docs and `CHANGELOG.md` (under "Unreleased") for anything users or deployers notice;
 - adds a Prisma migration (`pnpm --filter @lbeldi/api exec prisma migrate dev --name what-changed`)
-  for schema changes, and never edits a migration that is already on `dev`;
+  for schema changes, and never edits a migration that is already on `main`;
 - includes screenshots for UI changes, on a phone width and a desktop width.
 
 ## Using AI tools

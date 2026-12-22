@@ -69,7 +69,7 @@ The Prisma client is generated into `apps/api/src/generated/` (git-ignored) by t
   the matching `.env.example` (grouped, commented, safe value) and in `docs/configuration.md`.
 - **New infrastructure is opt-in**: an env switch whose default keeps today's behaviour, and an
   optional compose profile (see `storage` in `docker-compose.yml`).
-- **Commits**: Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`). PRs go to `dev`.
+- **Commits**: Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`). PRs go to `main`.
 
 ## Before you open a pull request
 
@@ -84,7 +84,7 @@ The Prisma client is generated into `apps/api/src/generated/` (git-ignored) by t
 ## Never
 
 - Commit secrets, real credentials or personal data. Demo and CI values must look obviously fake.
-- Edit a migration that is already on `dev` or `main`; add a new one.
+- Edit a migration that is already on `main`; add a new one.
 - Skip, delete or weaken a test to make CI pass.
 - Rename or remove an env variable, route, API field or database column without a migration path
   and a CHANGELOG entry under "Breaking".

@@ -79,8 +79,9 @@ Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
    [scaling and hosting](./scaling.md). Every variable is described in
    [configuration](./configuration.md).
 
-4. **Website environment.** `PUBLIC_API_URL=https://api.lbeldi.example`, and `API_URL` if the
-   website reaches the API on a private address.
+4. **Website environment.** `PUBLIC_API_URL=https://api.lbeldi.example`,
+   `SITE_URL=https://lbeldi.example` (for the sitemap that search engines read), and `API_URL`
+   if the website reaches the API on a private address.
 5. **HTTPS.** Put both containers behind a reverse proxy or load balancer that terminates TLS
    (Caddy, nginx, Traefik or your platform's). CMI only calls back HTTPS addresses.
 6. **Payments.** Follow [payments](./payments.md) to get CMI credentials and test them on CMI's
@@ -114,6 +115,7 @@ services:
     image: ghcr.io/usmhic/lbeldi-web:0.2
     environment:
       PUBLIC_API_URL: https://api.lbeldi.example
+      SITE_URL: https://lbeldi.example
       API_URL: http://api:4000
     ports: ['127.0.0.1:3000:3000']
     restart: unless-stopped

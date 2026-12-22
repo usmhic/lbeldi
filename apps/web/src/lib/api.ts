@@ -91,7 +91,7 @@ const qs = (params: Record<string, string | undefined>) => {
 
 export const publicApi = {
   rates: () => api<RatesResponse>('/rates', { revalidate: 3600 }),
-  cooperatives: (params: { region?: string; q?: string } = {}) =>
+  cooperatives: (params: { region?: string; q?: string; page?: string } = {}) =>
     api<Paginated<CooperativeSummaryDto>>(`/cooperatives${qs(params)}`, { revalidate: 60 }),
   cooperative: (slug: string, token?: string | null) =>
     api<CooperativeDto>(`/cooperatives/${encodeURIComponent(slug)}`, {
@@ -99,7 +99,13 @@ export const publicApi = {
       revalidate: token ? false : 60,
     }),
   products: (
-    params: { q?: string; category?: string; cooperative?: string; region?: string } = {},
+    params: {
+      q?: string;
+      category?: string;
+      cooperative?: string;
+      region?: string;
+      page?: string;
+    } = {},
   ) => api<Paginated<ProductDto>>(`/products${qs(params)}`, { revalidate: 60 }),
   product: (id: string) =>
     api<ProductDto>(`/products/${encodeURIComponent(id)}`, { revalidate: 60 }),

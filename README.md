@@ -6,11 +6,16 @@
 [![Node 22](https://img.shields.io/badge/node-22-417e38.svg)](.nvmrc)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2f6f8f.svg)](CONTRIBUTING.md)
 
-A marketplace for Moroccan cooperatives (تعاونيات / coopératives). Each cooperative gets a page
-that tells its story (who they are, where they work, how they make things) and a shop, so buyers
-in Morocco and abroad can trust what they buy and order it directly.
+**Marketplace helping Moroccan cooperatives share their stories and sell products.**
 
-Lbeldi has a website, an Android and iOS app, and an API, in English, French, Spanish and Arabic.
+Lbeldi is an open-source marketplace for cooperatives (تعاونيات / coopératives) from all twelve
+regions of Morocco, from argan oil in Souss-Massa to rugs from the High Atlas and honey from
+Drâa-Tafilalet. Each cooperative gets a page that tells its story (who they are, where they work,
+how they make things) next to its shop, so buyers in Morocco and around the world can trust what
+they buy and order straight from the people who made it.
+
+It has a website, an Android and iOS app, and an API, in English, French, Spanish and Arabic, with
+prices shown in four currencies. It is free to use, change and host under the [MIT license](LICENSE).
 
 | Home                               | A cooperative's story                | On a phone                                                 |
 | ---------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
@@ -165,6 +170,10 @@ All guides are listed in the [documentation index](docs/README.md). The main one
 
 ## Roadmap
 
+Lbeldi is built to start in Morocco and grow beyond it: the regions, categories, languages and
+display currencies are data in [`packages/shared`](packages/shared), payment gateways sit behind
+one interface, and the [scaling plan](docs/scaling.md) goes from one server to many.
+
 Not built yet, roughly in order of priority:
 
 - Shipping rates and carriers, taxes and refunds
@@ -172,11 +181,16 @@ Not built yet, roughly in order of priority:
 - Password reset
 - Editing the profile and products from the mobile app (owners can update orders there)
 - On Android and iOS, switching to or from Arabic needs an app restart for right-to-left to apply
+- International shipping rates per destination, and more payment gateways next to CMI for buyers abroad
+- Tamazight (ⵜⴰⵎⴰⵣⵉⵖⵜ) as a fifth language, for cooperative owners and buyers
+- Cooperatives outside Morocco: a country setting for regions, currency and payment gateway
+
+Ideas and help on any of these are welcome: [open an issue](https://github.com/usmhic/lbeldi/issues/new?template=feature_request.yml).
 
 ## Contributing
 
 Contributions are welcome, from people and from AI coding assistants (see [AGENTS.md](AGENTS.md)). Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against the `dev` branch. Questions
+[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against `main`. Questions
 and ideas are welcome too; see [SUPPORT.md](SUPPORT.md) for where to ask.
 
 ## Security

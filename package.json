@@ -1,7 +1,7 @@
 {
   "name": "lbeldi",
   "private": true,
-  "description": "Lbeldi: a storytelling marketplace for Moroccan cooperatives (taawouniyat)",
+  "description": "Marketplace helping Moroccan cooperatives share their stories and sell products",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22"
