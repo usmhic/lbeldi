@@ -41,8 +41,9 @@ jobs:
           set -euo pipefail
           mkdir -p docs/images
           cd apps/web/screenshots
-          for name in desktop-home desktop-story desktop-shop desktop-product-editor \
-            desktop-home-ar mobile-home mobile-product mobile-cart; do
+          for name in desktop-home desktop-story desktop-shop desktop-product desktop-checkout \
+            desktop-orders desktop-product-editor desktop-dashboard-orders desktop-admin \
+            desktop-home-ar mobile-home mobile-story mobile-product mobile-cart; do
             cp "$name.png" "../../../docs/images/${name#desktop-}.png"
           done
       - name: Commit them
