@@ -1,9 +1,15 @@
 # Configuration
 
-Every setting is an environment variable. For local development, copy each app's
-`.env.example` to `.env` (`.env.local` for the website). For `docker compose`, the root
-`.env.example` lists the few settings the stack reads; everything else is set in
-`docker-compose.yml`.
+Every setting is an environment variable. Each `.env.example` lists its variables in groups, with
+comments and safe local values:
+
+| File                               | Copy to                    | Used by                                                |
+| ---------------------------------- | -------------------------- | ------------------------------------------------------ |
+| `.env.example`                     | `.env`                     | `docker compose` (the rest is in `docker-compose.yml`) |
+| `apps/api/.env.example`            | `apps/api/.env`            | the API, its seed and its tests                        |
+| `apps/web/.env.example`            | `apps/web/.env.local`      | the website                                            |
+| `apps/mobile/.env.example`         | `apps/mobile/.env`         | the mobile app                                         |
+| `examples/api-client/.env.example` | `examples/api-client/.env` | the API client example                                 |
 
 Never commit a real secret. `.env` files are ignored by git.
 
@@ -41,7 +47,7 @@ Never commit a real secret. `.env` files are ignored by git.
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `PUBLIC_API_URL` | `http://localhost:4000` | API address that visitors' browsers use. Read when the server starts, so one build or image works anywhere. `NEXT_PUBLIC_API_URL` is accepted too, but is fixed at build time. |
 | `API_URL`        | `PUBLIC_API_URL`        | How the website's server reaches the API, if different (for example `http://api:4000` inside Docker).                                                                          |
-| `PORT`           | `3000`                  | Port of the production server.                                                                                                                                                 |
+| `PORT`           | `3000`                  | Port of the server in the Docker image. `pnpm dev` and `pnpm start` always use 3000.                                                                                           |
 
 ## Mobile app (`apps/mobile`)
 
@@ -55,3 +61,21 @@ Never commit a real secret. `.env` files are ignored by git.
 | -------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
 | `SEED_DEMO_DATA`     | `true`  | Load the demo cooperatives, products and accounts into an empty database. Existing data is never touched. |
 | `SEED_DEMO_PASSWORD` | random  | Password for the demo accounts. `docker compose logs migrate` shows it when it is random.                 |
+
+## API client example (`examples/api-client`)
+
+| Variable          | Default                 | Meaning                                             |
+| ----------------- | ----------------------- | --------------------------------------------------- |
+| `LBELDI_API_URL`  | `http://localhost:4000` | API to call. Use a local or test installation only. |
+| `LBELDI_EMAIL`    | `buyer@lbeldi.test`     | Account to sign in with.                            |
+| `LBELDI_PASSWORD` | `SEED_DEMO_PASSWORD`    | Its password. Required.                             |
+
+## Browser tests (`apps/web`, `pnpm e2e`)
+
+Set these in your shell; Playwright doesn't read `.env` files.
+
+| Variable       | Default                 | Meaning                                                    |
+| -------------- | ----------------------- | ---------------------------------------------------------- |
+| `E2E_PASSWORD` | `SEED_DEMO_PASSWORD`    | Password of the demo accounts. Required.                   |
+| `E2E_BASE_URL` | `http://localhost:3000` | Website to test.                                           |
+| `SCREENSHOTS`  | unset                   | Set to `1` to save screenshots to `apps/web/screenshots/`. |

@@ -122,7 +122,7 @@ docs/           Development, architecture, configuration, deployment and payment
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against the `dev` branch. Report
+[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against `main`. Report
 security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License

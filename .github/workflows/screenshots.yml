@@ -1,6 +1,6 @@
 # Refreshes the README screenshots in docs/images from the browser tests.
-# Run it from the Actions tab, or push a branch named screenshots/<anything>; it commits the new
-# images to the branch it ran on.
+# Push a branch named screenshots/<anything> (or run it from the Actions tab on such a branch).
+# It commits the new images to that branch; merge them into main with a pull request.
 name: Screenshots
 
 on:
@@ -19,8 +19,8 @@ jobs:
   screenshots:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc

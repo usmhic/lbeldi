@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows
 - MIT license, contributing guide, code of conduct, security policy, issue and pull request templates.
 - ESLint and Prettier for the whole monorepo (`pnpm lint`, `pnpm format`, `pnpm check`).
 - CI runs lint, format check, typecheck, tests, builds and a mobile bundle on every pull request and
-  on pushes to `dev` and `main`. Dependabot keeps dependencies and actions up to date.
+  on pushes to `main`. Dependabot keeps dependencies and actions up to date.
 - Photo uploads: cooperatives add a logo, a cover, chapter photos and up to ten photos per product
   from their dashboard. The API re-encodes every upload to WebP, caps it at 2000 px and strips
   location and camera data (`POST /uploads`, stored under `UPLOAD_DIR`).
@@ -52,11 +52,18 @@ All notable changes to this project are documented here. The format follows
 - Moving an order to a new status is now safe against two people updating it at once.
 - The website reads the API address for browsers (`PUBLIC_API_URL`) when it starts instead of at
   build time, so one image works at any address. `NEXT_PUBLIC_API_URL` still works.
+- `main` is the only long-lived branch: pull requests go straight to `main` from short-lived
+  branches, and releases are version tags on `main`.
+- Every `.env.example` lists all the variables its app reads, grouped and commented, and the API
+  client example reads `examples/api-client/.env`.
+- GitHub Actions updated: `actions/checkout` v7, `pnpm/action-setup` v6 and the Docker actions
+  (`setup-buildx` v4, `login` v4, `build-push` v7).
 
 ### Fixed
 
 - Uploading a damaged image returns a clear 400 error instead of a server error.
 - The language and currency pickers in the header no longer repeat element ids.
+- The API client example falls back to `SEED_DEMO_PASSWORD` when `LBELDI_PASSWORD` is empty.
 
 ## [0.1.0] - 2026-12-17
 

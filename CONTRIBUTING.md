@@ -22,10 +22,11 @@ The full guide, including the mobile app, is in [docs/development.md](docs/devel
 
 ## Branches
 
-- `main` holds released code. It only receives merges from `dev`.
-- `dev` is where work comes together. **Open pull requests against `dev`.**
-- Name your branch after the kind of change: `feat/…`, `fix/…`, `docs/…`, `refactor/…`,
-  `test/…`, `ci/…`, `chore/…`.
+- `main` is the only long-lived branch. It must always pass CI. **Open pull requests against
+  `main`.**
+- Work on a short-lived branch named after the kind of change: `feat/…`, `fix/…`, `docs/…`,
+  `refactor/…`, `test/…`, `ci/…`, `chore/…`. It is deleted once the pull request is merged.
+- Releases are version tags (`v0.1.0`, …) on `main`, with the changes listed in `CHANGELOG.md`.
 
 ## Commits
 
@@ -56,7 +57,7 @@ A good pull request:
   when it adds interface text, and checks Arabic (right-to-left) layouts;
 - updates docs and `CHANGELOG.md` (under "Unreleased") for anything users or deployers notice;
 - adds a Prisma migration (`pnpm --filter @lbeldi/api exec prisma migrate dev --name what-changed`)
-  for schema changes, and never edits a migration that is already on `dev`;
+  for schema changes, and never edits a migration that is already on `main`;
 - includes screenshots for UI changes, on a phone width and a desktop width.
 
 ## Code style

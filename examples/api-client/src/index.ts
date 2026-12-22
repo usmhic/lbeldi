@@ -7,8 +7,11 @@
  *   docker compose up --build -d --wait
  *   LBELDI_PASSWORD=<printed by the migrate service> pnpm --filter @lbeldi/example-api-client start
  *
+ * Settings can also come from a .env file in this folder (see .env.example).
+ *
  * Only point it at a test installation: it places a real (mock-paid) order.
  */
+import { existsSync } from 'node:fs';
 import {
   type AuthResponse,
   type CheckoutResponse,
@@ -21,9 +24,12 @@ import {
   localize,
 } from '@lbeldi/shared';
 
-const API = (process.env.LBELDI_API_URL ?? 'http://localhost:4000').replace(/\/+$/, '');
-const EMAIL = process.env.LBELDI_EMAIL ?? 'buyer@lbeldi.test';
-const PASSWORD = process.env.LBELDI_PASSWORD ?? process.env.SEED_DEMO_PASSWORD;
+// Variables already set in the shell win over the file.
+if (existsSync('.env')) process.loadEnvFile('.env');
+
+const API = (process.env.LBELDI_API_URL || 'http://localhost:4000').replace(/\/+$/, '');
+const EMAIL = process.env.LBELDI_EMAIL || 'buyer@lbeldi.test';
+const PASSWORD = process.env.LBELDI_PASSWORD || process.env.SEED_DEMO_PASSWORD;
 
 class ApiError extends Error {
   constructor(

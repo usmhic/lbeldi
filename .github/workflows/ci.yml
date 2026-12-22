@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, dev]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -22,8 +22,8 @@ jobs:
     name: Lint and format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -51,8 +51,8 @@ jobs:
       DATABASE_URL: postgresql://lbeldi@localhost:5432/lbeldi
       JWT_SECRET: ci-only-not-a-secret
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -67,8 +67,8 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -82,8 +82,8 @@ jobs:
     name: Docker stack and example
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -99,7 +99,16 @@ jobs:
         env:
           LBELDI_PASSWORD: ${{ env.SEED_DEMO_PASSWORD }}
       - name: Check that order emails reached Mailpit
-        run: curl -fsS http://localhost:8025/api/v1/messages | jq -e '.total >= 2'
+        # Emails go out just after the order is paid, so give them a few seconds to arrive.
+        run: |
+          for attempt in $(seq 1 15); do
+            if curl -fsS http://localhost:8025/api/v1/messages | jq -e '.total >= 2' > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8025/api/v1/messages | jq '{total, subjects: [.messages[].Subject]}'
+          exit 1
       - name: Check that the website serves the catalog
         run: curl -fsS http://localhost:3000/en/shop | grep -q 'Azilal'
       - name: Install the browser for the web tests
