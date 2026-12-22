@@ -18,7 +18,9 @@ pnpm db:migrate && pnpm db:seed              # the seed prints the demo password
 pnpm dev                                     # API on :4000, web on :3000
 ```
 
-The full guide, including the mobile app, is in [docs/development.md](docs/development.md). New
+Prefer not to install anything? Open the repository in its dev container (VS Code or GitHub
+Codespaces) and the tools are ready. The full guide, including the mobile app, is in
+[docs/development.md](docs/development.md). New
 here? The [tutorial](docs/tutorial/README.md) walks you through the code in about an hour.
 
 ## Branches

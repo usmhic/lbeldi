@@ -1,0 +1,28 @@
+{
+  // A ready-to-code environment for VS Code Dev Containers and GitHub Codespaces.
+  // It has Node 22, pnpm and Docker, so `pnpm db:up`, `pnpm dev` and `docker compose up` all work.
+  "name": "Lbeldi",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "sudo corepack enable && pnpm install && pnpm --filter @lbeldi/shared build",
+  "forwardPorts": [3000, 4000, 8025],
+  "portsAttributes": {
+    "3000": { "label": "Website" },
+    "4000": { "label": "API (docs at /docs)" },
+    "8025": { "label": "Mailpit (emails)" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "Prisma.prisma",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer",
+        "ms-playwright.playwright"
+      ]
+    }
+  }
+}

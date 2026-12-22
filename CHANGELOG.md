@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A dev container for VS Code and GitHub Codespaces, and recommended editor extensions.
+- CodeQL code scanning (runs once the repository is public), grouped release notes, a support
+  page and a question issue template.
+- A documentation index (`docs/README.md`), more screenshots in the README, a tech stack table,
+  and configuration, roadmap and security sections.
 - S3-compatible photo storage (`STORAGE_DRIVER=s3` and `S3_*` settings) for AWS S3, Cloudflare R2,
   SeaweedFS and others, so several API containers can share photos and a CDN can serve them. The
   local folder stays the default. `docker compose --profile storage` runs SeaweedFS to try it.

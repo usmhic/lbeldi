@@ -1,7 +1,10 @@
 # Lbeldi
 
 [![CI](https://github.com/usmhic/lbeldi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/lbeldi/actions/workflows/ci.yml)
+[![Docker images](https://github.com/usmhic/lbeldi/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/usmhic/lbeldi/actions/workflows/docker.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-b4532a.svg)](LICENSE)
+[![Node 22](https://img.shields.io/badge/node-22-417e38.svg)](.nvmrc)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2f6f8f.svg)](CONTRIBUTING.md)
 
 A marketplace for Moroccan cooperatives (تعاونيات / coopératives). Each cooperative gets a page
 that tells its story (who they are, where they work, how they make things) and a shop, so buyers
@@ -13,9 +16,29 @@ Lbeldi has a website, an Android and iOS app, and an API, in English, French, Sp
 | ---------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
 | ![Home page](docs/images/home.png) | ![Story page](docs/images/story.png) | ![Product page on a phone](docs/images/mobile-product.png) |
 
-| Cooperative dashboard                               | Arabic, right to left                        |
-| --------------------------------------------------- | -------------------------------------------- |
-| ![Adding a product](docs/images/product-editor.png) | ![Arabic home page](docs/images/home-ar.png) |
+| Cooperative dashboard                                        | Arabic, right to left                        |
+| ------------------------------------------------------------ | -------------------------------------------- |
+| ![Orders in the dashboard](docs/images/dashboard-orders.png) | ![Arabic home page](docs/images/home-ar.png) |
+
+<details>
+<summary>More screenshots</summary>
+
+| Shop                          | Product                                  | Checkout                              |
+| ----------------------------- | ---------------------------------------- | ------------------------------------- |
+| ![Shop](docs/images/shop.png) | ![Product page](docs/images/product.png) | ![Checkout](docs/images/checkout.png) |
+
+| Buyer's orders                       | Adding a product                                  | Admin verification                           |
+| ------------------------------------ | ------------------------------------------------- | -------------------------------------------- |
+| ![My orders](docs/images/orders.png) | ![Product editor](docs/images/product-editor.png) | ![Admin verification](docs/images/admin.png) |
+
+| Phone: home                                     | Phone: story                                      | Phone: cart                                     |
+| ----------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| ![Home on a phone](docs/images/mobile-home.png) | ![Story on a phone](docs/images/mobile-story.png) | ![Cart on a phone](docs/images/mobile-cart.png) |
+
+The phone screenshots show the website at phone size. The screenshots are taken by the browser
+tests; see [development](docs/development.md#browser-tests) to refresh them.
+
+</details>
 
 ## Features
 
@@ -37,6 +60,17 @@ Lbeldi has a website, an Android and iOS app, and an API, in English, French, Sp
   [scaling plan](docs/scaling.md) from one server to many.
 - **Accessible.** Labelled fields, keyboard navigation, visible focus, a skip link, large touch
   targets and reduced-motion support, on web and mobile.
+
+## Tech stack
+
+| Part        | Built with                                                                             |
+| ----------- | -------------------------------------------------------------------------------------- |
+| API         | [NestJS](https://nestjs.com), [Prisma](https://www.prisma.io), PostgreSQL, zod, sharp  |
+| Website     | [Next.js](https://nextjs.org), React, [next-intl](https://next-intl.dev), Tailwind CSS |
+| Mobile app  | [Expo](https://expo.dev) and React Native, expo-router                                 |
+| Shared code | TypeScript and zod, in `packages/shared`                                               |
+| Tooling     | pnpm workspaces, Turborepo, ESLint, Prettier, Vitest, Playwright                       |
+| Running it  | Docker images on GitHub Container Registry, Docker Compose, GitHub Actions             |
 
 ## Quick start with Docker
 
@@ -101,12 +135,23 @@ packages/
 examples/
   api-client/   A script that buys through the API, run in CI
 docs/           Guides, the scaling plan and a hands-on tutorial
+.github/        CI, Docker image publishing, issue and pull request templates
+AGENTS.md       Commands and conventions for AI coding assistants (and people)
 ```
 
 Each app and package has its own README with its scripts and layout: [API](apps/api),
 [website](apps/web), [mobile app](apps/mobile) and [shared code](packages/shared).
 
+## Configuration
+
+Every setting is an environment variable. Each app has a commented `.env.example` to copy, and
+[configuration](docs/configuration.md) lists every variable with its default. The ones you will
+set first in production are `DATABASE_URL`, `JWT_SECRET`, `WEB_URL`, `API_PUBLIC_URL`,
+`PUBLIC_API_URL`, the email settings and, for card payments, the CMI keys.
+
 ## Documentation
+
+All guides are listed in the [documentation index](docs/README.md). The main ones:
 
 - [Tutorial](docs/tutorial/README.md): run it, follow an order through the code, ship a first change
 - [Development](docs/development.md): setup, scripts, tests, migrations, translations
@@ -118,7 +163,9 @@ Each app and package has its own README with its scripts and layout: [API](apps/
 - [Examples](examples/README.md)
 - [Changelog](CHANGELOG.md)
 
-## Not done yet
+## Roadmap
+
+Not built yet, roughly in order of priority:
 
 - Shipping rates and carriers, taxes and refunds
 - A live exchange-rate feed (rates come from `EXCHANGE_RATES`)
@@ -129,9 +176,14 @@ Each app and package has its own README with its scripts and layout: [API](apps/
 ## Contributing
 
 Contributions are welcome, from people and from AI coding assistants (see [AGENTS.md](AGENTS.md)). Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against the `dev` branch. Report
-security problems privately as described in [SECURITY.md](SECURITY.md).
+[code of conduct](CODE_OF_CONDUCT.md), and open pull requests against the `dev` branch. Questions
+and ideas are welcome too; see [SUPPORT.md](SUPPORT.md) for where to ask.
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md), not in a
+public issue.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The demo cooperatives, people and products in the seed data are fictional.
