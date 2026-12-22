@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- S3-compatible photo storage (`STORAGE_DRIVER=s3` and `S3_*` settings) for AWS S3, Cloudflare R2,
+  SeaweedFS and others, so several API containers can share photos and a CDN can serve them. The
+  local folder stays the default. `docker compose --profile storage` runs SeaweedFS to try it.
+- [Scaling and hosting](docs/scaling.md): three stages from one server to many, where to host
+  each part, rough costs, and which extra services (queue, cache, search…) are worth adding when.
+- A hands-on [tutorial](docs/tutorial/README.md) for newcomers.
+- `AGENTS.md` (with `CLAUDE.md` and Copilot instructions pointing to it) for AI coding assistants,
+  and a "Using AI tools" section in the contributing guide.
+- A test that every product category and region has a name in all four languages.
 - MIT license, contributing guide, code of conduct, security policy, issue and pull request templates.
 - ESLint and Prettier for the whole monorepo (`pnpm lint`, `pnpm format`, `pnpm check`).
 - CI runs lint, format check, typecheck, tests, builds and a mobile bundle on every pull request and

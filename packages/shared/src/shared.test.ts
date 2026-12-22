@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LOCALES,
   MESSAGES,
+  PRODUCT_CATEGORIES,
+  REGIONS,
   canTransition,
   checkoutSchema,
   convertFromMad,
@@ -76,5 +79,22 @@ describe('product schemas', () => {
   it('does not fill defaults on partial updates', async () => {
     const { updateProductSchema } = await import('./schemas');
     expect(updateProductSchema.parse({ priceMad: 5000 })).toEqual({ priceMad: 5000 });
+  });
+});
+
+describe('catalog labels', () => {
+  it('names every product category and region in every language', () => {
+    for (const locale of LOCALES) {
+      const { categories, regions } = MESSAGES[locale] as unknown as Record<
+        'categories' | 'regions',
+        Record<string, string | undefined>
+      >;
+      for (const category of PRODUCT_CATEGORIES) {
+        expect(categories[category], `categories.${category} in ${locale}`).toBeTruthy();
+      }
+      for (const region of REGIONS) {
+        expect(regions[region], `regions.${region} in ${locale}`).toBeTruthy();
+      }
+    }
   });
 });

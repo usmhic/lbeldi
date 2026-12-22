@@ -40,11 +40,11 @@ docker build -f apps/web/Dockerfile -t lbeldi-web:local .
 
 Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
 
-| Image   | Port | Health check                                  | Persistent data          |
-| ------- | ---- | --------------------------------------------- | ------------------------ |
-| API     | 4000 | `GET /health` (503 when the database is down) | `/data/uploads` (photos) |
-| Website | 3000 | `GET /`                                       | none                     |
-| Migrate | none | runs once and exits                           | none                     |
+| Image   | Port | Health check                                  | Persistent data                                      |
+| ------- | ---- | --------------------------------------------- | ---------------------------------------------------- |
+| API     | 4000 | `GET /health` (503 when the database is down) | `/data/uploads` (photos), unless `STORAGE_DRIVER=s3` |
+| Website | 3000 | `GET /`                                       | none                                                 |
+| Migrate | none | runs once and exits                           | none                                                 |
 
 ## Checklist
 
@@ -74,7 +74,9 @@ Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
    MAIL_FROM="Lbeldi <orders@lbeldi.example>"
    ```
 
-   Mount a volume at `/data/uploads`. Every variable is described in
+   Mount a volume at `/data/uploads`, or keep photos in object storage with `STORAGE_DRIVER=s3`
+   and the `S3_*` settings. Object storage is required to run more than one API container; see
+   [scaling and hosting](./scaling.md). Every variable is described in
    [configuration](./configuration.md).
 
 4. **Website environment.** `PUBLIC_API_URL=https://api.lbeldi.example`, and `API_URL` if the
