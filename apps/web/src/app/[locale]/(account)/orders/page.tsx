@@ -47,7 +47,7 @@ export default function OrdersPage() {
                 })}
               </p>
             </div>
-            <span className="rounded-full bg-sand-dark px-3 py-1 text-xs font-medium">
+            <span className="rounded-full bg-wool-dark px-3 py-1 text-xs font-medium">
               {t(`orderStatus.${order.status}`)}
             </span>
           </div>

@@ -48,12 +48,12 @@ export default async function CooperativePage({ params }: { params: Params }) {
       <header className="container-page pt-8">
         <div className="relative overflow-hidden rounded-3xl">
           <Cover src={coop.coverUrl} seed={coop.slug} className="h-80 w-full md:h-96" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/65 via-45% to-ink/0" />
           <div className="absolute inset-x-0 bottom-0 space-y-3 p-6 text-white md:p-10">
             <div className="flex flex-wrap items-center gap-2">
               <VerifiedBadge status={coop.status} />
               {coop.womenLed && (
-                <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-clay">
+                <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-madder">
                   {t('common.womenLed')}
                 </span>
               )}
@@ -67,7 +67,7 @@ export default async function CooperativePage({ params }: { params: Params }) {
                   className="h-14 w-14 shrink-0 rounded-2xl bg-white object-cover ring-2 ring-white/80 md:h-16 md:w-16"
                 />
               )}
-              <h1 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
+              <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
                 {coop.name}
               </h1>
             </div>
@@ -97,7 +97,7 @@ export default async function CooperativePage({ params }: { params: Params }) {
           {story && (
             <section className="space-y-4">
               <p className="eyebrow">{t('coop.ourStory')}</p>
-              <p className="font-serif text-2xl leading-relaxed whitespace-pre-line md:text-[28px]">
+              <p className="font-display text-2xl leading-relaxed whitespace-pre-line md:text-[28px]">
                 {story}
               </p>
             </section>
@@ -112,7 +112,7 @@ export default async function CooperativePage({ params }: { params: Params }) {
               />
               <div className="space-y-3">
                 <p className="eyebrow">{t('coop.chapter', { n: i + 1 })}</p>
-                <h2 className="font-serif text-2xl font-semibold">
+                <h2 className="font-display text-2xl font-semibold">
                   {localize(section.title, locale)}
                 </h2>
                 <p className="leading-relaxed whitespace-pre-line text-muted">

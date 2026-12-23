@@ -87,7 +87,7 @@ export default function DashboardPage() {
             aria-controls={`panel-${key}`}
             tabIndex={tab === key ? 0 : -1}
             onClick={() => setTab(key)}
-            className={`-mb-px min-h-11 shrink-0 border-b-2 px-4 text-sm font-medium ${tab === key ? 'border-clay text-clay' : 'border-transparent text-muted hover:text-ink'}`}
+            className={`-mb-px min-h-11 shrink-0 border-b-2 px-4 text-sm font-medium ${tab === key ? 'border-madder text-madder' : 'border-transparent text-muted hover:text-ink'}`}
           >
             {t(`dashboard.${key}`)}
           </button>

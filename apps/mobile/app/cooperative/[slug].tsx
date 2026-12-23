@@ -81,7 +81,7 @@ export default function CooperativeScreen() {
               />
               <Text
                 style={{
-                  color: colors.clay,
+                  color: colors.madder,
                   fontSize: 12,
                   fontWeight: '600',
                   letterSpacing: 0.6,

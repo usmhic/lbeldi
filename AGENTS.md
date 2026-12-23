@@ -62,11 +62,15 @@ The Prisma client is generated into `apps/api/src/generated/` (git-ignored) by t
   `@Auth('COOP_OWNER', 'ADMIN')` (those roles). Get the user with `@CurrentUser()`.
 - **One NestJS module per feature** under `apps/api/src/<feature>/` (controller, service, module).
   Map database rows to shared DTOs in `common/mappers.ts`.
+- **Brand**: logo files are in `assets/brand/` (`pnpm icons` redraws the icons), and colours and type
+  in `apps/web/src/app/globals.css` and `apps/mobile/src/theme.ts`, with the same values. The rules
+  are in [docs/brand.md](docs/brand.md).
 - **Web pages** live under `apps/web/src/app/[locale]/`. Public pages are server components that
   fetch from the API; signed-in pages are client components. Use links from `src/i18n/navigation.ts`
   so the language prefix is kept.
 - **Settings are environment variables**, read in `apps/api/src/config.ts`. A new variable goes in
-  the matching `.env.example` (grouped, commented, safe value) and in `docs/configuration.md`.
+  `docs/configuration.md`. The `.env.example` files stay minimal: add it there only when most people
+  must set it.
 - **New infrastructure is opt-in**: an env switch whose default keeps today's behaviour, and an
   optional compose profile (see `storage` in `docker-compose.yml`).
 - **Commits**: Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`). PRs go to `main`.

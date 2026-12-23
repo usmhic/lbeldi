@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="22" fill="#b4532a"/>
-  <g fill="none" stroke="#fbf8f3" stroke-width="6" stroke-linejoin="round" transform="translate(50 50) scale(0.7) translate(-50 -50)">
-    <rect x="21" y="21" width="58" height="58" rx="4"/>
-    <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lbeldi">
+  <!-- The stepped lozenge of Amazigh rugs, tied knot by knot, with a saffron knot at its heart. -->
+  <rect width="64" height="64" rx="15" fill="#9c1f45"/>
+  <path fill="#fff" d="M28.8 9.6h6.4v6.4h-6.4zM22.4 16h6.4v6.4h-6.4zM28.8 16h6.4v6.4h-6.4zM35.2 16h6.4v6.4h-6.4zM16 22.4h6.4v6.4h-6.4zM22.4 22.4h6.4v6.4h-6.4zM35.2 22.4h6.4v6.4h-6.4zM41.6 22.4h6.4v6.4h-6.4zM9.6 28.8h6.4v6.4h-6.4zM16 28.8h6.4v6.4h-6.4zM41.6 28.8h6.4v6.4h-6.4zM48 28.8h6.4v6.4h-6.4zM16 35.2h6.4v6.4h-6.4zM22.4 35.2h6.4v6.4h-6.4zM35.2 35.2h6.4v6.4h-6.4zM41.6 35.2h6.4v6.4h-6.4zM22.4 41.6h6.4v6.4h-6.4zM28.8 41.6h6.4v6.4h-6.4zM35.2 41.6h6.4v6.4h-6.4zM28.8 48h6.4v6.4h-6.4z"/><path fill="#f6b73c" d="M28.8 28.8h6.4v6.4h-6.4z"/>
 </svg>

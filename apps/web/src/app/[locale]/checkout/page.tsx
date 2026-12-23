@@ -168,7 +168,7 @@ export default function CheckoutPage() {
                   <label className="label" htmlFor={f.name}>
                     {t(`checkout.${f.name}`)}
                     {f.required && (
-                      <span className="text-clay" aria-hidden>
+                      <span className="text-madder" aria-hidden>
                         {' '}
                         *
                       </span>

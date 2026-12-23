@@ -1,15 +1,15 @@
 # Configuration
 
-Every setting is an environment variable. Each `.env.example` lists its variables in groups, with
-comments and safe local values:
+Every setting is an environment variable. Each `.env.example` holds only what you are likely
+to set; every other variable has a default and is listed here:
 
-| File                               | Copy to                    | Used by                                                |
-| ---------------------------------- | -------------------------- | ------------------------------------------------------ |
-| `.env.example`                     | `.env`                     | `docker compose` (the rest is in `docker-compose.yml`) |
-| `apps/api/.env.example`            | `apps/api/.env`            | the API, its seed and its tests                        |
-| `apps/web/.env.example`            | `apps/web/.env.local`      | the website                                            |
-| `apps/mobile/.env.example`         | `apps/mobile/.env`         | the mobile app                                         |
-| `examples/api-client/.env.example` | `examples/api-client/.env` | the API client example                                 |
+| File                               | Copy to                    | Used by                                                  |
+| ---------------------------------- | -------------------------- | -------------------------------------------------------- |
+| `.env.example`                     | `.env`                     | `docker compose` (see [below](#docker-compose-root-env)) |
+| `apps/api/.env.example`            | `apps/api/.env`            | the API, its seed and its tests                          |
+| `apps/web/.env.example`            | `apps/web/.env.local`      | the website                                              |
+| `apps/mobile/.env.example`         | `apps/mobile/.env`         | the mobile app                                           |
+| `examples/api-client/.env.example` | `examples/api-client/.env` | the API client example                                   |
 
 Never commit a real secret. `.env` files are ignored by git.
 

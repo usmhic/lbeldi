@@ -15,7 +15,7 @@
       "package": "ma.lbeldi.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#b4532a"
+        "backgroundColor": "#9c1f45"
       }
     },
     "extra": {

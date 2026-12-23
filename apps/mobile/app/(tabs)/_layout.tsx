@@ -16,14 +16,14 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.clay,
+        tabBarActiveTintColor: colors.madder,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.line },
-        tabBarBadgeStyle: { backgroundColor: colors.clay },
-        headerStyle: { backgroundColor: colors.sand },
+        tabBarBadgeStyle: { backgroundColor: colors.madder },
+        headerStyle: { backgroundColor: colors.wool },
         headerShadowVisible: false,
         headerTitleStyle: { color: colors.ink, fontWeight: '600' },
-        sceneStyle: { backgroundColor: colors.sand },
+        sceneStyle: { backgroundColor: colors.wool },
       }}
     >
       <Tabs.Screen

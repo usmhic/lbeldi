@@ -52,7 +52,7 @@ export function ProductEditor({
       }}
     >
       <div className="space-y-1">
-        <h2 className="font-serif text-xl font-semibold">
+        <h2 className="font-display text-xl font-semibold">
           {t(isNew ? 'dashboard.newProductTitle' : 'dashboard.editProductTitle')}
         </h2>
         <p className="text-sm text-muted">{t('dashboard.translateHint')}</p>

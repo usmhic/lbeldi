@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { rugFor } from '@lbeldi/shared';
 import { type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -12,16 +13,9 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { RUGS } from './rugs';
 import { useStore } from './store';
 import { colors } from './theme';
-
-const PALETTES = [
-  ['#c79a5a', '#f7ecd4'],
-  ['#5b6b9a', '#e8edf9'],
-  ['#7d8a55', '#edf0e1'],
-  ['#b07a8a', '#f5e4ea'],
-  ['#c08a6a', '#f6e6dc'],
-] as const;
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -46,13 +40,7 @@ export function Icon({
   );
 }
 
-function hash(input: string): number {
-  let h = 0;
-  for (let i = 0; i < input.length; i++) h = (h * 31 + input.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-/** A cooperative's photo, or a patterned placeholder tile until they upload one. */
+/** A cooperative's photo, or a woven placeholder until they upload one. */
 export function Art({
   seed,
   src,
@@ -66,7 +54,7 @@ export function Art({
 }) {
   if (src)
     return (
-      <View style={[styles.art, { backgroundColor: colors.sandDark }, style]}>
+      <View style={[styles.art, { backgroundColor: colors.woolDark }, style]}>
         <Image
           source={{ uri: src }}
           style={StyleSheet.absoluteFill}
@@ -77,14 +65,17 @@ export function Art({
         />
       </View>
     );
-  const [fg, bg] = PALETTES[hash(seed) % PALETTES.length];
+  const rug = rugFor(seed);
   return (
-    <View style={[styles.art, { backgroundColor: bg }, style]}>
-      <View style={[styles.diamond, { borderColor: fg }]} />
-      <View style={[styles.diamond, { borderColor: fg, transform: [{ rotate: '0deg' }] }]} />
-      <View style={[styles.dot, { backgroundColor: fg }]} />
+    <View style={[styles.art, { backgroundColor: rug.background }, style]}>
+      <Image
+        source={RUGS[rug.variant]}
+        style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+        resizeMode="repeat"
+        accessible={false}
+      />
       {label ? (
-        <Text style={[styles.artLabel, { color: fg }]} numberOfLines={2}>
+        <Text style={styles.artLabel} numberOfLines={2}>
           {label}
         </Text>
       ) : null}
@@ -215,7 +206,7 @@ export function Field({
     <View>
       <Text style={styles.label}>
         {label}
-        {required ? <Text style={{ color: colors.clay }}> *</Text> : null}
+        {required ? <Text style={{ color: colors.madder }}> *</Text> : null}
       </Text>
       <TextInput
         accessibilityLabel={label}
@@ -234,31 +225,26 @@ export function Screen({ children }: { children: ReactNode }) {
 export function Loading() {
   return (
     <View style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-      <ActivityIndicator color={colors.clay} />
+      <ActivityIndicator color={colors.madder} />
     </View>
   );
 }
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sand },
+  screen: { flex: 1, backgroundColor: colors.wool },
   art: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  diamond: {
-    position: 'absolute',
-    width: 64,
-    height: 64,
-    borderWidth: 1.5,
-    opacity: 0.45,
-    transform: [{ rotate: '45deg' }],
-  },
-  dot: { position: 'absolute', width: 10, height: 10, borderRadius: 5, opacity: 0.5 },
   artLabel: {
     position: 'absolute',
     bottom: 10,
+    overflow: 'hidden',
+    borderRadius: 999,
+    backgroundColor: colors.white,
+    color: colors.ink,
     fontSize: 12,
     fontWeight: '600',
     textAlign: 'center',
     paddingHorizontal: 12,
-    opacity: 0.9,
+    paddingVertical: 4,
   },
   badge: {
     alignSelf: 'flex-start',
@@ -272,7 +258,7 @@ export const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: colors.clay,
+    backgroundColor: colors.madder,
     borderRadius: 999,
     minHeight: 48,
     paddingHorizontal: 20,
@@ -310,7 +296,7 @@ export const styles = StyleSheet.create({
   h2: { fontSize: 19, fontWeight: '700', color: colors.ink, textAlign: 'left' },
   body: { fontSize: 15, color: colors.ink, lineHeight: 22, textAlign: 'left' },
   muted: { fontSize: 13, color: colors.muted, textAlign: 'left' },
-  price: { fontSize: 16, fontWeight: '700', color: colors.clay, textAlign: 'left' },
+  price: { fontSize: 16, fontWeight: '700', color: colors.madder, textAlign: 'left' },
   input: {
     backgroundColor: colors.white,
     borderRadius: 12,

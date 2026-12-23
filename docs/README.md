@@ -16,6 +16,7 @@ pick the guide for what you want to do.
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | [Development](development.md)                          | set up your machine, run each app, test, migrate the database, translate                   |
 | [Configuration](configuration.md)                      | look up any environment variable, its default and when it is required                      |
+| [Brand](brand.md)                                      | use the logo, colours, type and woven placeholders                                         |
 | [Payments](payments.md)                                | understand the mock and CMI providers, and add a payment gateway                           |
 | [API client example](../examples/api-client/README.md) | call the API from a script                                                                 |
 | [AGENTS.md](../AGENTS.md)                              | get the commands and conventions on one page (written for AI assistants, handy for people) |

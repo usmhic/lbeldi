@@ -35,7 +35,7 @@ export default function ProductScreen() {
               {
                 textTransform: 'uppercase',
                 letterSpacing: 0.6,
-                color: colors.clay,
+                color: colors.madder,
                 fontWeight: '600',
                 fontSize: 12,
               },
@@ -85,7 +85,7 @@ export default function ProductScreen() {
           ) : null}
           {localize(product.howItsMade, locale) ? (
             <View
-              style={{ backgroundColor: colors.sandDark, borderRadius: 14, padding: 14, gap: 6 }}
+              style={{ backgroundColor: colors.woolDark, borderRadius: 14, padding: 14, gap: 6 }}
             >
               <Text style={styles.h2}>{t('product.howItsMade')}</Text>
               <Text style={styles.body}>{localize(product.howItsMade, locale)}</Text>
@@ -106,7 +106,7 @@ export default function ProductScreen() {
                 <Text style={styles.muted}>{t('product.aboutMaker')}</Text>
                 <Text style={styles.h2}>{product.cooperative.name}</Text>
                 <VerifiedBadge status={product.cooperative.status} />
-                <Text style={{ color: colors.clay, fontWeight: '600' }}>
+                <Text style={{ color: colors.madder, fontWeight: '600' }}>
                   {t('common.viewStory')}
                 </Text>
               </View>

@@ -96,7 +96,7 @@ export default function Login() {
             onPress={() => setMode(mode === 'login' ? 'register' : 'login')}
             style={{ padding: 12 }}
           >
-            <Text style={{ color: colors.clay, textAlign: 'center', fontWeight: '600' }}>
+            <Text style={{ color: colors.madder, textAlign: 'center', fontWeight: '600' }}>
               {t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}
             </Text>
           </Pressable>

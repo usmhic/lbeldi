@@ -11,7 +11,7 @@ export type ExchangeRates = Record<Currency, number>;
 
 /**
  * Indicative fallback rates for display only. The API serves the rates it is
- * configured with (see EXCHANGE_RATES in apps/api/.env.example); checkout is
+ * configured with (see EXCHANGE_RATES in docs/configuration.md); checkout is
  * always charged in MAD by the payment provider unless configured otherwise.
  */
 export const DEFAULT_RATES: ExchangeRates = {

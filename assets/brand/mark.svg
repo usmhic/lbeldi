@@ -1,7 +1,4 @@
-<!-- The star from the site header (apps/web/src/components/art.tsx), drawn at icon scale. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <g fill="none" stroke="#fbf8f3" stroke-width="7" stroke-linejoin="round">
-    <rect x="21" y="21" width="58" height="58" rx="4"/>
-    <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lbeldi">
+  <!-- The mark alone, for brand-coloured backgrounds. -->
+  <path fill="#fff" d="M28.8 9.6h6.4v6.4h-6.4zM22.4 16h6.4v6.4h-6.4zM28.8 16h6.4v6.4h-6.4zM35.2 16h6.4v6.4h-6.4zM16 22.4h6.4v6.4h-6.4zM22.4 22.4h6.4v6.4h-6.4zM35.2 22.4h6.4v6.4h-6.4zM41.6 22.4h6.4v6.4h-6.4zM9.6 28.8h6.4v6.4h-6.4zM16 28.8h6.4v6.4h-6.4zM41.6 28.8h6.4v6.4h-6.4zM48 28.8h6.4v6.4h-6.4zM16 35.2h6.4v6.4h-6.4zM22.4 35.2h6.4v6.4h-6.4zM35.2 35.2h6.4v6.4h-6.4zM41.6 35.2h6.4v6.4h-6.4zM22.4 41.6h6.4v6.4h-6.4zM28.8 41.6h6.4v6.4h-6.4zM35.2 41.6h6.4v6.4h-6.4zM28.8 48h6.4v6.4h-6.4z"/><path fill="#f6b73c" d="M28.8 28.8h6.4v6.4h-6.4z"/>
 </svg>

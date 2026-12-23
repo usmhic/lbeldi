@@ -1,8 +1,7 @@
 // Fonts ship with the site (no third-party requests). Browsers only download the scripts a page uses.
-import '@fontsource-variable/inter/wght.css';
-import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/bricolage-grotesque/wght.css';
 import '@fontsource-variable/noto-sans-arabic/wght.css';
-import '@fontsource-variable/noto-naskh-arabic/wght.css';
+import '@fontsource-variable/reem-kufi/wght.css';
 import '../globals.css';
 import { type Locale, textDirection } from '@lbeldi/shared';
 import type { Metadata } from 'next';
@@ -16,6 +15,7 @@ import { Providers } from '@/components/providers';
 import { routing } from '@/i18n/routing';
 import { publicApiUrl } from '@/lib/api';
 import { getDisplayCurrency, getShopSettings } from '@/lib/currency-server';
+import { siteUrl } from '@/lib/sitemap';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -31,6 +31,8 @@ export async function generateMetadata({
   return {
     title: { default: `${t('appName')} · ${t('tagline')}`, template: `%s · ${t('appName')}` },
     description: t('tagline'),
+    metadataBase: new URL(siteUrl()),
+    openGraph: { siteName: t('appName'), description: t('tagline'), locale },
   };
 }
 

@@ -71,7 +71,9 @@ export default async function ProductPage({ params }: { params: Params }) {
               {product.cooperative.name}
               <VerifiedBadge status={product.cooperative.status} compact />
             </Link>
-            <h1 className="font-serif text-3xl leading-tight font-semibold md:text-4xl">{title}</h1>
+            <h1 className="font-display text-3xl leading-tight font-semibold md:text-4xl">
+              {title}
+            </h1>
             <Price amountMad={product.priceMad} className="block text-2xl font-semibold" />
             <p
               className={`text-sm font-medium ${product.stock > 0 ? 'text-olive' : 'text-red-700'}`}
@@ -104,8 +106,8 @@ export default async function ProductPage({ params }: { params: Params }) {
           {description && <p className="leading-relaxed whitespace-pre-line">{description}</p>}
 
           {howItsMade && (
-            <section className="space-y-2 rounded-2xl bg-sand-dark/60 p-6">
-              <h2 className="font-serif text-lg font-semibold">{t('product.howItsMade')}</h2>
+            <section className="space-y-2 rounded-2xl bg-wool-dark/60 p-6">
+              <h2 className="font-display text-lg font-semibold">{t('product.howItsMade')}</h2>
               <p className="text-sm leading-relaxed whitespace-pre-line text-muted">{howItsMade}</p>
             </section>
           )}
@@ -117,8 +119,8 @@ export default async function ProductPage({ params }: { params: Params }) {
             <Cover seed={product.cooperative.slug} className="h-14 w-14 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted">{t('product.aboutMaker')}</p>
-              <p className="font-serif text-lg font-semibold">{product.cooperative.name}</p>
-              <p className="text-sm font-medium text-clay">{t('common.viewStory')}</p>
+              <p className="font-display text-lg font-semibold">{product.cooperative.name}</p>
+              <p className="text-sm font-medium text-madder">{t('common.viewStory')}</p>
             </div>
             <Icon
               name="arrow"

@@ -10,11 +10,11 @@ function Navigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.sand },
-        headerTintColor: colors.clay,
+        headerStyle: { backgroundColor: colors.wool },
+        headerTintColor: colors.madder,
         headerShadowVisible: false,
         headerTitleStyle: { color: colors.ink, fontWeight: '600' },
-        contentStyle: { backgroundColor: colors.sand },
+        contentStyle: { backgroundColor: colors.wool },
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

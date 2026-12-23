@@ -137,7 +137,8 @@ can share the photos and a CDN can serve them.
   components that use the signed-in user's token.
 - `src/components/providers.tsx` keeps the session, the cart (in `localStorage`) and the
   display currency.
-- The design tokens (colours, radii, fonts) are in `src/app/globals.css`.
+- The design tokens (colours, radii, fonts) are in `src/app/globals.css`; see the
+  [brand guide](./brand.md).
 
 ## Mobile app
 

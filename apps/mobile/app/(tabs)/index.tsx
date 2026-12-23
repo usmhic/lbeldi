@@ -32,7 +32,7 @@ export default function Discover() {
           <View style={{ marginBottom: 16, gap: 6 }}>
             <Text
               style={{
-                color: colors.clay,
+                color: colors.madder,
                 fontSize: 12,
                 fontWeight: '600',
                 letterSpacing: 0.6,

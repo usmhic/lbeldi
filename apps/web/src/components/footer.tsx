@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { StarMark } from './art';
+import { LogoMark } from './art';
 
 export function Footer() {
   const t = useTranslations();
@@ -8,9 +8,9 @@ export function Footer() {
     <footer className="mt-24 border-t border-line bg-white">
       <div className="container-page grid gap-10 py-12 md:grid-cols-[2fr_1fr_1fr]">
         <div className="max-w-sm space-y-3">
-          <p className="flex items-center gap-2 text-clay">
-            <StarMark className="h-6 w-6" />
-            <span className="font-serif text-xl font-semibold">{t('common.appName')}</span>
+          <p className="flex items-center gap-2.5 text-ink">
+            <LogoMark className="h-8 w-8" />
+            <span className="font-display text-xl font-bold">{t('common.appName')}</span>
           </p>
           <p className="text-sm leading-relaxed text-muted">{t('footer.about')}</p>
         </div>

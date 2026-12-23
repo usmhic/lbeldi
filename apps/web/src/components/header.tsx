@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter as useNextRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { StarMark } from './art';
+import { LogoMark } from './art';
 import { Icon } from './icons';
 import { useSession, useShop } from './providers';
 
@@ -79,7 +79,7 @@ export function Header() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-sand/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line bg-wool/90 backdrop-blur-md">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
@@ -89,11 +89,11 @@ export function Header() {
       <div className="container-page flex h-16 items-center gap-6">
         <Link
           href="/"
-          className="flex items-center gap-2 text-clay"
+          className="flex items-center gap-2.5 text-ink"
           aria-label={t('common.appName')}
         >
-          <StarMark className="h-7 w-7" />
-          <span className="font-serif text-2xl font-semibold tracking-tight">
+          <LogoMark className="h-9 w-9" />
+          <span className="font-display text-2xl font-bold tracking-tight rtl:tracking-normal">
             {t('common.appName')}
           </span>
         </Link>
@@ -104,7 +104,7 @@ export function Header() {
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? 'page' : undefined}
-              className={`rounded-full px-3 py-2 text-sm font-medium transition hover:bg-sand-dark ${isActive(l.href) ? 'text-clay' : 'text-ink'}`}
+              className={`rounded-full px-3 py-2 text-sm font-medium transition hover:bg-wool-dark ${isActive(l.href) ? 'text-madder' : 'text-ink'}`}
             >
               {l.label}
             </Link>
@@ -120,7 +120,7 @@ export function Header() {
           >
             <Icon name="cart" className="h-6 w-6" />
             {count > 0 && (
-              <span className="absolute -top-0.5 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold text-white">
+              <span className="absolute -top-0.5 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-madder px-1 text-[11px] font-bold text-white">
                 {count}
               </span>
             )}
@@ -156,14 +156,14 @@ export function Header() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-sand md:hidden">
+        <div id="mobile-menu" className="border-t border-line bg-wool md:hidden">
           <nav aria-label={t('common.menu')} className="container-page flex flex-col py-3">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? 'page' : undefined}
-                className={`rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark ${isActive(l.href) ? 'text-clay' : ''}`}
+                className={`rounded-xl px-3 py-3 text-base font-medium hover:bg-wool-dark ${isActive(l.href) ? 'text-madder' : ''}`}
               >
                 {l.label}
               </Link>
@@ -171,7 +171,7 @@ export function Header() {
             {user ? (
               <button
                 type="button"
-                className="rounded-xl px-3 py-3 text-start text-base font-medium hover:bg-sand-dark"
+                className="rounded-xl px-3 py-3 text-start text-base font-medium hover:bg-wool-dark"
                 onClick={() => {
                   signOut();
                   router.push('/');
@@ -182,7 +182,7 @@ export function Header() {
             ) : (
               <Link
                 href="/login"
-                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-sand-dark"
+                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-wool-dark"
               >
                 {t('nav.login')}
               </Link>

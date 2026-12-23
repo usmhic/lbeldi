@@ -83,7 +83,7 @@ export default function AdminPage() {
             <div>
               <Link
                 href={`/cooperatives/${coop.slug}`}
-                className="font-serif text-xl font-semibold hover:text-clay"
+                className="font-display text-xl font-semibold hover:text-madder"
               >
                 {coop.name}
               </Link>
@@ -93,7 +93,7 @@ export default function AdminPage() {
                 {t('common.products')}
               </p>
             </div>
-            <span className="rounded-full bg-sand-dark px-3 py-1 text-xs">
+            <span className="rounded-full bg-wool-dark px-3 py-1 text-xs">
               {t(`coopStatus.${coop.status}`)}
             </span>
           </div>

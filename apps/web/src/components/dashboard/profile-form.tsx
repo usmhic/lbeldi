@@ -114,7 +114,7 @@ export function ProfileForm({
       <label className="flex min-h-11 items-center gap-3 self-end text-sm font-medium">
         <input
           type="checkbox"
-          className="h-5 w-5 accent-clay"
+          className="h-5 w-5 accent-madder"
           checked={form.womenLed}
           onChange={(e) => setForm({ ...form, womenLed: e.target.checked })}
         />

@@ -19,7 +19,7 @@ export default function CartPage() {
   if (cart.length === 0) {
     return (
       <div className="container-page py-24 text-center">
-        <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-clay-soft text-clay">
+        <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-madder-soft text-madder">
           <Icon name="cart" className="h-7 w-7" />
         </span>
         <h1 className="mb-2 text-2xl font-semibold">{t('cart.title')}</h1>
@@ -59,7 +59,7 @@ export default function CartPage() {
                     <div className="min-w-0 flex-1 space-y-1">
                       <Link
                         href={`/products/${line.productId}`}
-                        className="font-medium hover:text-clay"
+                        className="font-medium hover:text-madder"
                       >
                         {localize(line.title, locale)}
                       </Link>
@@ -92,7 +92,7 @@ export default function CartPage() {
           ))}
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-clay"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-madder"
           >
             <Icon name="arrow" className="h-4 w-4 rotate-180" />
             {t('cart.continueShopping')}

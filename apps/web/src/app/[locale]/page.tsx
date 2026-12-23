@@ -62,11 +62,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
                 <Icon name="shield" className="h-4 w-4" />
                 {t('common.verified')}
               </p>
-              <p className="font-serif text-lg font-semibold">{spotlight.name}</p>
+              <p className="font-display text-lg font-semibold">{spotlight.name}</p>
               <p className="line-clamp-2 text-sm text-muted">
                 {localize(spotlight.tagline, locale)}
               </p>
-              <p className="inline-flex items-center gap-1 text-sm font-semibold text-clay">
+              <p className="inline-flex items-center gap-1 text-sm font-semibold text-madder">
                 {t('common.viewStory')}
                 <Icon name="arrow" className="h-4 w-4" />
               </p>
@@ -79,7 +79,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         <ul className="container-page grid grid-cols-2 gap-6 py-6 md:grid-cols-4">
           {TRUST.map(({ icon, key }) => (
             <li key={key} className="flex items-center gap-3 text-sm font-medium">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-clay-soft text-clay">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-madder-soft text-madder">
                 <Icon name={icon} />
               </span>
               {t(key)}
@@ -134,7 +134,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           <div className="grid gap-8 md:grid-cols-3">
             {(['1', '2', '3'] as const).map((n) => (
               <div key={n} className="space-y-2">
-                <p className="font-serif text-3xl text-clay-soft/60">0{n}</p>
+                <p className="font-display text-3xl text-madder-soft/60">0{n}</p>
                 <h3 className="text-lg font-semibold">{t(`home.how${n}Title`)}</h3>
                 <p className="text-sm leading-relaxed text-white/70">{t(`home.how${n}Body`)}</p>
               </div>
@@ -145,7 +145,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p className="text-lg font-semibold">{t('home.forCoopsTitle')}</p>
               <p className="text-sm text-white/70">{t('home.forCoopsBody')}</p>
             </div>
-            <Link href="/register" className="btn bg-white text-ink hover:bg-sand-dark">
+            <Link href="/register" className="btn bg-white text-ink hover:bg-wool-dark">
               {t('home.forCoopsCta')}
             </Link>
           </div>

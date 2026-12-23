@@ -92,7 +92,7 @@ export function ImageField({
       <legend className="label">{label}</legend>
       <div className="flex flex-wrap items-center gap-4">
         <div
-          className={`${aspect} w-40 shrink-0 overflow-hidden rounded-xl border border-line bg-sand-dark`}
+          className={`${aspect} w-40 shrink-0 overflow-hidden rounded-xl border border-line bg-wool-dark`}
         >
           {value && (
             // eslint-disable-next-line @next/next/no-img-element -- images come from the API's host
@@ -156,7 +156,7 @@ export function ImageListField({
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
           {value.map((url, i) => (
             <li key={url} className="space-y-1.5">
-              <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-sand-dark">
+              <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-wool-dark">
                 {/* eslint-disable-next-line @next/next/no-img-element -- images come from the API's host */}
                 <img src={url} alt="" className="h-full w-full object-cover" />
                 {i === 0 && (

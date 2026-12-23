@@ -1,37 +1,32 @@
-/**
- * Calm placeholder for cooperatives and products that have no photo yet:
- * a soft tint with one large zellige star, picked from the item's id.
- */
-const PALETTES = [
-  ['#b4532a', '#f6e6dc'],
-  ['#2346a0', '#e7ecf8'],
-  ['#4f6128', '#ebefdc'],
-  ['#8a3b54', '#f5e4ea'],
-  ['#a87412', '#f8edd3'],
-] as const;
+import { RUG_TILE, rugFor } from '@lbeldi/shared';
 
-function hash(input: string): number {
-  let h = 0;
-  for (let i = 0; i < input.length; i++) h = (h * 31 + input.charCodeAt(i)) >>> 0;
-  return h;
-}
-
+/** Woven placeholder for cooperatives and products that have no photo yet, picked from their id. */
 export function Art({ seed, className = '' }: { seed: string; className?: string }) {
-  const [fg, bg] = PALETTES[hash(seed) % PALETTES.length];
-  const turn = (hash(seed) % 4) * 11;
+  const rug = rugFor(seed);
+  // Two placeholders with the same rug share the same pattern, so repeating the id is harmless.
+  const id = `rug-${rug.variant}`;
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: bg }} aria-hidden>
-      <svg
-        viewBox="0 0 200 200"
-        className="absolute inset-0 m-auto h-[72%] w-[72%]"
-        style={{ transform: `rotate(${turn}deg)` }}
-      >
-        <g fill="none" stroke={fg} strokeWidth="1.5" strokeOpacity="0.35">
-          <rect x="45" y="45" width="110" height="110" />
-          <rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" />
-          <circle cx="100" cy="100" r="30" />
-        </g>
-        <circle cx="100" cy="100" r="8" fill={fg} fillOpacity="0.25" />
+    <div
+      className={`overflow-hidden ${className}`}
+      style={{ background: rug.background }}
+      aria-hidden
+    >
+      <svg viewBox="-14 -14 28 28" className="h-full w-full overflow-visible">
+        <defs>
+          <pattern id={id} width={RUG_TILE} height={RUG_TILE} patternUnits="userSpaceOnUse">
+            <path fill={rug.main} d={rug.mainPath} />
+            <path fill={rug.accent} d={rug.accentPath} />
+          </pattern>
+        </defs>
+        {/* Two rows of lozenges, and as many columns as the box is wide. */}
+        <rect
+          x="-140"
+          y="-140"
+          width="280"
+          height="280"
+          fill={`url(#${id})`}
+          shapeRendering="crispEdges"
+        />
       </svg>
     </div>
   );
@@ -55,13 +50,16 @@ export function Cover({
   return <Art seed={seed} className={className} />;
 }
 
-export function StarMark({ className = 'h-6 w-6' }: { className?: string }) {
+/** The logo (assets/brand/icon.svg). */
+export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <g fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="5" y="5" width="14" height="14" rx="1" />
-        <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
-      </g>
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <rect width="64" height="64" rx="15" className="fill-madder" />
+      <path
+        fill="#fff"
+        d="M28.8 9.6h6.4v6.4h-6.4zM22.4 16h6.4v6.4h-6.4zM28.8 16h6.4v6.4h-6.4zM35.2 16h6.4v6.4h-6.4zM16 22.4h6.4v6.4h-6.4zM22.4 22.4h6.4v6.4h-6.4zM35.2 22.4h6.4v6.4h-6.4zM41.6 22.4h6.4v6.4h-6.4zM9.6 28.8h6.4v6.4h-6.4zM16 28.8h6.4v6.4h-6.4zM41.6 28.8h6.4v6.4h-6.4zM48 28.8h6.4v6.4h-6.4zM16 35.2h6.4v6.4h-6.4zM22.4 35.2h6.4v6.4h-6.4zM35.2 35.2h6.4v6.4h-6.4zM41.6 35.2h6.4v6.4h-6.4zM22.4 41.6h6.4v6.4h-6.4zM28.8 41.6h6.4v6.4h-6.4zM35.2 41.6h6.4v6.4h-6.4zM28.8 48h6.4v6.4h-6.4z"
+      />
+      <path className="fill-saffron" d="M28.8 28.8h6.4v6.4h-6.4z" />
     </svg>
   );
 }

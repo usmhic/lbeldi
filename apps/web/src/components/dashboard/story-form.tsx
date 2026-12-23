@@ -55,7 +55,7 @@ export function StoryForm({
           multiline
         />
       </div>
-      <h2 className="font-serif text-xl font-semibold">{t('dashboard.sections')}</h2>
+      <h2 className="font-display text-xl font-semibold">{t('dashboard.sections')}</h2>
       {sections.map((section, i) => (
         <div key={i} className="card space-y-5 p-5 sm:p-6">
           <LocalizedField

@@ -1,8 +1,13 @@
-# Lbeldi
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
+    <img src="assets/brand/logo.svg" alt="Lbeldi" height="64">
+  </picture>
+</h1>
 
 [![CI](https://github.com/usmhic/lbeldi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/lbeldi/actions/workflows/ci.yml)
 [![Docker images](https://github.com/usmhic/lbeldi/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/usmhic/lbeldi/actions/workflows/docker.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-b4532a.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-9c1f45.svg)](LICENSE)
 [![Node 22](https://img.shields.io/badge/node-22-417e38.svg)](.nvmrc)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2f6f8f.svg)](CONTRIBUTING.md)
 
@@ -149,7 +154,7 @@ Each app and package has its own README with its scripts and layout: [API](apps/
 
 ## Configuration
 
-Every setting is an environment variable. Each app has a commented `.env.example` to copy, and
+Every setting is an environment variable. Each app has a short `.env.example` to copy, and
 [configuration](docs/configuration.md) lists every variable with its default. The ones you will
 set first in production are `DATABASE_URL`, `JWT_SECRET`, `WEB_URL`, `API_PUBLIC_URL`,
 `PUBLIC_API_URL`, the email settings and, for card payments, the CMI keys.
@@ -166,6 +171,7 @@ All guides are listed in the [documentation index](docs/README.md). The main one
 - [Deployment](docs/deployment.md): Docker image names and tags, production checklist, mobile builds
 - [Payments](docs/payments.md): the mock provider, CMI, and adding a gateway
 - [Examples](examples/README.md)
+- [Brand](docs/brand.md): logo, colours, type and the woven placeholders
 - [Changelog](CHANGELOG.md)
 
 ## Roadmap

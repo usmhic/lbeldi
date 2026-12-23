@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A brand identity shared by the website and the mobile app: a woven-lozenge logo in Latin and
+  Arabic lettering (`assets/brand/`), madder red with a saffron accent, new typefaces (Bricolage
+  Grotesque, Reem Kufi and Noto Sans Arabic), a picture for shared links, and woven rug placeholders
+  for shops and products without a photo. See the [brand guide](docs/brand.md).
 - `/sitemap.xml` and `/robots.txt` on the website: every cooperative story and product, with
   links between the four language versions, so search engines in Morocco and abroad show buyers
   the page in their language. Set `SITE_URL` to the public address.
@@ -74,8 +78,8 @@ All notable changes to this project are documented here. The format follows
   `1.2.3`, `1.2` and `latest` from version tags (amd64 and arm64), and `main` and `sha-<commit>`
   from `main` (amd64 only, so it builds quickly). Images carry standard OCI labels, and
   `docker compose` builds them as `lbeldi-*:local`.
-- Every `.env.example` lists all the variables its app reads, grouped and commented, and the API
-  client example reads `examples/api-client/.env`.
+- Every `.env.example` is minimal: only what you are likely to set. Every other variable has a
+  default and is listed in `docs/configuration.md`. The API client example reads `examples/api-client/.env`.
 - GitHub Actions updated: `actions/checkout` v7, `pnpm/action-setup` v6 and the Docker actions
   (`setup-buildx` v4, `login` v4, `build-push` v7).
 

@@ -30,7 +30,7 @@ export function ProductGallery({
                 onClick={() => setCurrent(i)}
                 aria-pressed={i === current}
                 aria-label={t('photoOf', { n: i + 1, total: images.length })}
-                className={`block w-full overflow-hidden rounded-xl border-2 transition ${i === current ? 'border-clay' : 'border-transparent opacity-80 hover:opacity-100'}`}
+                className={`block w-full overflow-hidden rounded-xl border-2 transition ${i === current ? 'border-madder' : 'border-transparent opacity-80 hover:opacity-100'}`}
               >
                 <Cover src={src} seed={src} className="aspect-square w-full" />
               </button>

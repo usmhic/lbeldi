@@ -64,7 +64,7 @@ export function OrdersPanel({ token }: { token: string }) {
                   {order.shippingAddress.city}, {order.shippingAddress.country}
                 </p>
               </div>
-              <span className="h-fit rounded-full bg-sand-dark px-3 py-1 text-xs font-medium">
+              <span className="h-fit rounded-full bg-wool-dark px-3 py-1 text-xs font-medium">
                 {t(`orderStatus.${order.status}`)}
               </span>
             </div>

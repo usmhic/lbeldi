@@ -51,7 +51,7 @@ export async function CooperativeCard({
       />
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-serif text-xl font-semibold leading-snug">{coop.name}</h3>
+          <h3 className="font-display text-xl font-semibold leading-snug">{coop.name}</h3>
           <VerifiedBadge status={coop.status} compact />
         </div>
         <p className="line-clamp-2 text-sm leading-relaxed text-muted">
@@ -86,7 +86,7 @@ export async function ProductCard({ product, locale }: { product: ProductDto; lo
             <Icon name="shield" className="h-3.5 w-3.5 text-majorelle" />
           )}
         </p>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-clay">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-madder">
           {title}
         </h3>
         <Price amountMad={product.priceMad} className="block text-sm font-semibold" />
@@ -115,7 +115,7 @@ export function SectionHeader({
       {href && (
         <Link
           href={href}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-clay hover:text-clay-dark"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-madder hover:text-madder-dark"
         >
           {linkLabel}
           <Icon name="arrow" className="h-4 w-4" />

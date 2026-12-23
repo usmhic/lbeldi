@@ -4,3 +4,4 @@ export * from './catalog';
 export * from './schemas';
 export * from './types';
 export * from './messages';
+export * from './rug';
