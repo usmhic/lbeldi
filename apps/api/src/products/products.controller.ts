@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject } from '@nestjs/common';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   type ProductInput,
   type UpdateProductInput,
@@ -17,6 +17,7 @@ export class ProductsController {
   constructor(@Inject(ProductsService) private readonly products: ProductsService) {}
 
   @Get('products')
+  @ApiOperation({ summary: 'Search products on sale' })
   @ApiQuery({ name: 'q', required: false })
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'cooperative', required: false, description: 'Cooperative slug' })
@@ -39,17 +40,20 @@ export class ProductsController {
   }
 
   @Get('products/:id')
+  @ApiOperation({ summary: 'Read a product' })
   get(@Param('id') id: string, @CurrentUser() user?: AuthUser) {
     return this.products.get(id, user);
   }
 
   @Get('me/products')
+  @ApiOperation({ summary: "List the cooperative's own products" })
   @Auth('COOP_OWNER')
   mine(@CurrentUser() user: AuthUser) {
     return this.products.listMine(user);
   }
 
   @Post('me/products')
+  @ApiOperation({ summary: 'Add a product' })
   @Auth('COOP_OWNER')
   @ApiZodBody(productInputSchema)
   create(@CurrentUser() user: AuthUser, @Body(new ZodPipe(productInputSchema)) body: ProductInput) {
@@ -57,6 +61,7 @@ export class ProductsController {
   }
 
   @Patch('me/products/:id')
+  @ApiOperation({ summary: 'Edit a product' })
   @Auth('COOP_OWNER')
   @ApiZodBody(updateProductSchema)
   update(
@@ -68,6 +73,7 @@ export class ProductsController {
   }
 
   @Delete('me/products/:id')
+  @ApiOperation({ summary: 'Remove a product' })
   @Auth('COOP_OWNER')
   remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.products.remove(user, id);

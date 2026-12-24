@@ -37,7 +37,12 @@ export function configureApp(nestApp: INestApplication): void {
     req.method === 'GET' || req.method === 'HEAD' ? serveUploads(req, res, next) : next(),
   );
 
-  const document = SwaggerModule.createDocument(
+  SwaggerModule.setup('docs', app, openApiDocument(app));
+}
+
+/** The API's description, served at /docs and saved in docs/openapi.json. */
+export function openApiDocument(app: INestApplication) {
+  return SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
       .setTitle('Lbeldi API')
@@ -46,5 +51,4 @@ export function configureApp(nestApp: INestApplication): void {
       .addBearerAuth()
       .build(),
   );
-  SwaggerModule.setup('docs', app, document);
 }

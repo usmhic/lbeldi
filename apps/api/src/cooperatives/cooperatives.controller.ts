@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Query, Inject } from '@nestjs/common';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { type UpdateCooperativeInput, updateCooperativeSchema } from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { Auth, CurrentUser } from '../auth/decorators.js';
@@ -12,6 +12,7 @@ export class CooperativesController {
   constructor(@Inject(CooperativesService) private readonly cooperatives: CooperativesService) {}
 
   @Get('cooperatives')
+  @ApiOperation({ summary: 'List verified cooperatives' })
   @ApiQuery({ name: 'region', required: false })
   @ApiQuery({ name: 'q', required: false })
   @ApiQuery({ name: 'page', required: false })
@@ -20,17 +21,20 @@ export class CooperativesController {
   }
 
   @Get('cooperatives/:slug')
+  @ApiOperation({ summary: "Read a cooperative's page and story" })
   get(@Param('slug') slug: string, @CurrentUser() user?: AuthUser) {
     return this.cooperatives.getBySlug(slug, user);
   }
 
   @Get('me/cooperative')
+  @ApiOperation({ summary: "Read the signed-in owner's cooperative" })
   @Auth('COOP_OWNER')
   mine(@CurrentUser() user: AuthUser) {
     return this.cooperatives.getMine(user);
   }
 
   @Patch('me/cooperative')
+  @ApiOperation({ summary: "Edit the cooperative's profile and story" })
   @Auth('COOP_OWNER')
   @ApiZodBody(updateCooperativeSchema)
   update(

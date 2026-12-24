@@ -9,7 +9,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { memoryStorage } from 'multer';
 import type { UploadResponse } from '@lbeldi/shared';
 import { Auth } from '../auth/decorators.js';
@@ -24,6 +24,7 @@ export class UploadsController {
 
   /** Upload one photo (product, logo, cover or story). Returns its public URL. */
   @Post()
+  @ApiOperation({ summary: 'Upload a photo' })
   @HttpCode(201)
   @Auth('COOP_OWNER', 'ADMIN')
   @ApiConsumes('multipart/form-data')

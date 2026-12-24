@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Inject } from '@nestjs/common';
-import { ApiTags, ApiTooManyRequestsResponse } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiTooManyRequestsResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { type LoginInput, type RegisterInput, loginSchema, registerSchema } from '@lbeldi/shared';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
@@ -17,6 +17,7 @@ export class AuthController {
   constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   @Post('register')
+  @ApiOperation({ summary: 'Create a buyer or a cooperative account' })
   @Throttle(authLimit)
   @ApiTooManyRequestsResponse()
   @ApiZodBody(registerSchema)
@@ -25,6 +26,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @ApiOperation({ summary: 'Sign in and receive a token' })
   @Throttle(authLimit)
   @ApiTooManyRequestsResponse()
   @HttpCode(200)
@@ -34,6 +36,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiOperation({ summary: 'Read the signed-in account' })
   @Auth()
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.id);

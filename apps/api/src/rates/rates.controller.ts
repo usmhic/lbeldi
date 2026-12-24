@@ -1,5 +1,5 @@
 import { Controller, Get, Inject } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { RatesResponse } from '@lbeldi/shared';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 
@@ -12,6 +12,7 @@ export class RatesController {
 
   /** Display rates. Swap for a live FX feed later; charges stay in MAD. */
   @Get('rates')
+  @ApiOperation({ summary: 'Read the display rates and shop settings' })
   rates(): RatesResponse {
     return {
       base: 'MAD',

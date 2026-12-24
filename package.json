@@ -23,6 +23,7 @@
     "dev:api": "pnpm --filter @lbeldi/api dev",
     "dev:web": "pnpm --filter @lbeldi/web dev",
     "dev:mobile": "pnpm --filter @lbeldi/mobile start",
+    "openapi": "UPDATE_OPENAPI=1 pnpm --filter @lbeldi/api exec vitest run test/platform.e2e.test.ts -t openapi.json",
     "icons": "node scripts/generate-icons.mjs"
   },
   "devDependencies": {

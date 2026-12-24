@@ -13,7 +13,7 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import { ApiExcludeEndpoint, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiExcludeEndpoint, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import {
@@ -42,6 +42,7 @@ export class OrdersController {
   ) {}
 
   @Post('checkout')
+  @ApiOperation({ summary: 'Pay for a cart: one checkout, one order per cooperative' })
   @Auth()
   @ApiZodBody(checkoutSchema)
   checkout(@CurrentUser() user: AuthUser, @Body(new ZodPipe(checkoutSchema)) body: CheckoutInput) {
@@ -49,6 +50,7 @@ export class OrdersController {
   }
 
   @Post('checkout/:id/confirm')
+  @ApiOperation({ summary: "Ask for the payment's result after the buyer comes back" })
   @Auth()
   @HttpCode(200)
   confirm(@CurrentUser() user: AuthUser, @Param('id') id: string) {
@@ -122,12 +124,14 @@ export class OrdersController {
   }
 
   @Get('orders')
+  @ApiOperation({ summary: "List the buyer's orders" })
   @Auth()
   mine(@CurrentUser() user: AuthUser) {
     return this.orders.listForBuyer(user);
   }
 
   @Get('me/orders')
+  @ApiOperation({ summary: 'List the orders a cooperative has received' })
   @Auth('COOP_OWNER')
   @ApiQuery({ name: 'status', required: false })
   cooperativeOrders(@CurrentUser() user: AuthUser, @Query('status') status?: string) {
@@ -135,6 +139,7 @@ export class OrdersController {
   }
 
   @Patch('me/orders/:id')
+  @ApiOperation({ summary: 'Move an order forward, with a tracking number' })
   @Auth('COOP_OWNER')
   @ApiZodBody(updateOrderStatusSchema)
   updateStatus(

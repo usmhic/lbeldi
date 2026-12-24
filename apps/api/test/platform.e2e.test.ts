@@ -1,13 +1,14 @@
 /**
  * Uploads, health and rate limits, against a real PostgreSQL database (DATABASE_URL).
  */
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import sharp from 'sharp';
 import type request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { openApiDocument } from '../src/bootstrap.js';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
 import { cleanUp, createTestApp } from './helpers.js';
 
@@ -52,6 +53,18 @@ describe.skipIf(!process.env.DATABASE_URL)('platform', () => {
     delete process.env.UPLOAD_MAX_MB;
     delete process.env.AUTH_RATE_LIMIT;
     if (uploadDir) await rm(uploadDir, { recursive: true, force: true });
+  });
+
+  // The documentation site is built from this file. `pnpm openapi` refreshes it.
+  it('keeps docs/openapi.json in step with the code', async () => {
+    const file = new URL('../../../docs/openapi.json', import.meta.url);
+    const document = JSON.parse(JSON.stringify(openApiDocument(app)));
+    if (process.env.UPDATE_OPENAPI) {
+      await writeFile(file, `${JSON.stringify(document, null, 2)}\n`);
+    }
+    expect(JSON.parse(await readFile(file, 'utf8'))).toEqual(document);
+    const operations = Object.values<object>(document.paths).flatMap((path) => Object.values(path));
+    expect(operations.filter((operation) => !operation.summary)).toEqual([]);
   });
 
   it('reports health with the database state', async () => {

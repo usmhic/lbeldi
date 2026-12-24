@@ -8,7 +8,7 @@ import {
   Query,
   Inject,
 } from '@nestjs/common';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   COOPERATIVE_STATUSES,
   type CooperativeStatus,
@@ -31,6 +31,7 @@ export class AdminController {
   ) {}
 
   @Get('cooperatives')
+  @ApiOperation({ summary: 'List cooperatives, with an optional status' })
   @ApiQuery({ name: 'status', required: false, enum: COOPERATIVE_STATUSES })
   async cooperatives(@Query('status') status?: CooperativeStatus) {
     const coops = await this.prisma.cooperative.findMany({
@@ -46,6 +47,7 @@ export class AdminController {
   }
 
   @Post('cooperatives/:id/review')
+  @ApiOperation({ summary: 'Verify, reject or suspend a cooperative' })
   @ApiZodBody(reviewCooperativeSchema)
   async review(
     @Param('id') id: string,
@@ -72,6 +74,7 @@ export class AdminController {
   }
 
   @Get('stats')
+  @ApiOperation({ summary: "Read the marketplace's figures" })
   async stats() {
     const [cooperatives, pending, products, paidOrders] = await Promise.all([
       this.prisma.cooperative.count({ where: { status: 'VERIFIED' } }),
