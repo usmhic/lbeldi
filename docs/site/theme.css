@@ -1,4 +1,5 @@
-/* Lbeldi: madder red, saffron, undyed wool. The same values as apps/web/src/app/globals.css. */
+/* Lbeldi: madder red, saffron, undyed wool, Bricolage Grotesque for text. The same values as
+   apps/web/src/app/globals.css. Titles are in Rakkas, one reed pen for Latin and Arabic. */
 :root {
   --bg: #faf8f7;
   --soft: #f3ecea;
@@ -13,7 +14,11 @@
   --link: #9c1f45;
   --focus: #2346a0;
   --font: 'Bricolage Grotesque Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
-  --display: 'Bricolage Grotesque Variable', 'Reem Kufi Variable', system-ui, sans-serif;
+  --display: 'Rakkas', Georgia, serif;
+  --heavy: 400;
+  --tight: -0.005em;
+  --card: 0;
+  --round: 0;
   --bullet: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 /* The stepped edge of the weaving, under every red header. */
@@ -28,9 +33,6 @@
     linear-gradient(90deg, transparent 12px, var(--accent) 12px 60px, transparent 60px) 0 8px / 72px
       8px repeat-x,
     linear-gradient(var(--accent) 0 0) 0 16px / 100% 8px no-repeat;
-}
-.hero:has(+ .strip)::after {
-  display: none;
 }
 
 .loom {
@@ -92,7 +94,7 @@
 }
 .weave input {
   width: 100%;
-  font: 700 clamp(1.5rem, 3vw, 2.3rem) / 1.3 var(--display);
+  font: 400 clamp(1.7rem, 3.4vw, 2.7rem) / 1.3 var(--display);
   color: #fff;
   background: none;
   border: 0;

@@ -19,7 +19,7 @@ const row = (y, c) =>
   Array.from({ length: size }, (_, x) => (colour(x, y) === c ? `M${x} ${y}h1v1h-1z` : '')).join('');
 
 export const hero =
-  () => `<div class="loom" aria-hidden="true"><svg viewBox="0 -3 ${size} ${size + 6}">
+  () => `<div class="loom" aria-hidden="true"><svg viewBox="0 -3 ${size} ${size + 6}" preserveAspectRatio="xMidYMid slice">
 <path class="warp" d="${Array.from({ length: size }, (_, x) => `M${x + 0.5} -2.6V${size + 2.6}`).join('')}"/>
 ${Array.from({ length: size }, (_, i) => {
   const y = size - 1 - i;

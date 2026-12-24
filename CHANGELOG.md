@@ -12,9 +12,10 @@ All notable changes to this project are documented here. The format follows
   Arabic lettering (`assets/brand/`), madder red with a saffron accent, new typefaces (Bricolage
   Grotesque, Reem Kufi and Noto Sans Arabic), a picture for shared links, and woven rug placeholders
   for shops and products without a photo. See the [brand guide](docs/brand.md).
-- A documentation website in English, French, Arabic and Spanish (`docs/site/`): presentation,
-  architecture, guides and API reference, published to GitHub Pages by a workflow each time the
-  documentation changes on `main`.
+- A project website (`docs/site/`), published to GitHub Pages by a workflow each time it changes on
+  `main`: a business pitch in French, English, Arabic and Spanish with its own titles, layout and
+  link previews, then technical pages in English with the architecture, the guides, the API
+  reference, how to contribute and how to start with an AI coding assistant.
 - The API's OpenAPI description is saved in `docs/openapi.json` with a summary for every endpoint. A
   test keeps it in step with the code, and `pnpm openapi` refreshes it.
 - `/sitemap.xml` and `/robots.txt` on the website: every cooperative story and product, with

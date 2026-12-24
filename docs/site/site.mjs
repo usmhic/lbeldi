@@ -11,19 +11,17 @@ export default {
     arDark: 'assets/brand/logo-ar-dark.svg',
     icon: 'assets/brand/icon.svg',
   },
-  social: 'apps/web/src/app/[locale]/opengraph-image.png',
   fonts: [
+    '@fontsource/rakkas/index.css',
     '@fontsource-variable/bricolage-grotesque/index.css',
     '@fontsource-variable/noto-sans-arabic/index.css',
-    '@fontsource-variable/reem-kufi/index.css',
   ],
   openapi: 'docs/openapi.json',
   family: [
-    ['Moul Ballon', 'https://github.com/usmhic/moulballon'],
-    ['Maalem', 'https://github.com/usmhic/maalem'],
+    ['Moul Ballon', 'https://usmhic.github.io/moulballon/'],
+    ['Maalem', 'https://usmhic.github.io/maalem/'],
   ],
   // Guides: [page name, Markdown file]. Titles and summaries are in content/, under docs.
-  firstGuide: 'tutorial',
   docs: [
     {
       id: 'learn',
@@ -70,14 +68,25 @@ export default {
       ],
     },
   ],
-  // Screenshots, by name in shots/<language>/.
+  // Who to write to about the project.
+  contact: 'https://oussama.hichou.me/#contact',
+  // Where the figures in content/, under market, were published.
+  market: [
+    [
+      'Hespress',
+      'https://fr.hespress.com/436818-cooperatives-marocaines-un-reseau-national-de-plus-de-60-000-structures-en-2024.html',
+    ],
+    [
+      'Morocco World News / ODCO',
+      'https://www.moroccoworldnews.com/2025/10/265736/over-267000-women-power-moroccos-cooperative-movement-in-2025/',
+    ],
+    [
+      'TelQuel',
+      'https://telquel.ma/instant-t/2026/03/13/les-exportations-de-lartisanat-a-plus-de-12-mmdh-en-2025-un-record_1978714/',
+    ],
+  ],
+  // The walkthrough's screenshots, by name in shots/<language>/.
   steps: ['phone-home', 'phone-story', 'phone-product', 'phone-cart', 'phone-orders'],
-  featureShots: ['shop', 'phone-story', 'phone-cart', 'dashboard'],
-  languageShot: 'phone-home',
-  quickstart: `git clone https://github.com/usmhic/lbeldi.git
-cd lbeldi
-SEED_DEMO_PASSWORD=choose-a-password docker compose up --build --wait
-# http://localhost:3000`,
   // The system, left to right.
   nodes: [
     { id: 'browser', column: 0, name: 'Browser' },

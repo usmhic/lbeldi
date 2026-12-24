@@ -51,6 +51,9 @@ Contrast, for [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA (4.5:1): white on `ma
 | Arabic titles | [Reem Kufi](https://github.com/aliftype/reem-kufi), the kufi of carved wood and zellige |
 | Arabic text   | [Noto Sans Arabic](https://notofonts.github.io/)                                        |
 
+On the project website, titles are in [Rakkas](https://fontsource.org/fonts/rakkas), whose Latin and Arabic
+letters come from the same reed pen. The app keeps the typefaces above, which stay clear at small sizes.
+
 All are under the SIL Open Font License and self-hosted through [Fontsource](https://fontsource.org).
 The mobile app uses the phone's own typeface.
 

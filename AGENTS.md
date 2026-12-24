@@ -16,7 +16,7 @@ apps/mobile      Expo 58 app (expo-router) for Android and iOS
 packages/shared  zod schemas, DTO types, currency, catalog constants, UI translations
 examples/        runnable API client example (run in CI)
 docs/            development, architecture, scaling, configuration, deployment, payments, tutorial
-docs/site        The website on GitHub Pages: its texts in four languages and its generator (README.md there)
+docs/site        The website on GitHub Pages: the pitch in four languages, technical pages in English (README.md there)
 docs/openapi.json  The API's description; run `pnpm openapi` after changing an endpoint
 ```
 

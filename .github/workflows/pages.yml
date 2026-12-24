@@ -12,7 +12,6 @@ on:
       - 'examples/**'
       - 'assets/brand/**'
       - 'packages/shared/src/rug.ts'
-      - 'apps/web/src/app/*/opengraph-image.png'
       - .github/workflows/pages.yml
   pull_request:
     paths: *paths
