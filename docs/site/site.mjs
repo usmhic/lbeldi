@@ -17,10 +17,6 @@ export default {
     '@fontsource-variable/noto-sans-arabic/index.css',
   ],
   openapi: 'docs/openapi.json',
-  family: [
-    ['Moul Ballon', 'https://usmhic.github.io/moulballon/'],
-    ['Maalem', 'https://usmhic.github.io/maalem/'],
-  ],
   // Guides: [page name, Markdown file]. Titles and summaries are in content/, under docs.
   docs: [
     {
