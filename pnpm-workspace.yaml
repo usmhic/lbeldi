@@ -8,3 +8,9 @@ onlyBuiltDependencies:
   - '@swc/core'
   - esbuild
   - prisma
+
+# Security patches for transitive dependencies. Each stays within the major version its
+# dependents ask for; drop an entry once upstream ranges include the fix.
+overrides:
+  'effect@>=3 <3.22.1': '^3.22.1'
+  'mysql2@>=3 <3.25.0': '^3.25.0'

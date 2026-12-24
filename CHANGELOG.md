@@ -95,6 +95,10 @@ All notable changes to this project are documented here. The format follows
 - The language and currency pickers in the header no longer repeat element ids.
 - The API client example falls back to `SEED_DEMO_PASSWORD` when `LBELDI_PASSWORD` is empty.
 
+### Security
+
+- Updated two packages with known vulnerabilities, `effect` and `mysql2`, pulled in by Prisma.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
