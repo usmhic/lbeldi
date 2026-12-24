@@ -36,6 +36,11 @@ export default tseslint.config(
     },
   },
   {
+    // The documentation site: scripts for the browser, beside the ones that build it.
+    files: ['docs/site/**/*.{js,mjs}'],
+    languageOptions: { globals: { ...globals.browser, mermaid: 'readonly' } },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}', 'apps/mobile/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { 'react-hooks': reactHooks },

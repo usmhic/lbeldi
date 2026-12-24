@@ -13,6 +13,9 @@
 
 **Marketplace helping Moroccan cooperatives share their stories and sell products.**
 
+**[Visit the project website](https://usmhic.github.io/lbeldi/)** for a tour, the architecture and
+every guide, in four languages.
+
 Lbeldi is an open-source marketplace for cooperatives (تعاونيات / coopératives) from all twelve
 regions of Morocco, from argan oil in Souss-Massa to rugs from the High Atlas and honey from
 Drâa-Tafilalet. Each cooperative gets a page that tells its story (who they are, where they work,
@@ -160,6 +163,9 @@ set first in production are `DATABASE_URL`, `JWT_SECRET`, `WEB_URL`, `API_PUBLIC
 `PUBLIC_API_URL`, the email settings and, for card payments, the CMI keys.
 
 ## Documentation
+
+Everything below is also on the [project website](https://usmhic.github.io/lbeldi/), built from this
+repository by [docs/site](docs/site/README.md).
 
 All guides are listed in the [documentation index](docs/README.md). The main ones:
 

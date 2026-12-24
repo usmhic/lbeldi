@@ -1,7 +1,8 @@
 # Lbeldi documentation
 
 Start with the [README](../README.md) for what Lbeldi is and how to run it in one command. Then
-pick the guide for what you want to do.
+pick the guide for what you want to do. The same guides are on the
+[project website](https://usmhic.github.io/lbeldi/), built by [docs/site](site/README.md).
 
 ## Learn
 

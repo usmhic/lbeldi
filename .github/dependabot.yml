@@ -13,6 +13,13 @@ updates:
       - dependency-name: react-native
       - dependency-name: 'expo*'
       - dependency-name: '@expo/*'
+  - package-ecosystem: npm
+    directory: /docs/site
+    schedule:
+      interval: weekly
+    groups:
+      docs-site:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
