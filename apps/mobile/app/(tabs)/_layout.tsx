@@ -1,49 +1,51 @@
-import { Tabs } from 'expo-router';
-import type { ColorValue } from 'react-native';
+import { NativeTabs } from 'expo-router/native-tabs';
 import { useStore } from '@/store';
-import { colors } from '@/theme';
-import { Icon, type IconName } from '@/ui';
+import { useUi } from '@/ui-theme';
 
-const icon =
-  (name: IconName) =>
-  ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-    <Icon name={(focused ? name : `${name}-outline`) as IconName} size={22} color={String(color)} />
-  );
-
+/** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabsLayout() {
   const { t, cart } = useStore();
+  const { colors, white } = useUi();
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.madder,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.line },
-        tabBarBadgeStyle: { backgroundColor: colors.madder },
-        headerStyle: { backgroundColor: colors.wool },
-        headerShadowVisible: false,
-        headerTitleStyle: { color: colors.ink, fontWeight: '600' },
-        sceneStyle: { backgroundColor: colors.wool },
-      }}
+    <NativeTabs
+      tintColor={colors.madder}
+      badgeBackgroundColor={colors.madderFill}
+      badgeTextColor={white}
+      minimizeBehavior="onScrollDown"
+      {...(process.env.EXPO_OS === 'android' && {
+        backgroundColor: colors.surface,
+        indicatorColor: colors.woolDark,
+        iconColor: { default: colors.muted, selected: colors.madder },
+        labelStyle: { default: { color: colors.muted }, selected: { color: colors.madder } },
+      })}
     >
-      <Tabs.Screen
-        name="index"
-        options={{ title: t('nav.cooperatives'), tabBarIcon: icon('people') }}
-      />
-      <Tabs.Screen name="shop" options={{ title: t('nav.shop'), tabBarIcon: icon('storefront') }} />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: t('nav.cart'),
-          tabBarIcon: icon('bag-handle'),
-          tabBarBadge: count || undefined,
-          tabBarAccessibilityLabel: `${t('nav.cart')}, ${count}`,
-        }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{ title: t('nav.account'), tabBarIcon: icon('person-circle') }}
-      />
-    </Tabs>
+      <NativeTabs.Trigger name="(home)">
+        <NativeTabs.Trigger.Label>{t('nav.cooperatives')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.3', selected: 'person.3.fill' }}
+          md="groups"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="shop">
+        <NativeTabs.Trigger.Label>{t('nav.shop')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'storefront', selected: 'storefront.fill' }}
+          md="storefront"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="cart" accessibilityLabel={`${t('nav.cart')}, ${count}`}>
+        <NativeTabs.Trigger.Label>{t('nav.cart')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'bag', selected: 'bag.fill' }} md="shopping_bag" />
+        {count > 0 ? <NativeTabs.Trigger.Badge>{String(count)}</NativeTabs.Trigger.Badge> : null}
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="account">
+        <NativeTabs.Trigger.Label>{t('nav.account')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
+          md="account_circle"
+        />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

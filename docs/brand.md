@@ -30,6 +30,7 @@ After changing a file, build `@lbeldi/shared` and run `pnpm icons`.
 
 The values live in [`globals.css`](../apps/web/src/app/globals.css) for the website and
 [`theme.ts`](../apps/mobile/src/theme.ts) for the mobile app. Keep the two the same.
+The mobile app also has a dark palette, with the same names, for phones in dark mode.
 
 | Token       | Hex       | Used for                                              |
 | ----------- | --------- | ----------------------------------------------------- |

@@ -145,7 +145,9 @@ can share the photos and a CDN can serve them.
 - `app/` uses expo-router: tabs for home, shop, cart and account, and stack screens for
   cooperatives, products, checkout, orders and sign-in.
 - `src/store.tsx` holds the session (token in the secure store), cart, language and currency.
-- `src/theme.ts` mirrors the website's design tokens.
+- `src/theme.ts` mirrors the website's design tokens and adds a dark palette.
+- Tabs, headers, search, settings, pickers and icons are the phone's own, through expo-router and
+  `@expo/ui`; see [the app's README](../apps/mobile/README.md#native-first).
 - Card payments open CMI's page in the system browser sheet.
 
 The mobile app covers buying and order tracking. Cooperatives manage their shop on the website.

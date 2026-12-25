@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The mobile app now uses each phone's own components: the system tab bar (Liquid Glass on iOS 26,
+  Material on Android), native headers with large titles, the native search bar in the shop, a
+  SwiftUI or Material settings list with system pickers for language and currency, SF Symbols and
+  Material Symbols, haptic feedback and system alerts. On iOS, holding a card previews its page, and
+  the page grows out of the card.
+- Dark mode in the mobile app, following the phone's setting.
+- Orders in the mobile app show how far they have come, and cooperatives have their own screen for
+  incoming orders. Lists that cannot load say so and offer to try again.
 - A brand identity shared by the website and the mobile app: a woven-lozenge logo in Latin and
   Arabic lettering (`assets/brand/`), madder red with a saffron accent, new typefaces (Bricolage
   Grotesque, Reem Kufi and Noto Sans Arabic), a picture for shared links, and woven rug placeholders
@@ -67,6 +75,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- In the mobile app, the price and "Add to cart" (or the total and "Pay") stay at the bottom of the
+  screen, the country is filled in from the phone, the keyboard's "next" key moves between fields,
+  and switching to or from Arabic turns the layout around straight away.
 - Lbeldi is now licensed under the AGPL-3.0-or-later instead of MIT, with a paid commercial licence for
   those who need to keep their changes private. Copies already obtained under MIT stay under MIT. See
   [LICENSING.md](LICENSING.md). Contributors accept a short [agreement](CLA.md).

@@ -1,20 +1,28 @@
+import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { errorMessageKey } from '@lbeldi/shared';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text } from 'react-native';
+import { type ComponentRef, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, type TextInput } from 'react-native';
 import { api } from '@/api';
+import { haptics } from '@/haptics';
 import { useStore } from '@/store';
-import { colors } from '@/theme';
-import { Button, Field, Notice, Screen, Section, styles } from '@/ui';
+import { Button, Field, Notice } from '@/ui';
+import { useUi } from '@/ui-theme';
+
+const MODES = ['login', 'register'] as const;
 
 export default function Login() {
   const { t, signIn, locale } = useStore();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const { colors, styles, isDark } = useUi();
+  const [mode, setMode] = useState<(typeof MODES)[number]>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const emailField = useRef<ComponentRef<typeof TextInput>>(null);
+  const passwordField = useRef<ComponentRef<typeof TextInput>>(null);
+  const complete = Boolean(email && password && (mode === 'login' || name.trim()));
 
   const submit = async () => {
     setBusy(true);
@@ -25,8 +33,10 @@ export default function Login() {
           ? await api.login(email.trim(), password)
           : await api.register({ email: email.trim(), password, name, locale });
       await signIn(result.token, result.user);
+      haptics.success();
       router.back();
     } catch (e) {
+      haptics.error();
       setError(
         t(
           errorMessageKey(
@@ -41,69 +51,65 @@ export default function Login() {
   };
 
   return (
-    <Screen>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ padding: 20, gap: 18 }}
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView
-          contentContainerStyle={{ padding: 20, gap: 16 }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <Text style={styles.h1}>
-            {t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}
-          </Text>
-          {error && <Notice tone="danger" icon="alert-circle-outline" text={error} />}
-          <Section>
-            {mode === 'register' && (
-              <Field
-                label={t('auth.name')}
-                value={name}
-                onChangeText={setName}
-                autoComplete="name"
-                textContentType="name"
-                returnKeyType="next"
-              />
-            )}
-            <Field
-              label={t('auth.email')}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              autoComplete="email"
-              textContentType="emailAddress"
-              returnKeyType="next"
-            />
-            <Field
-              label={t('auth.password')}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              textContentType={mode === 'login' ? 'password' : 'newPassword'}
-              returnKeyType="go"
-              onSubmitEditing={() => email && password && void submit()}
-            />
-            <Button
-              title={t('auth.submit')}
-              busy={busy}
-              disabled={!email || !password}
-              onPress={submit}
-            />
-          </Section>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setMode(mode === 'login' ? 'register' : 'login')}
-            style={{ padding: 12 }}
-          >
-            <Text style={{ color: colors.madder, textAlign: 'center', fontWeight: '600' }}>
-              {t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}
-            </Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+        <SegmentedControl
+          values={[t('nav.login'), t('nav.register')]}
+          selectedIndex={MODES.indexOf(mode)}
+          appearance={isDark ? 'dark' : 'light'}
+          tintColor={Platform.OS === 'android' ? colors.madderFill : undefined}
+          onChange={(e) => {
+            setMode(MODES[e.nativeEvent.selectedSegmentIndex] ?? 'login');
+            setError(null);
+          }}
+        />
+        {error && <Notice tone="danger" icon="alert" text={error} />}
+        {mode === 'register' && (
+          <Field
+            label={t('auth.name')}
+            value={name}
+            onChangeText={setName}
+            autoComplete="name"
+            textContentType="name"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => emailField.current?.focus()}
+          />
+        )}
+        <Field
+          ref={emailField}
+          label={t('auth.email')}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordField.current?.focus()}
+        />
+        <Field
+          ref={passwordField}
+          label={t('auth.password')}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          textContentType={mode === 'login' ? 'password' : 'newPassword'}
+          returnKeyType="go"
+          onSubmitEditing={() => complete && void submit()}
+        />
+        <Button title={t('auth.submit')} busy={busy} disabled={!complete} onPress={submit} />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

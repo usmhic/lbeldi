@@ -1,11 +1,15 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { rugFor } from '@lbeldi/shared';
-import { type ComponentProps, type ReactNode } from 'react';
+import { Image } from 'expo-image';
+import { type Href, Link, router } from 'expo-router';
+import { type ComponentProps, type ComponentRef, type ReactNode, type Ref, useState } from 'react';
 import {
   ActivityIndicator,
-  I18nManager,
-  Image,
+  Image as TiledImage,
   Pressable,
+  RefreshControl,
+  type RefreshControlProps,
+  ScrollView,
+  type StyleProp,
   StyleSheet,
   Text,
   TextInput,
@@ -13,32 +17,12 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { haptics } from './haptics';
+import { Icon, type IconName } from './icon';
 import { RUGS } from './rugs';
 import { useStore } from './store';
-import { colors } from './theme';
-
-export type IconName = ComponentProps<typeof Ionicons>['name'];
-
-/** Native vector icon. Arrows flip in right-to-left layouts. */
-export function Icon({
-  name,
-  size = 20,
-  color = colors.ink,
-}: {
-  name: IconName;
-  size?: number;
-  color?: string;
-}) {
-  const flip = I18nManager.isRTL && /arrow|chevron/.test(name);
-  return (
-    <Ionicons
-      name={name}
-      size={size}
-      color={color}
-      style={flip ? { transform: [{ scaleX: -1 }] } : undefined}
-    />
-  );
-}
+import { useUi } from './ui-theme';
 
 /** A cooperative's photo, or a woven placeholder until they upload one. */
 export function Art({
@@ -50,16 +34,17 @@ export function Art({
   seed: string;
   src?: string | null;
   label?: string;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }) {
+  const { colors, styles } = useUi();
   if (src)
     return (
       <View style={[styles.art, { backgroundColor: colors.woolDark }, style]}>
         <Image
-          source={{ uri: src }}
+          source={src}
           style={StyleSheet.absoluteFill}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
+          contentFit="cover"
+          transition={200}
           accessible={Boolean(label)}
           accessibilityLabel={label}
         />
@@ -68,24 +53,22 @@ export function Art({
   const rug = rugFor(seed);
   return (
     <View style={[styles.art, { backgroundColor: rug.background }, style]}>
-      <Image
+      <TiledImage
         source={RUGS[rug.variant]}
         style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
         resizeMode="repeat"
-        accessible={false}
+        accessible={Boolean(label)}
+        accessibilityLabel={label}
       />
-      {label ? (
-        <Text style={styles.artLabel} numberOfLines={2}>
-          {label}
-        </Text>
-      ) : null}
     </View>
   );
 }
 
 export function VerifiedBadge({ status }: { status: string }) {
   const { t } = useStore();
+  const { colors, styles } = useUi();
   const verified = status === 'VERIFIED';
+  const color = verified ? colors.majorelle : colors.warning;
   return (
     <View
       style={[
@@ -93,21 +76,48 @@ export function VerifiedBadge({ status }: { status: string }) {
         { backgroundColor: verified ? colors.majorelleSoft : colors.warningSoft },
       ]}
     >
-      <Icon
-        name={verified ? 'shield-checkmark-outline' : 'time-outline'}
-        size={13}
-        color={verified ? colors.majorelle : colors.warning}
-      />
-      <Text
-        style={{
-          color: verified ? colors.majorelle : colors.warning,
-          fontSize: 12,
-          fontWeight: '600',
-        }}
-      >
+      <Icon name={verified ? 'verified' : 'clock'} size={14} color={color} />
+      <Text style={{ color, fontSize: 13, fontWeight: '600' }}>
         {verified ? t('common.verified') : t('common.pending')}
       </Text>
     </View>
+  );
+}
+
+/** Android ripples and iOS dims, so a press feels like the rest of the phone. */
+export function Touch({
+  onPress,
+  disabled,
+  style,
+  ripple,
+  children,
+  ref,
+  ...rest
+}: Omit<ComponentProps<typeof Pressable>, 'style' | 'children'> & {
+  style?: StyleProp<ViewStyle>;
+  ripple?: string;
+  children: ReactNode;
+  ref?: Ref<View>;
+}) {
+  const { isDark } = useUi();
+  return (
+    <Pressable
+      ref={ref}
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      android_ripple={{
+        color: ripple ?? (isDark ? 'rgba(255,255,255,0.14)' : 'rgba(35,22,25,0.1)'),
+        foreground: true,
+      }}
+      style={({ pressed }) => [
+        style,
+        { opacity: disabled ? 0.45 : pressed && process.env.EXPO_OS !== 'android' ? 0.7 : 1 },
+      ]}
+      {...rest}
+    >
+      {children}
+    </Pressable>
   );
 }
 
@@ -118,39 +128,117 @@ export function Button({
   busy,
   icon,
   variant = 'primary',
+  style,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
   icon?: IconName;
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'quiet';
+  style?: StyleProp<ViewStyle>;
 }) {
-  const fg = variant === 'ghost' ? colors.ink : colors.white;
+  const { colors, styles, white } = useUi();
+  const primary = variant === 'primary';
+  const fg = primary ? white : colors.madder;
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Touch
       accessibilityState={{ disabled: disabled || busy, busy }}
       onPress={onPress}
       disabled={disabled || busy}
-      android_ripple={{ color: 'rgba(255,255,255,0.2)', borderless: false }}
-      style={({ pressed }) => [
+      ripple={primary ? 'rgba(255,255,255,0.2)' : undefined}
+      style={[
         styles.button,
-        variant === 'ghost' ? styles.ghost : null,
-        { opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        { backgroundColor: primary ? colors.madderFill : colors.woolDark },
+        style,
       ]}
     >
       {busy ? (
         <ActivityIndicator color={fg} />
       ) : icon ? (
-        <Icon name={icon} size={18} color={fg} />
+        <Icon name={icon} size={19} color={fg} />
       ) : null}
       <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
-    </Pressable>
+    </Touch>
   );
 }
 
-/** A labelled group on a white card, like iOS grouped lists and Android cards. */
+/**
+ * A card that opens a page. On iOS, holding it shows a preview, and on iOS 18 and later the page
+ * grows out of the card.
+ */
+export function CardLink({
+  href,
+  style,
+  children,
+}: {
+  href: Href;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const { styles } = useUi();
+  return (
+    <Link href={href} asChild>
+      <Link.Trigger withAppleZoom>
+        <Touch accessibilityRole="link" style={StyleSheet.flatten([styles.card, style])}>
+          {children}
+        </Touch>
+      </Link.Trigger>
+      <Link.Preview />
+    </Link>
+  );
+}
+
+/** A row of filters that scrolls sideways; one is always chosen. */
+export function Chips<T extends string | undefined>({
+  options,
+  value,
+  label,
+  onChange,
+}: {
+  options: readonly T[];
+  value: T;
+  label: (option: T) => string;
+  onChange: (option: T) => void;
+}) {
+  const { colors, styles } = useUi();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+      style={{ marginHorizontal: -16, flexGrow: 0 }}
+    >
+      {options.map((option) => {
+        const selected = option === value;
+        return (
+          <Touch
+            key={option ?? 'all'}
+            accessibilityState={{ selected }}
+            onPress={() => {
+              if (selected) return;
+              haptics.select();
+              onChange(option);
+            }}
+            style={[styles.chip, { backgroundColor: selected ? colors.ink : colors.woolDark }]}
+          >
+            <Text
+              style={{
+                fontSize: 15,
+                fontWeight: selected ? '600' : '400',
+                color: selected ? colors.wool : colors.ink,
+              }}
+            >
+              {label(option)}
+            </Text>
+          </Touch>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** A labelled group on a card, like iOS grouped lists and Android cards. */
 export function Section({
   title,
   children,
@@ -158,11 +246,16 @@ export function Section({
 }: {
   title?: string;
   children: ReactNode;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }) {
+  const { styles } = useUi();
   return (
     <View style={[styles.section, style]}>
-      {title ? <Text style={styles.h2}>{title}</Text> : null}
+      {title ? (
+        <Text accessibilityRole="header" style={styles.h2}>
+          {title}
+        </Text>
+      ) : null}
       {children}
     </View>
   );
@@ -175,21 +268,21 @@ export function Notice({
 }: {
   icon: IconName;
   text: string;
-  tone?: 'info' | 'warning' | 'success' | 'danger';
+  tone?: 'info' | 'warning' | 'danger';
 }) {
-  const palette = {
+  const { colors, styles } = useUi();
+  const [background, color] = {
     info: [colors.majorelleSoft, colors.majorelle],
     warning: [colors.warningSoft, colors.warning],
-    success: [colors.oliveSoft, colors.olive],
-    danger: ['#fdecea', colors.danger],
+    danger: [colors.dangerSoft, colors.danger],
   }[tone];
   return (
     <View
       accessibilityRole={tone === 'danger' ? 'alert' : undefined}
-      style={[styles.notice, { backgroundColor: palette[0] }]}
+      style={[styles.notice, { backgroundColor: background }]}
     >
-      <Icon name={icon} size={18} color={palette[1]} />
-      <Text style={{ flex: 1, color: palette[1], fontSize: 14, lineHeight: 20, textAlign: 'left' }}>
+      <Icon name={icon} size={18} color={color} />
+      <Text style={{ flex: 1, color, fontSize: 14, lineHeight: 20, textAlign: 'left' }}>
         {text}
       </Text>
     </View>
@@ -200,8 +293,15 @@ export function Notice({
 export function Field({
   label,
   required,
+  ref,
   ...input
-}: TextInputProps & { label: string; required?: boolean }) {
+}: TextInputProps & {
+  label: string;
+  required?: boolean;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+}) {
+  const { colors, styles } = useUi();
+  const [focused, setFocused] = useState(false);
   return (
     <View>
       <Text style={styles.label}>
@@ -209,103 +309,115 @@ export function Field({
         {required ? <Text style={{ color: colors.madder }}> *</Text> : null}
       </Text>
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
-        style={styles.input}
+        selectionColor={colors.madder}
+        cursorColor={colors.madder}
+        clearButtonMode="while-editing"
         {...input}
+        onFocus={(e) => {
+          setFocused(true);
+          input.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          input.onBlur?.(e);
+        }}
+        style={[styles.input, focused && { borderColor: colors.madder }]}
       />
     </View>
   );
 }
 
-export function Screen({ children }: { children: ReactNode }) {
-  return <View style={styles.screen}>{children}</View>;
+/** Pull to refresh, in the brand colour. */
+export function Refresh(props: RefreshControlProps) {
+  const { colors } = useUi();
+  return (
+    <RefreshControl
+      tintColor={colors.madder}
+      colors={[colors.madder]}
+      progressBackgroundColor={colors.surface}
+      {...props}
+    />
+  );
+}
+
+/** The way to the cart from pages that sit above the tabs. Empty while the cart is. */
+export function CartButton() {
+  const { t, cart } = useStore();
+  const { colors, styles } = useUi();
+  const count = cart.reduce((n, l) => n + l.quantity, 0);
+  if (count === 0) return null;
+  return (
+    <Touch
+      accessibilityLabel={`${t('nav.cart')}, ${count}`}
+      hitSlop={8}
+      onPress={() => router.navigate('/cart')}
+      style={[styles.row, { gap: 4, paddingHorizontal: 8, minHeight: 36, borderRadius: 18 }]}
+    >
+      <Icon name="bag" size={22} color={colors.madder} />
+      <Text style={{ color: colors.madder, fontSize: 16, fontWeight: '600' }}>{count}</Text>
+    </Touch>
+  );
+}
+
+/** Actions that stay within reach of the thumb while the page scrolls. */
+export function BottomBar({ children }: { children: ReactNode }) {
+  const { styles } = useUi();
+  const { bottom } = useSafeAreaInsets();
+  return <View style={[styles.bar, { paddingBottom: Math.max(bottom, 12) }]}>{children}</View>;
 }
 
 export function Loading() {
+  const { colors, styles } = useUi();
+  const { t } = useStore();
   return (
-    <View style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-      <ActivityIndicator color={colors.madder} />
+    <View style={[styles.screen, styles.center]}>
+      <ActivityIndicator
+        size="large"
+        color={colors.madder}
+        accessibilityLabel={t('common.loading')}
+      />
     </View>
   );
 }
 
-export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wool },
-  art: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  artLabel: {
-    position: 'absolute',
-    bottom: 10,
-    overflow: 'hidden',
-    borderRadius: 999,
-    backgroundColor: colors.white,
-    color: colors.ink,
-    fontSize: 12,
-    fontWeight: '600',
-    textAlign: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-  },
-  button: {
-    flexDirection: 'row',
-    gap: 8,
-    backgroundColor: colors.madder,
-    borderRadius: 999,
-    minHeight: 48,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  ghost: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  buttonText: { color: colors.white, fontWeight: '600', fontSize: 15 },
-  card: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-    overflow: 'hidden',
-    marginBottom: 14,
-  },
-  section: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-    padding: 16,
-    gap: 12,
-  },
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    borderRadius: 12,
-    padding: 12,
-  },
-  label: { fontSize: 13, fontWeight: '600', color: colors.ink, textAlign: 'left', marginBottom: 6 },
-  h1: { fontSize: 26, fontWeight: '700', color: colors.ink, textAlign: 'left' },
-  h2: { fontSize: 19, fontWeight: '700', color: colors.ink, textAlign: 'left' },
-  body: { fontSize: 15, color: colors.ink, lineHeight: 22, textAlign: 'left' },
-  muted: { fontSize: 13, color: colors.muted, textAlign: 'left' },
-  price: { fontSize: 16, fontWeight: '700', color: colors.madder, textAlign: 'left' },
-  input: {
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: 14,
-    minHeight: 48,
-    fontSize: 16,
-    color: colors.ink,
-    textAlign: 'left',
-  },
-});
+/** An empty list, a lost connection or a finished order: one picture, one sentence, one action. */
+export function Message({
+  icon,
+  color,
+  title,
+  children,
+  action,
+}: {
+  icon: IconName;
+  color?: string;
+  title: string;
+  children?: ReactNode;
+  action?: { title: string; onPress: () => void };
+}) {
+  const { colors, styles } = useUi();
+  return (
+    <View style={[styles.center, { flexGrow: 1, padding: 32, gap: 16 }]}>
+      <Icon name={icon} size={52} color={color ?? colors.muted} />
+      <Text style={[styles.h3, { textAlign: 'center' }]}>{title}</Text>
+      {children}
+      {action ? <Button variant="quiet" title={action.title} onPress={action.onPress} /> : null}
+    </View>
+  );
+}
+
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useStore();
+  const { styles } = useUi();
+  return (
+    <View style={styles.screen}>
+      <Message
+        icon="offline"
+        title={t('errors.offline')}
+        action={{ title: t('common.retry'), onPress: onRetry }}
+      />
+    </View>
+  );
+}

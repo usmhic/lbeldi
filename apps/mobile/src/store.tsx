@@ -10,6 +10,7 @@ import {
   isRtl,
   translate,
 } from '@lbeldi/shared';
+import { reloadAppAsync } from 'expo';
 import { getLocales } from 'expo-localization';
 import * as SecureStore from 'expo-secure-store';
 import {
@@ -21,7 +22,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Alert, I18nManager } from 'react-native';
+import { I18nManager } from 'react-native';
 import { api } from './api';
 
 export interface CartLine {
@@ -108,9 +109,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const savePrefs = useCallback((next: { locale: Locale; currency: Currency }) => {
-    void AsyncStorage.setItem(PREFS_KEY, JSON.stringify(next));
-  }, []);
+  const savePrefs = useCallback(
+    (next: { locale: Locale; currency: Currency }) =>
+      AsyncStorage.setItem(PREFS_KEY, JSON.stringify(next)).catch(() => undefined),
+    [],
+  );
 
   const saveCart = useCallback((next: CartLine[]) => {
     setCart(next);
@@ -123,22 +126,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       locale,
       setLocale: (next) => {
         setLocaleState(next);
-        savePrefs({ locale: next, currency });
-        // React Native applies a layout direction change after the app restarts.
+        const saved = savePrefs({ locale: next, currency });
+        // The layout direction is set when the app starts, so turn it around and start again.
         if (I18nManager.isRTL !== isRtl(next)) {
           I18nManager.allowRTL(isRtl(next));
           I18nManager.forceRTL(isRtl(next));
-          Alert.alert(
-            translate(next, 'common.language'),
-            'Restart the app to switch the layout direction.',
-          );
+          void saved.then(() => reloadAppAsync('layout direction'));
         }
       },
       t: (key, values) => translate(locale, key, values),
       currency,
       setCurrency: (next) => {
         setCurrencyState(next);
-        savePrefs({ locale, currency: next });
+        void savePrefs({ locale, currency: next });
       },
       price: (amountMad) => formatPrice(amountMad, currency, locale, rates),
       paymentProvider,
