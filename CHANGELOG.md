@@ -67,6 +67,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Lbeldi is now licensed under the AGPL-3.0-or-later instead of MIT, with a paid commercial licence for
+  those who need to keep their changes private. Copies already obtained under MIT stay under MIT. See
+  [LICENSING.md](LICENSING.md). Contributors accept a short [agreement](CLA.md).
+- The website's footer links to the source code.
 - Every page of the website was reviewed on phones, tablets and wide screens, in French and Arabic:
   fuller buttons and a shorter footer on phones, a header that fits tablets, search fields that say
   what they search, and buttons and fields that are easier to tap.

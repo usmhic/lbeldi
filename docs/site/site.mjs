@@ -1,7 +1,7 @@
 // What is particular to this project. Texts are in content/, colours in theme.css.
 export default {
   repo: 'usmhic/lbeldi',
-  license: 'MIT',
+  license: 'AGPL-3.0-or-later',
   defaultLang: 'en',
   themeColor: '#9c1f45',
   logo: {

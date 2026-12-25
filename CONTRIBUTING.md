@@ -86,5 +86,9 @@ point to it.
 
 Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead.
 
-By contributing you agree that your work is released under the [MIT License](LICENSE) and that you
-will follow our [code of conduct](CODE_OF_CONDUCT.md).
+## License
+
+Before your first pull request is merged, you accept the short [contributor agreement](CLA.md) by
+ticking its box. You keep your copyright; the agreement lets the project be offered under the
+[AGPL and a commercial licence](LICENSING.md).
+Everyone follows the [code of conduct](CODE_OF_CONDUCT.md).

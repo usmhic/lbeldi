@@ -10,6 +10,7 @@
 
 - [ ] `pnpm check` (lint, format, typecheck, tests)
 - [ ] Tried it in the web app / mobile app / API docs
+- [ ] I accept the [contributor agreement](../CLA.md)
 
 ## Notes
 

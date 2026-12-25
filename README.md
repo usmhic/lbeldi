@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/usmhic/lbeldi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/lbeldi/actions/workflows/ci.yml)
 [![Docker images](https://github.com/usmhic/lbeldi/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/usmhic/lbeldi/actions/workflows/docker.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-9c1f45.svg)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-9c1f45.svg)](LICENSE)
 [![Node 22](https://img.shields.io/badge/node-22-417e38.svg)](.nvmrc)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2f6f8f.svg)](CONTRIBUTING.md)
 
@@ -24,7 +24,8 @@ how they make things) next to its shop, so buyers in Morocco and around the worl
 they buy and order straight from the people who made it.
 
 It has a website, an Android and iOS app, and an API, in English, French, Spanish and Arabic, with
-prices shown in four currencies. It is free to use, change and host under the [MIT license](LICENSE).
+prices shown in four currencies. It is free to use, change and host under the
+[AGPL](LICENSE).
 
 | Home                               | A cooperative's story                | On a phone                                                 |
 | ---------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
@@ -213,4 +214,8 @@ public issue.
 
 ## License
 
-[MIT](LICENSE). The demo cooperatives, people and products in the seed data are fictional.
+Lbeldi is free software under the [GNU Affero General Public License v3.0 or later](LICENSE), for
+businesses too. To keep your changes private or build it into a closed product, you need a
+[commercial licence](LICENSING.md).
+
+The demo cooperatives, people and products in the seed data are fictional.

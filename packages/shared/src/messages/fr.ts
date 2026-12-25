@@ -270,6 +270,7 @@ export const fr: Messages = {
     join: 'Rejoindre Lbeldi',
     dashboard: 'Espace coopérative',
     rights: '© {year} Lbeldi',
+    source: 'Logiciel libre',
   },
   categories: {
     argan: "Huile d'argan",

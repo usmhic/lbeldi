@@ -26,7 +26,7 @@ FROM node:${NODE_VERSION}-alpine AS runtime
 LABEL org.opencontainers.image.title="lbeldi-web" \
       org.opencontainers.image.description="Lbeldi website (Next.js)" \
       org.opencontainers.image.source="https://github.com/usmhic/lbeldi" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./

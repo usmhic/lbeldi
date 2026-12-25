@@ -56,6 +56,10 @@ export function Footer() {
       <div className="border-t border-line">
         <p className="container-page py-5 text-xs text-muted">
           {t('footer.rights', { year: new Date().getFullYear() })}
+          {' · '}
+          <a href="https://github.com/usmhic/lbeldi" className="underline hover:text-ink">
+            {t('footer.source')}
+          </a>
         </p>
       </div>
     </footer>

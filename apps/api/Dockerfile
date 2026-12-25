@@ -37,7 +37,7 @@ FROM node:${NODE_VERSION}-alpine AS migrate
 LABEL org.opencontainers.image.title="lbeldi-migrate" \
       org.opencontainers.image.description="Lbeldi database migrations and demo data" \
       org.opencontainers.image.source="https://github.com/usmhic/lbeldi" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 ENV PATH=/app/node_modules/.bin:$PATH SEED_DEMO_DATA=true
 WORKDIR /app
 COPY --from=build /migrate ./
@@ -48,7 +48,7 @@ FROM node:${NODE_VERSION}-alpine AS runtime
 LABEL org.opencontainers.image.title="lbeldi-api" \
       org.opencontainers.image.description="Lbeldi API server (NestJS)" \
       org.opencontainers.image.source="https://github.com/usmhic/lbeldi" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 ENV NODE_ENV=production PORT=4000 UPLOAD_DIR=/data/uploads
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./

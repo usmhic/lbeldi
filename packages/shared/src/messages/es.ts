@@ -266,6 +266,7 @@ export const es: Messages = {
     join: 'Unirse a Lbeldi',
     dashboard: 'Panel de la cooperativa',
     rights: '© {year} Lbeldi',
+    source: 'Código abierto',
   },
   categories: {
     argan: 'Aceite de argán',

@@ -89,6 +89,8 @@ The Prisma client is generated into `apps/api/src/generated/` (git-ignored) by t
 
 ## Never
 
+- Add a dependency whose licence conflicts with the AGPL or with selling a commercial licence. MIT, BSD,
+  ISC, Apache-2.0, MPL-2.0 and LGPL are fine; GPL, AGPL and non-commercial ones are not.
 - Commit secrets, real credentials or personal data. Demo and CI values must look obviously fake.
 - Edit a migration that is already on `main`; add a new one.
 - Skip, delete or weaken a test to make CI pass.

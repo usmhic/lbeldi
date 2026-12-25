@@ -260,6 +260,7 @@ export const ar: Messages = {
     join: 'انضموا إلى لبلدي',
     dashboard: 'لوحة التعاونية',
     rights: '© {year} لبلدي',
+    source: 'برنامج مفتوح المصدر',
   },
   categories: {
     argan: 'زيت الأركان',

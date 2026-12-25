@@ -265,6 +265,7 @@ export const en = {
     join: 'Join Lbeldi',
     dashboard: 'Cooperative dashboard',
     rights: '© {year} Lbeldi',
+    source: 'Open source',
   },
   categories: {
     argan: 'Argan oil',
