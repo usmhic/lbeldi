@@ -67,6 +67,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Every page of the website was reviewed on phones, tablets and wide screens, in French and Arabic:
+  fuller buttons and a shorter footer on phones, a header that fits tablets, search fields that say
+  what they search, and buttons and fields that are easier to tap.
+- Pages that need an account say so under their title and bring people back after they sign in.
 - `main` is the only long-lived branch: pull requests go to `main` from short-lived branches.
 - Cart lines keep their controls on one row on phones. Cooperative contact details are links.
 - The demo accounts' password now comes from `SEED_DEMO_PASSWORD`, or is generated and printed by the
@@ -91,6 +95,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Page numbers, filters and text that the database cannot hold return a clear 400 error instead of
+  a server error, and the OpenAPI description covers the error every endpoint can return.
+- Product search ignores capital letters.
+- Unknown addresses and pages that fail to load show a page in the visitor's language, with a way
+  back, instead of the framework's own.
+- A network problem no longer signs people out of the website.
+- Error messages on the website and in the app are in the visitor's language instead of the API's
+  English, and say what to do. Ordering a product that is no longer sold answers 409, like one that
+  is out of stock, instead of 400.
+- Sold-out products say so in the shop, not only on their own page.
+- The admin and dashboard pages no longer link to the public page of a cooperative that is not
+  verified, which does not exist yet.
 - Uploading a damaged image returns a clear 400 error instead of a server error.
 - The language and currency pickers in the header no longer repeat element ids.
 - The API client example falls back to `SEED_DEMO_PASSWORD` when `LBELDI_PASSWORD` is empty.
