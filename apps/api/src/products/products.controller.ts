@@ -8,6 +8,7 @@ import {
 } from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { Auth, CurrentUser } from '../auth/decorators.js';
+import { QueryPage, QueryText } from '../common/query.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { ProductsService } from './products.service.js';
 
@@ -22,20 +23,20 @@ export class ProductsController {
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'cooperative', required: false, description: 'Cooperative slug' })
   @ApiQuery({ name: 'region', required: false })
-  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'page', required: false, type: Number })
   list(
-    @Query('q') q?: string,
-    @Query('category') category?: string,
-    @Query('cooperative') cooperative?: string,
-    @Query('region') region?: string,
-    @Query('page') page?: string,
+    @Query('q', QueryText) q?: string,
+    @Query('category', QueryText) category?: string,
+    @Query('cooperative', QueryText) cooperative?: string,
+    @Query('region', QueryText) region?: string,
+    @Query('page', QueryPage) page?: number,
   ) {
     return this.products.list({
       q,
       category,
       cooperative,
       region,
-      page: page ? Number(page) : undefined,
+      page,
     });
   }
 

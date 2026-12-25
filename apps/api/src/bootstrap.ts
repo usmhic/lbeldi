@@ -42,7 +42,7 @@ export function configureApp(nestApp: INestApplication): void {
 
 /** The API's description, served at /docs and saved in docs/openapi.json. */
 export function openApiDocument(app: INestApplication) {
-  return SwaggerModule.createDocument(
+  const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
       .setTitle('Lbeldi API')
@@ -51,4 +51,40 @@ export function openApiDocument(app: INestApplication) {
       .addBearerAuth()
       .build(),
   );
+  // Every error has the same shape, so it is described once and referenced everywhere.
+  document.components = {
+    ...document.components,
+    schemas: {
+      ...document.components?.schemas,
+      Error: {
+        type: 'object',
+        required: ['statusCode', 'message'],
+        properties: {
+          statusCode: { type: 'integer', example: 400 },
+          message: { type: 'string', example: 'Validation failed' },
+          error: { type: 'string', example: 'Bad Request' },
+          issues: {
+            type: 'array',
+            description: 'The fields to correct, when validation failed',
+            items: {
+              type: 'object',
+              required: ['path', 'message'],
+              properties: { path: { type: 'string' }, message: { type: 'string' } },
+            },
+          },
+        },
+      },
+    },
+  };
+  for (const path of Object.values(document.paths)) {
+    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      const operation = path[method];
+      if (!operation) continue;
+      operation.responses.default ??= {
+        description: 'An error',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+      };
+    }
+  }
+  return document;
 }

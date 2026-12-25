@@ -143,6 +143,33 @@ describe.skipIf(!process.env.DATABASE_URL)('platform', () => {
     expect(buyer.status).toBe(403);
   });
 
+  it('answers 400, never 500, to query values it cannot use', async () => {
+    for (const path of [
+      '/products?page=abc',
+      '/products?page=0',
+      '/products?page=99999999999999999999',
+      '/products?q=a&q=b',
+      '/products?q=%00',
+      '/products?category=a&category=b',
+      '/cooperatives?page=1.5',
+      '/cooperatives?region=a&region=b',
+    ]) {
+      const res = await http.get(path);
+      expect(res.status, path).toBe(400);
+      expect(res.body, path).toMatchObject({ statusCode: 400, message: 'Validation failed' });
+    }
+    const orders = await http
+      .get('/me/orders?status=NOPE')
+      .set('Authorization', `Bearer ${coopToken}`);
+    expect(orders.status).toBe(400);
+    const nul = await http
+      .patch('/me/cooperative')
+      .set('Authorization', `Bearer ${coopToken}`)
+      .send({ name: 'Bad\u0000name' });
+    expect(nul.status).toBe(400);
+    expect((await http.get('/products?q=&page=2')).status).toBe(200);
+  });
+
   it('limits repeated sign-in attempts', async () => {
     process.env.AUTH_RATE_LIMIT = '3';
     const attempt = () =>

@@ -3,6 +3,7 @@ import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { type UpdateCooperativeInput, updateCooperativeSchema } from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { Auth, CurrentUser } from '../auth/decorators.js';
+import { QueryPage, QueryText } from '../common/query.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { CooperativesService } from './cooperatives.service.js';
 
@@ -15,9 +16,13 @@ export class CooperativesController {
   @ApiOperation({ summary: 'List verified cooperatives' })
   @ApiQuery({ name: 'region', required: false })
   @ApiQuery({ name: 'q', required: false })
-  @ApiQuery({ name: 'page', required: false })
-  list(@Query('region') region?: string, @Query('q') q?: string, @Query('page') page?: string) {
-    return this.cooperatives.list({ region, q, page: page ? Number(page) : undefined });
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  list(
+    @Query('region', QueryText) region?: string,
+    @Query('q', QueryText) q?: string,
+    @Query('page', QueryPage) page?: number,
+  ) {
+    return this.cooperatives.list({ region, q, page });
   }
 
   @Get('cooperatives/:slug')

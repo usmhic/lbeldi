@@ -18,12 +18,15 @@ import { SkipThrottle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import {
   type CheckoutInput,
+  ORDER_STATUSES,
+  type OrderStatus,
   type UpdateOrderStatusInput,
   checkoutSchema,
   updateOrderStatusSchema,
 } from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { Auth, CurrentUser } from '../auth/decorators.js';
+import { QueryEnum } from '../common/query.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/payment-provider.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -133,8 +136,11 @@ export class OrdersController {
   @Get('me/orders')
   @ApiOperation({ summary: 'List the orders a cooperative has received' })
   @Auth('COOP_OWNER')
-  @ApiQuery({ name: 'status', required: false })
-  cooperativeOrders(@CurrentUser() user: AuthUser, @Query('status') status?: string) {
+  @ApiQuery({ name: 'status', required: false, enum: ORDER_STATUSES })
+  cooperativeOrders(
+    @CurrentUser() user: AuthUser,
+    @Query('status', new QueryEnum(ORDER_STATUSES)) status?: OrderStatus,
+  ) {
     return this.orders.listForCooperative(user, status);
   }
 

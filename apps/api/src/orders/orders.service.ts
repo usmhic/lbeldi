@@ -11,6 +11,7 @@ import {
   type CheckoutResponse,
   type Locale,
   type OrderDto,
+  type OrderStatus,
   type UpdateOrderStatusInput,
   canTransition,
   localize,
@@ -58,10 +59,10 @@ export class OrdersService {
       include: { cooperative: true },
     });
     if (products.length !== quantities.size)
-      throw new BadRequestException('Some products no longer exist');
+      throw new ConflictException('Some products no longer exist');
     for (const p of products) {
       if (p.status !== 'ACTIVE' || p.cooperative.status !== 'VERIFIED') {
-        throw new BadRequestException(`"${localize(p.title as object, 'en')}" is not available`);
+        throw new ConflictException(`"${localize(p.title as object, 'en')}" is not available`);
       }
     }
 
@@ -246,16 +247,14 @@ export class OrdersService {
     return orders.map(toOrderDto);
   }
 
-  async listForCooperative(user: AuthUser, status?: string): Promise<OrderDto[]> {
+  async listForCooperative(user: AuthUser, status?: OrderStatus): Promise<OrderDto[]> {
     const coop = await this.prisma.cooperative.findUnique({ where: { ownerId: user.id } });
     if (!coop) throw new NotFoundException('You do not have a cooperative');
     const orders = await this.prisma.order.findMany({
       where: {
         cooperativeId: coop.id,
         // Unpaid orders are not the cooperative's to prepare yet.
-        status: status
-          ? (status as Prisma.EnumOrderStatusFilter['equals'])
-          : { not: 'PENDING_PAYMENT' },
+        status: status ?? { not: 'PENDING_PAYMENT' },
       },
       include: { ...orderInclude, buyer: { select: { name: true, email: true } } },
       orderBy: { createdAt: 'desc' },

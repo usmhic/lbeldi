@@ -17,6 +17,7 @@ import {
 } from '@lbeldi/shared';
 import { Auth } from '../auth/decorators.js';
 import { toCooperativeDto } from '../common/mappers.js';
+import { QueryEnum } from '../common/query.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { NotificationsService } from '../mail/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -33,9 +34,11 @@ export class AdminController {
   @Get('cooperatives')
   @ApiOperation({ summary: 'List cooperatives, with an optional status' })
   @ApiQuery({ name: 'status', required: false, enum: COOPERATIVE_STATUSES })
-  async cooperatives(@Query('status') status?: CooperativeStatus) {
+  async cooperatives(
+    @Query('status', new QueryEnum(COOPERATIVE_STATUSES)) status?: CooperativeStatus,
+  ) {
     const coops = await this.prisma.cooperative.findMany({
-      where: status && COOPERATIVE_STATUSES.includes(status) ? { status } : {},
+      where: status ? { status } : {},
       include: {
         storySections: true,
         _count: { select: { products: true } },
