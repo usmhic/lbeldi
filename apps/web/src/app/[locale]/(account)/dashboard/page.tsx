@@ -8,14 +8,17 @@ import { ProductsPanel } from '@/components/dashboard/products-panel';
 import { ProfileForm } from '@/components/dashboard/profile-form';
 import { StoryForm } from '@/components/dashboard/story-form';
 import { useSession } from '@/components/providers';
+import { SignInPrompt } from '@/components/sign-in-prompt';
 import { Link } from '@/i18n/navigation';
 import { coopApi } from '@/lib/api';
+import { useErrorText } from '@/lib/use-error-text';
 
 const TABS = ['profile', 'story', 'products', 'orders'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function DashboardPage() {
   const t = useTranslations();
+  const errorText = useErrorText();
   const { token, user, ready } = useSession();
   const [tab, setTab] = useState<Tab>('profile');
   const [coop, setCoop] = useState<CooperativeDto | null>(null);
@@ -26,17 +29,12 @@ export default function DashboardPage() {
       coopApi
         .get(token)
         .then(setCoop)
-        .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+        .catch((e: unknown) => setError(errorText(e)));
     }
-  }, [token, user]);
+  }, [token, user, errorText]);
 
   if (!ready) return <p>{t('common.loading')}</p>;
-  if (!token || user?.role !== 'COOP_OWNER')
-    return (
-      <Link href="/login?next=/dashboard" className="btn">
-        {t('nav.login')}
-      </Link>
-    );
+  if (!token || user?.role !== 'COOP_OWNER') return <SignInPrompt title={t('dashboard.title')} />;
   if (error)
     return (
       <p role="alert" className="notice bg-red-50 text-red-800">
@@ -59,9 +57,12 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="h-section">{coop.name}</h1>
-        <Link href={`/cooperatives/${coop.slug}`} className="btn-secondary">
-          {t('common.viewStory')}
-        </Link>
+        {/* The public page exists once the cooperative is verified. */}
+        {coop.status === 'VERIFIED' && (
+          <Link href={`/cooperatives/${coop.slug}`} className="btn-secondary">
+            {t('common.viewStory')}
+          </Link>
+        )}
       </div>
       {coop.status === 'PENDING' && (
         <p className="notice bg-amber-50 text-amber-900">{t('dashboard.pendingBanner')}</p>
@@ -87,7 +88,7 @@ export default function DashboardPage() {
             aria-controls={`panel-${key}`}
             tabIndex={tab === key ? 0 : -1}
             onClick={() => setTab(key)}
-            className={`-mb-px min-h-11 shrink-0 border-b-2 px-4 text-sm font-medium ${tab === key ? 'border-madder text-madder' : 'border-transparent text-muted hover:text-ink'}`}
+            className={`-mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm sm:px-4 font-medium ${tab === key ? 'border-madder text-madder' : 'border-transparent text-muted hover:text-ink'}`}
           >
             {t(`dashboard.${key}`)}
           </button>

@@ -1,7 +1,8 @@
+import { errorMessageKey } from '@lbeldi/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text } from 'react-native';
-import { ApiError, api } from '@/api';
+import { api } from '@/api';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
 import { Button, Field, Notice, Screen, Section, styles } from '@/ui';
@@ -27,11 +28,12 @@ export default function Login() {
       router.back();
     } catch (e) {
       setError(
-        e instanceof ApiError && e.status === 401
-          ? t('auth.invalid')
-          : e instanceof Error
-            ? e.message
-            : t('common.error'),
+        t(
+          errorMessageKey(
+            e,
+            mode === 'login' ? { 401: 'auth.invalid' } : { 409: 'errors.emailTaken' },
+          ),
+        ),
       );
     } finally {
       setBusy(false);

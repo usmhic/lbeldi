@@ -6,8 +6,10 @@ import { type FormEvent, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { OrderSummary } from '@/components/order-summary';
 import { useSession, useShop } from '@/components/providers';
+import { SignInPrompt } from '@/components/sign-in-prompt';
 import { Link } from '@/i18n/navigation';
 import { buyerApi } from '@/lib/api';
+import { useErrorText } from '@/lib/use-error-text';
 
 const FIELDS: {
   name: keyof Address;
@@ -27,6 +29,7 @@ const FIELDS: {
 
 export default function CheckoutPage() {
   const t = useTranslations();
+  const errorText = useErrorText();
   const locale = useLocale() as Locale;
   const { token, ready } = useSession();
   const { cart, currency, clearCart, paymentProvider } = useShop();
@@ -58,17 +61,18 @@ export default function CheckoutPage() {
     );
   }
   if (!token) {
+    return <SignInPrompt title={t('checkout.title')} message={t('checkout.signInFirst')} />;
+  }
+  if (cart.length === 0 && !pending) {
     return (
-      <div className="container-page py-24 text-center">
-        <p className="mb-6 text-lg">{t('checkout.signInFirst')}</p>
-        <Link href={{ pathname: '/login', query: { next: '/checkout' } }} className="btn">
-          {t('nav.login')}
+      <div className="container-page py-16 text-center md:py-24">
+        <h1 className="mb-2 font-display text-2xl font-semibold">{t('checkout.title')}</h1>
+        <p className="mb-8 text-muted">{t('cart.empty')}</p>
+        <Link href="/shop" className="btn">
+          {t('common.shopNow')}
         </Link>
       </div>
     );
-  }
-  if (cart.length === 0 && !pending) {
-    return <p className="container-page py-24 text-center text-muted">{t('cart.empty')}</p>;
   }
 
   async function placeOrder(e: FormEvent<HTMLFormElement>) {
@@ -93,7 +97,7 @@ export default function CheckoutPage() {
       }
       setPending(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(errorText(err, { 409: 'errors.cartChanged' }));
     } finally {
       setBusy(false);
     }
@@ -112,7 +116,7 @@ export default function CheckoutPage() {
         setPending(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -122,7 +126,7 @@ export default function CheckoutPage() {
   const current = pending ? 1 : 0;
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-8 md:py-10">
       <h1 className="h-section mb-6">{t('checkout.title')}</h1>
       <ol className="mb-8 flex items-center gap-3 text-sm" aria-label={t('checkout.title')}>
         {steps.map((label, i) => (
@@ -146,7 +150,7 @@ export default function CheckoutPage() {
           {error}
         </p>
       )}
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         {pending ? (
           <section className="card h-fit space-y-5 p-6">
             <h2 className="text-lg font-semibold">{t('checkout.payment')}</h2>

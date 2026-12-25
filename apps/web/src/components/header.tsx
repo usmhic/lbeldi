@@ -63,6 +63,10 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut } = useSession();
+  const leave = () => {
+    signOut();
+    router.push('/');
+  };
   const { cart } = useShop();
   const [open, setOpen] = useState(false);
   const count = cart.reduce((n, l) => n + l.quantity, 0);
@@ -86,7 +90,7 @@ export function Header() {
       >
         {t('common.skipToContent')}
       </a>
-      <div className="container-page flex h-16 items-center gap-6">
+      <div className="container-page flex h-16 items-center gap-3 lg:gap-6">
         <Link
           href="/"
           className="flex items-center gap-2.5 text-ink"
@@ -98,13 +102,13 @@ export function Header() {
           </span>
         </Link>
 
-        <nav aria-label={t('common.menu')} className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t('common.menu')} className="hidden items-center md:flex lg:gap-1">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? 'page' : undefined}
-              className={`rounded-full px-3 py-2 text-sm font-medium transition hover:bg-wool-dark ${isActive(l.href) ? 'text-madder' : 'text-ink'}`}
+              className={`rounded-full px-2.5 py-2 text-sm font-medium whitespace-nowrap transition lg:px-3 hover:bg-wool-dark ${isActive(l.href) ? 'text-madder' : 'text-ink'}`}
             >
               {l.label}
             </Link>
@@ -128,11 +132,8 @@ export function Header() {
           {user ? (
             <button
               type="button"
-              className="btn-ghost hidden md:inline-flex"
-              onClick={() => {
-                signOut();
-                router.push('/');
-              }}
+              className="btn-ghost hidden whitespace-nowrap lg:inline-flex"
+              onClick={leave}
             >
               {t('nav.logout')}
             </button>
@@ -172,10 +173,7 @@ export function Header() {
               <button
                 type="button"
                 className="rounded-xl px-3 py-3 text-start text-base font-medium hover:bg-wool-dark"
-                onClick={() => {
-                  signOut();
-                  router.push('/');
-                }}
+                onClick={leave}
               >
                 {t('nav.logout')}
               </button>
@@ -192,8 +190,13 @@ export function Header() {
         </div>
       )}
       <div className="hidden border-t border-line md:block lg:hidden">
-        <div className="container-page flex justify-end py-2">
+        <div className="container-page flex items-center justify-end gap-3 py-2">
           <Preferences />
+          {user && (
+            <button type="button" className="btn-ghost" onClick={leave}>
+              {t('nav.logout')}
+            </button>
+          )}
         </div>
       </div>
     </header>

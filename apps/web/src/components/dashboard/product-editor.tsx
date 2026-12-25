@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { LocalizedField } from '@/components/localized-field';
 import { Field, FormError } from './field';
 import { ImageListField } from './image-field';
+import { useErrorText } from '@/lib/use-error-text';
 
 export const emptyProduct: ProductInput = {
   title: {},
@@ -30,6 +31,7 @@ export function ProductEditor({
   onCancel: () => void;
 }) {
   const t = useTranslations();
+  const errorText = useErrorText();
   const [p, setP] = useState(initial);
   const [price, setPrice] = useState((initial.priceMad / 100).toString());
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function ProductEditor({
         try {
           await onSave({ ...p, priceMad: Math.round(Number(price) * 100) });
         } catch (err) {
-          setError(err instanceof Error ? err.message : String(err));
+          setError(errorText(err));
         } finally {
           setBusy(false);
         }

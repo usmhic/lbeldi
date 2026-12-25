@@ -16,7 +16,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { authApi } from '@/lib/api';
+import { ApiError, authApi } from '@/lib/api';
 import { type CartLine, addLine, setQuantity } from '@/lib/cart';
 
 interface Session {
@@ -83,7 +83,10 @@ export function Providers({
         setToken(saved);
         setUser(me);
       })
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch((error: unknown) => {
+        // Only a refused token signs the visitor out; a network problem must not.
+        if (error instanceof ApiError && error.status === 401) localStorage.removeItem(TOKEN_KEY);
+      })
       .finally(() => setReady(true));
   }, []);
 

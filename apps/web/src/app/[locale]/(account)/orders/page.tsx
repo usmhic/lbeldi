@@ -4,6 +4,7 @@ import { type Locale, type OrderDto, formatMoney, localize } from '@lbeldi/share
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/components/providers';
+import { SignInPrompt } from '@/components/sign-in-prompt';
 import { Link } from '@/i18n/navigation';
 import { buyerApi } from '@/lib/api';
 
@@ -23,18 +24,20 @@ export default function OrdersPage() {
   }, [token]);
 
   if (!ready) return <p>{t('common.loading')}</p>;
-  if (!token)
-    return (
-      <Link href="/login" className="btn">
-        {t('nav.login')}
-      </Link>
-    );
+  if (!token) return <SignInPrompt title={t('orders.title')} />;
   if (!orders) return <p>{t('common.loading')}</p>;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="h-section">{t('orders.title')}</h1>
-      {orders.length === 0 && <p className="text-muted">{t('orders.empty')}</p>}
+      {orders.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+          <p className="mb-6 text-muted">{t('orders.empty')}</p>
+          <Link href="/shop" className="btn">
+            {t('common.shopNow')}
+          </Link>
+        </div>
+      )}
       {orders.map((order) => (
         <div key={order.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

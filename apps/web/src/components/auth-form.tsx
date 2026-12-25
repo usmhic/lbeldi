@@ -5,16 +5,21 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
-import { ApiError, authApi } from '@/lib/api';
+import { authApi } from '@/lib/api';
+import { useErrorText } from '@/lib/use-error-text';
 import { useSession } from './providers';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const t = useTranslations();
+  const errorText = useErrorText();
   const locale = useLocale() as Locale;
   const router = useRouter();
-  const next = useSearchParams().get('next');
+  const params = useSearchParams();
+  const next = params.get('next');
   const { signIn } = useSession();
-  const [accountType, setAccountType] = useState<'buyer' | 'cooperative'>('buyer');
+  const [accountType, setAccountType] = useState<'buyer' | 'cooperative'>(
+    params.get('type') === 'cooperative' ? 'cooperative' : 'buyer',
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -50,11 +55,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : home);
     } catch (err) {
       setError(
-        err instanceof ApiError && err.status === 401
-          ? t('auth.invalid')
-          : err instanceof Error
-            ? err.message
-            : t('common.error'),
+        errorText(err, mode === 'login' ? { 401: 'auth.invalid' } : { 409: 'errors.emailTaken' }),
       );
     } finally {
       setBusy(false);
@@ -66,7 +67,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       <h1 className="h-section text-center">
         {t(mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle')}
       </h1>
-      <form onSubmit={submit} className="card space-y-5 p-6 sm:p-8">
+      <form onSubmit={submit} className="card space-y-5 p-5 sm:p-8">
         {error && (
           <p role="alert" className="notice bg-red-50 text-red-800">
             {error}
@@ -76,11 +77,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <>
             <fieldset>
               <legend className="label">{t('auth.accountType')}</legend>
-              <div className="flex gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {(['buyer', 'cooperative'] as const).map((type) => (
                   <label
                     key={type}
-                    className={`chip min-h-11 flex-1 cursor-pointer justify-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-majorelle ${accountType === type ? 'chip-active' : ''}`}
+                    className={`chip min-h-11 cursor-pointer justify-center px-2 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-majorelle ${accountType === type ? 'chip-active' : ''}`}
                   >
                     <input
                       type="radio"
@@ -163,8 +164,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {t('auth.submit')}
         </button>
         <Link
-          href={mode === 'login' ? '/register' : '/login'}
-          className="block text-center text-sm font-medium text-majorelle"
+          href={{
+            pathname: mode === 'login' ? '/register' : '/login',
+            // Whoever changes their mind still lands on the page they came for.
+            query: next ? { next } : {},
+          }}
+          className="flex min-h-11 items-center justify-center text-center text-sm font-medium text-majorelle hover:underline"
         >
           {t(mode === 'login' ? 'auth.noAccount' : 'auth.haveAccount')}
         </Link>

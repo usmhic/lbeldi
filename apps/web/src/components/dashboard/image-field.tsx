@@ -4,11 +4,13 @@ import { useTranslations } from 'next-intl';
 import { type ChangeEvent, useId, useRef, useState } from 'react';
 import { useSession } from '@/components/providers';
 import { uploadImage } from '@/lib/api';
+import { useErrorText } from '@/lib/use-error-text';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif';
 
 function useUploader() {
   const t = useTranslations('upload');
+  const errorText = useErrorText();
   const { token } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +23,7 @@ function useUploader() {
     try {
       for (const file of files) urls.push((await uploadImage(token, file)).url);
     } catch (e) {
-      setError(t('failed', { reason: e instanceof Error ? e.message : String(e) }));
+      setError(t('failed', { reason: errorText(e, { 400: 'upload.unsupported' }) }));
     } finally {
       setBusy(false);
     }

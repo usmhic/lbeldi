@@ -30,12 +30,12 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
 
   return (
     <div>
-      <section className="container-page grid items-center gap-10 pt-12 pb-16 md:grid-cols-2 md:pt-20 md:pb-24">
+      <section className="container-page grid items-center gap-10 pt-8 pb-12 md:grid-cols-2 md:pt-20 md:pb-24">
         <div className="space-y-6">
           <p className="eyebrow">{t('home.heroEyebrow')}</p>
           <h1 className="h-display">{t('home.heroTitle')}</h1>
           <p className="max-w-xl text-lg leading-relaxed text-muted">{t('home.heroSubtitle')}</p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
             <Link href="/shop" className="btn">
               {t('common.shopNow')}
               <Icon name="arrow" className="h-4 w-4" />
@@ -88,7 +88,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         </ul>
       </section>
 
-      <section className="container-page space-y-8 py-16 md:py-20">
+      <section className="container-page space-y-8 py-12 md:py-20">
         <SectionHeader
           title={t('home.featuredCoops')}
           lead={t('home.coopsLead')}
@@ -145,7 +145,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p className="text-lg font-semibold">{t('home.forCoopsTitle')}</p>
               <p className="text-sm text-white/70">{t('home.forCoopsBody')}</p>
             </div>
-            <Link href="/register" className="btn bg-white text-ink hover:bg-wool-dark">
+            <Link
+              href="/register?type=cooperative"
+              className="btn w-full bg-white text-ink hover:bg-wool-dark sm:w-auto"
+            >
               {t('home.forCoopsCta')}
             </Link>
           </div>

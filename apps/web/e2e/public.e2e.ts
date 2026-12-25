@@ -34,7 +34,7 @@ test('the shop lists products and filters them by category', async ({ page }) =>
 test('a cooperative tells its story and lists its products', async ({ page }) => {
   await page.goto('/en/cooperatives');
   const card = page.locator('main a[href^="/en/cooperatives/"]').first();
-  const name = (await card.locator('h3').textContent())?.trim() ?? '';
+  const name = (await card.getByRole('heading').textContent())?.trim() ?? '';
   expect(name).not.toBe('');
   await card.click();
 
@@ -52,3 +52,37 @@ test('a product page shows the maker and the price', async ({ page }) => {
   await expect(page.getByRole('main').getByText(/MAD/).first()).toBeVisible();
   await capture(page, 'product');
 });
+
+test("an unknown address shows a page in the visitor's language", async ({ page }) => {
+  const response = await page.goto('/fr/nope');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
+});
+
+test('a page that needs an account asks to sign in and comes back', async ({ page }) => {
+  await page.goto('/en/orders');
+  await expect(page.getByRole('heading', { level: 1, name: 'My orders' })).toBeVisible();
+  await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get('next') === '/orders');
+});
+
+for (const width of [360, 768, 1280]) {
+  test(`pages fit a screen ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [
+      '/en',
+      '/fr/shop',
+      '/ar/shop',
+      '/fr/cooperatives',
+      '/en/cart',
+      '/ar/register',
+    ]) {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+}

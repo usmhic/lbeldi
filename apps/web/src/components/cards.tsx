@@ -34,9 +34,12 @@ export async function VerifiedBadge({
 export async function CooperativeCard({
   coop,
   locale,
+  heading: Heading = 'h3',
 }: {
   coop: CooperativeSummaryDto;
   locale: Locale;
+  /** h2 on pages where the cards come right after the title, so no level is skipped. */
+  heading?: 'h2' | 'h3';
 }) {
   const t = await getTranslations();
   return (
@@ -51,7 +54,7 @@ export async function CooperativeCard({
       />
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-xl font-semibold leading-snug">{coop.name}</h3>
+          <Heading className="font-display text-xl font-semibold leading-snug">{coop.name}</Heading>
           <VerifiedBadge status={coop.status} compact />
         </div>
         <p className="line-clamp-2 text-sm leading-relaxed text-muted">
@@ -67,8 +70,18 @@ export async function CooperativeCard({
   );
 }
 
-export async function ProductCard({ product, locale }: { product: ProductDto; locale: Locale }) {
+export async function ProductCard({
+  product,
+  locale,
+  heading: Heading = 'h3',
+}: {
+  product: ProductDto;
+  locale: Locale;
+  heading?: 'h2' | 'h3';
+}) {
+  const t = await getTranslations('product');
   const title = localize(product.title, locale);
+  const soldOut = product.stock <= 0;
   return (
     <Link href={`/products/${product.id}`} className="group block">
       <div className="overflow-hidden rounded-2xl border border-line bg-white">
@@ -83,13 +96,16 @@ export async function ProductCard({ product, locale }: { product: ProductDto; lo
         <p className="flex items-center gap-1 text-xs text-muted">
           {product.cooperative.name}
           {product.cooperative.status === 'VERIFIED' && (
-            <Icon name="shield" className="h-3.5 w-3.5 text-majorelle" />
+            <Icon name="shield" className="h-3.5 w-3.5 shrink-0 text-majorelle" />
           )}
         </p>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-madder">
+        <Heading className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-madder">
           {title}
-        </h3>
-        <Price amountMad={product.priceMad} className="block text-sm font-semibold" />
+        </Heading>
+        <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+          <Price amountMad={product.priceMad} className={soldOut ? 'text-muted' : undefined} />
+          {soldOut && <span className="text-red-700">{t('outOfStock')}</span>}
+        </p>
       </div>
     </Link>
   );
@@ -113,10 +129,7 @@ export function SectionHeader({
         {lead && <p className="text-muted">{lead}</p>}
       </div>
       {href && (
-        <Link
-          href={href}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-madder hover:text-madder-dark"
-        >
+        <Link href={href} className="link">
           {linkLabel}
           <Icon name="arrow" className="h-4 w-4" />
         </Link>

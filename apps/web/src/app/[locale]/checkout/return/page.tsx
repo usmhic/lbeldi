@@ -57,7 +57,7 @@ function Return() {
 
   return (
     <div className="container-page max-w-md py-20 text-center" role="status" aria-live="polite">
-      <p className="mb-8 text-xl font-medium">{message}</p>
+      <h1 className="mb-8 text-xl font-medium">{message}</h1>
       {status !== null && (
         <Link href={status === 'FAILED' ? '/cart' : '/orders'} className="btn">
           {status === 'FAILED' ? t('nav.cart') : t('nav.orders')}

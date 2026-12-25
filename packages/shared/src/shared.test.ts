@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   LOCALES,
   MESSAGES,
+  errorMessageKey,
   PRODUCT_CATEGORIES,
   REGIONS,
   canTransition,
@@ -35,7 +36,21 @@ describe('locales', () => {
   it('has the same message keys in every language', () => {
     const base = keysOf(MESSAGES.en).sort();
     expect(keysOf(MESSAGES.fr).sort()).toEqual(base);
+    expect(keysOf(MESSAGES.es).sort()).toEqual(base);
     expect(keysOf(MESSAGES.ar).sort()).toEqual(base);
+  });
+
+  it('explains failed requests in words', () => {
+    expect(errorMessageKey({ status: 409 })).toBe('errors.changed');
+    expect(errorMessageKey({ status: 409 }, { 409: 'errors.cartChanged' })).toBe(
+      'errors.cartChanged',
+    );
+    expect(errorMessageKey({ status: 502 })).toBe('common.error');
+    expect(errorMessageKey(new TypeError('Failed to fetch'))).toBe('errors.offline');
+    for (const status of [400, 401, 403, 404, 409, 413, 429]) {
+      const key = errorMessageKey({ status });
+      expect(translate('ar', key), key).not.toBe(key);
+    }
   });
 
   it('fills placeholders', () => {

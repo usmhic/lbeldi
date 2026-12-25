@@ -64,13 +64,13 @@ html {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-ink transition hover:bg-wool-dark;
   }
   .input {
-    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-madder focus:ring-4 focus:ring-madder/10;
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 text-base outline-none lg:text-sm transition placeholder:text-muted/70 focus:border-madder focus:ring-4 focus:ring-madder/10;
   }
   textarea.input {
     @apply py-2.5;
   }
   .select {
-    @apply min-h-10 rounded-full border border-line bg-white ps-3 pe-8 text-sm font-medium outline-none focus:border-madder;
+    @apply min-h-10 rounded-full border border-line bg-white ps-3 pe-8 text-base font-medium lg:text-sm outline-none focus:border-madder;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
@@ -90,16 +90,20 @@ html {
     @apply tracking-normal;
   }
   .h-display {
-    @apply font-display text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl;
+    @apply font-display text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl lg:text-6xl;
   }
   .h-section {
     @apply font-display text-2xl font-bold tracking-tight md:text-3xl;
   }
   .chip {
-    @apply inline-flex min-h-9 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-ink transition hover:border-ink/30;
+    @apply inline-flex min-h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-ink transition hover:border-ink/30;
   }
   .chip-active {
     @apply border-ink bg-ink text-white hover:border-ink;
+  }
+  /* "See all" and other links that stand alone: small text, but a comfortable target. */
+  .link {
+    @apply inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-madder underline-offset-2 hover:text-madder-dark hover:underline;
   }
   .notice {
     @apply rounded-xl px-4 py-3 text-sm;

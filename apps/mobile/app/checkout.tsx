@@ -1,4 +1,10 @@
-import { type Address, type CheckoutResponse, formatMoney, localize } from '@lbeldi/shared';
+import {
+  type Address,
+  type CheckoutResponse,
+  errorMessageKey,
+  formatMoney,
+  localize,
+} from '@lbeldi/shared';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -111,7 +117,7 @@ export default function Checkout() {
         setPending(null);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error'));
+      setError(t(errorMessageKey(e)));
     } finally {
       setBusy(false);
     }
@@ -140,7 +146,7 @@ export default function Checkout() {
         if (browser.type !== 'opened') await check(result);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error'));
+      setError(t(errorMessageKey(e, { 409: 'errors.cartChanged' })));
     } finally {
       setBusy(false);
     }

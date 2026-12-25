@@ -11,10 +11,12 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { coopApi } from '@/lib/api';
+import { useErrorText } from '@/lib/use-error-text';
 import { FormError } from './field';
 
 export function OrdersPanel({ token }: { token: string }) {
   const t = useTranslations();
+  const errorText = useErrorText();
   const locale = useLocale() as Locale;
   const [orders, setOrders] = useState<OrderDto[] | null>(null);
   const [tracking, setTracking] = useState<Record<string, string>>({});
@@ -25,8 +27,8 @@ export function OrdersPanel({ token }: { token: string }) {
       coopApi
         .orders(token)
         .then(setOrders)
-        .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e))),
-    [token],
+        .catch((e: unknown) => setError(errorText(e))),
+    [token, errorText],
   );
   useEffect(() => void reload(), [reload]);
 

@@ -29,6 +29,25 @@ export const en = {
     photoOf: 'Photo {n} of {total}',
     menu: 'Menu',
     seeAll: 'See all',
+    find: 'Search',
+    retry: 'Try again',
+  },
+  errors: {
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'The page you are looking for does not exist, or no longer does.',
+    title: 'This page could not be loaded',
+    body: 'Something went wrong on our side. Please try again in a moment.',
+    invalid: 'Some details are not valid. Check them and try again.',
+    signInAgain: 'Your session has ended. Sign in again.',
+    notAllowed: 'Your account cannot do this.',
+    gone: 'This no longer exists. Reload the page.',
+    changed: 'This changed in the meantime. Reload the page and try again.',
+    fileTooLarge: 'This file is too large.',
+    tooMany: 'Too many attempts. Wait a minute and try again.',
+    offline: 'Lbeldi could not be reached. Check your connection and try again.',
+    emailTaken: 'An account already uses this email. Sign in instead.',
+    cartChanged:
+      'A product in your cart just sold out or is no longer sold. Update your cart and try again.',
   },
   nav: {
     home: 'Home',
@@ -87,6 +106,7 @@ export const en = {
     check3: 'Certifications reviewed',
     chapter: 'Chapter {n}',
     lead: 'Read their story, then shop what they make.',
+    search: 'Search by name',
   },
   product: {
     howItsMade: 'How it is made',
@@ -166,6 +186,8 @@ export const en = {
     haveAccount: 'Already have an account? Sign in',
     submit: 'Continue',
     invalid: 'Email or password is incorrect.',
+    signInToContinue: 'Sign in to see this page.',
+    wrongAccount: 'This page is for another type of account.',
   },
   dashboard: {
     title: 'My cooperative',
@@ -223,6 +245,7 @@ export const en = {
     hint: 'JPEG, PNG, WebP or HEIC, up to 8 MB. Location data is removed automatically.',
     failed: 'This photo could not be uploaded: {reason}',
     tooMany: 'You can add up to {count} photos.',
+    unsupported: 'Choose a JPEG, PNG, WebP or HEIC picture.',
   },
   admin: {
     title: 'Cooperative verification',

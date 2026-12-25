@@ -18,7 +18,7 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="container-page py-24 text-center">
+      <div className="container-page py-16 text-center md:py-24">
         <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-madder-soft text-madder">
           <Icon name="cart" className="h-7 w-7" />
         </span>
@@ -32,9 +32,9 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-8 md:py-10">
       <h1 className="h-section mb-8">{t('cart.title')}</h1>
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           {groups.size > 1 && (
             <p className="notice bg-majorelle-soft text-majorelle">{t('cart.splitNotice')}</p>
@@ -90,10 +90,7 @@ export default function CartPage() {
               </ul>
             </section>
           ))}
-          <Link
-            href="/shop"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-madder"
-          >
+          <Link href="/shop" className="link">
             <Icon name="arrow" className="h-4 w-4 rotate-180" />
             {t('cart.continueShopping')}
           </Link>

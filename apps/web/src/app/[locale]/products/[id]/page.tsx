@@ -40,11 +40,11 @@ export default async function ProductPage({ params }: { params: Params }) {
   const howItsMade = localize(product.howItsMade, locale);
 
   return (
-    <div className="container-page py-8">
-      <nav aria-label={t('common.breadcrumb')} className="mb-6 text-sm text-muted">
+    <div className="container-page py-5 md:py-8">
+      <nav aria-label={t('common.breadcrumb')} className="mb-3 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
-            <Link href="/shop" className="hover:text-ink">
+            <Link href="/shop" className="inline-block py-1.5 hover:text-ink">
               {t('nav.shop')}
             </Link>
           </li>
@@ -52,21 +52,21 @@ export default async function ProductPage({ params }: { params: Params }) {
           <li>
             <Link
               href={{ pathname: '/shop', query: { category: product.category } }}
-              className="hover:text-ink"
+              className="inline-block py-1.5 hover:text-ink"
             >
               {t(`categories.${product.category}`)}
             </Link>
           </li>
         </ol>
       </nav>
-      <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+      <div className="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-16">
         <ProductGallery images={product.images} seed={product.id} alt={title} />
 
-        <div className="space-y-8">
+        <div className="space-y-7">
           <div className="space-y-3">
             <Link
               href={`/cooperatives/${product.cooperative.slug}`}
-              className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink"
+              className="-my-2 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-muted hover:text-ink"
             >
               {product.cooperative.name}
               <VerifiedBadge status={product.cooperative.status} compact />

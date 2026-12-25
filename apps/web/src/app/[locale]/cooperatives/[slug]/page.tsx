@@ -45,7 +45,7 @@ export default async function CooperativePage({ params }: { params: Params }) {
 
   return (
     <article>
-      <header className="container-page pt-8">
+      <header className="container-page pt-5 md:pt-8">
         <div className="relative overflow-hidden rounded-3xl">
           <Cover src={coop.coverUrl} seed={coop.slug} className="h-80 w-full md:h-96" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/65 via-45% to-ink/0" />
@@ -92,18 +92,18 @@ export default async function CooperativePage({ params }: { params: Params }) {
         </p>
       )}
 
-      <div className="container-page grid gap-12 py-12 lg:grid-cols-[1fr_320px]">
+      <div className="container-page grid gap-12 py-10 lg:grid-cols-[1fr_320px] md:py-12">
         <div className="space-y-14">
           {story && (
             <section className="space-y-4">
               <p className="eyebrow">{t('coop.ourStory')}</p>
-              <p className="font-display text-2xl leading-relaxed whitespace-pre-line md:text-[28px]">
+              <p className="font-display text-xl leading-relaxed whitespace-pre-line sm:text-2xl md:text-[28px]">
                 {story}
               </p>
             </section>
           )}
           {coop.storySections.map((section, i) => (
-            <section key={section.id} className="grid items-center gap-8 md:grid-cols-2">
+            <section key={section.id} className="grid items-center gap-5 md:grid-cols-2 md:gap-8">
               <Cover
                 src={section.imageUrl}
                 seed={`${coop.slug}-${i}`}

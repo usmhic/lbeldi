@@ -31,6 +31,25 @@ export const es: Messages = {
     photoOf: 'Foto {n} de {total}',
     menu: 'Menú',
     seeAll: 'Ver todo',
+    find: 'Buscar',
+    retry: 'Reintentar',
+  },
+  errors: {
+    notFoundTitle: 'Página no encontrada',
+    notFoundBody: 'La página que buscas no existe o ya no está disponible.',
+    title: 'No se pudo cargar esta página',
+    body: 'Algo ha fallado por nuestra parte. Vuelve a intentarlo en un momento.',
+    invalid: 'Algunos datos no son válidos. Revísalos y vuelve a intentarlo.',
+    signInAgain: 'Tu sesión ha caducado. Inicia sesión de nuevo.',
+    notAllowed: 'Tu cuenta no permite esta acción.',
+    gone: 'Esto ya no existe. Recarga la página.',
+    changed: 'Esto ha cambiado mientras tanto. Recarga la página y vuelve a intentarlo.',
+    fileTooLarge: 'Este archivo es demasiado grande.',
+    tooMany: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+    offline: 'No se pudo conectar con Lbeldi. Comprueba tu conexión y vuelve a intentarlo.',
+    emailTaken: 'Ya existe una cuenta con este correo. Inicia sesión.',
+    cartChanged:
+      'Un producto de tu carrito se acaba de agotar o ya no se vende. Actualiza tu carrito y vuelve a intentarlo.',
   },
   nav: {
     home: 'Inicio',
@@ -88,6 +107,7 @@ export const es: Messages = {
     check3: 'Certificaciones revisadas',
     chapter: 'Capítulo {n}',
     lead: 'Lee su historia y descubre lo que elaboran.',
+    search: 'Buscar por nombre',
   },
   product: {
     howItsMade: 'Cómo se elabora',
@@ -166,6 +186,8 @@ export const es: Messages = {
     haveAccount: '¿Ya tienes cuenta? Inicia sesión',
     submit: 'Continuar',
     invalid: 'El correo o la contraseña no son correctos.',
+    signInToContinue: 'Inicia sesión para ver esta página.',
+    wrongAccount: 'Esta página es para otro tipo de cuenta.',
   },
   dashboard: {
     title: 'Mi cooperativa',
@@ -224,6 +246,7 @@ export const es: Messages = {
     hint: 'JPEG, PNG, WebP o HEIC, hasta 8 MB. Los datos de ubicación se eliminan automáticamente.',
     failed: 'No se pudo subir esta foto: {reason}',
     tooMany: 'Puedes añadir hasta {count} fotos.',
+    unsupported: 'Elige una imagen JPEG, PNG, WebP o HEIC.',
   },
   admin: {
     title: 'Verificación de cooperativas',

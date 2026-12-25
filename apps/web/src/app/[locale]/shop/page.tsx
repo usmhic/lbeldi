@@ -10,19 +10,22 @@ export default async function Shop({
   searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ category?: string; q?: string }>;
+  searchParams: Promise<{ category?: string | string[]; q?: string | string[] }>;
 }) {
   const { locale } = await params;
-  const { category, q } = await searchParams;
+  const query = await searchParams;
+  // A category that does not exist (an old or mistyped link) shows the whole shop.
+  const category = PRODUCT_CATEGORIES.find((c) => c === query.category);
+  const q = typeof query.q === 'string' ? query.q : undefined;
   setRequestLocale(locale);
   const t = await getTranslations();
   const products = await publicApi.products({ category, q });
 
   return (
-    <div className="container-page space-y-8 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="container-page space-y-6 py-8 md:space-y-8 md:py-10">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="h-section">{category ? t(`categories.${category}`) : t('nav.shop')}</h1>
-        <form role="search" className="relative w-full max-w-sm">
+        <form role="search" className="relative w-full sm:max-w-sm">
           {category && <input type="hidden" name="category" value={category} />}
           <label htmlFor="q" className="sr-only">
             {t('common.search')}
@@ -40,12 +43,15 @@ export default async function Shop({
             className="absolute inset-y-1 end-1 grid w-9 place-items-center rounded-full bg-ink text-white"
             aria-label={t('common.search')}
           >
-            <Icon name="arrow" className="h-4 w-4" />
+            <Icon name="search" className="h-4 w-4" />
           </button>
         </form>
       </div>
-      <nav aria-label={t('product.category')} className="-mx-4 overflow-x-auto px-4">
-        <ul className="flex gap-2 pb-1">
+      <nav
+        aria-label={t('product.category')}
+        className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+      >
+        <ul className="flex gap-2 pb-1 lg:flex-wrap">
           <li>
             <Link
               href="/shop"
@@ -75,7 +81,7 @@ export default async function Shop({
       ) : (
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
           {products.items.map((p) => (
-            <ProductCard key={p.id} product={p} locale={locale} />
+            <ProductCard key={p.id} product={p} locale={locale} heading="h2" />
           ))}
         </div>
       )}

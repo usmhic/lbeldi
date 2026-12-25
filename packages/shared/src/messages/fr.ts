@@ -31,6 +31,25 @@ export const fr: Messages = {
     photoOf: 'Photo {n} sur {total}',
     menu: 'Menu',
     seeAll: 'Tout voir',
+    find: 'Rechercher',
+    retry: 'Réessayer',
+  },
+  errors: {
+    notFoundTitle: 'Page introuvable',
+    notFoundBody: 'La page que vous cherchez n’existe pas ou n’existe plus.',
+    title: 'Cette page n’a pas pu être chargée',
+    body: 'Un problème est survenu de notre côté. Réessayez dans un instant.',
+    invalid: 'Certaines informations ne sont pas valides. Vérifiez-les et réessayez.',
+    signInAgain: 'Votre session a expiré. Reconnectez-vous.',
+    notAllowed: 'Votre compte ne permet pas cette action.',
+    gone: 'Cet élément n’existe plus. Rechargez la page.',
+    changed: 'Cet élément a changé entre-temps. Rechargez la page et réessayez.',
+    fileTooLarge: 'Ce fichier est trop volumineux.',
+    tooMany: 'Trop de tentatives. Patientez une minute et réessayez.',
+    offline: 'Impossible de joindre Lbeldi. Vérifiez votre connexion et réessayez.',
+    emailTaken: 'Un compte utilise déjà cet e-mail. Connectez-vous.',
+    cartChanged:
+      'Un produit de votre panier vient d’être épuisé ou n’est plus en vente. Modifiez votre panier et réessayez.',
   },
   nav: {
     home: 'Accueil',
@@ -91,6 +110,7 @@ export const fr: Messages = {
     check3: 'Certifications examinées',
     chapter: 'Chapitre {n}',
     lead: 'Lisez leur histoire, puis découvrez ce qu’elles fabriquent.',
+    search: 'Rechercher par nom',
   },
   product: {
     howItsMade: 'Comment il est fabriqué',
@@ -170,6 +190,8 @@ export const fr: Messages = {
     haveAccount: 'Déjà un compte ? Connectez-vous',
     submit: 'Continuer',
     invalid: 'E-mail ou mot de passe incorrect.',
+    signInToContinue: 'Connectez-vous pour voir cette page.',
+    wrongAccount: 'Cette page est réservée à un autre type de compte.',
   },
   dashboard: {
     title: 'Ma coopérative',
@@ -228,6 +250,7 @@ export const fr: Messages = {
     hint: 'JPEG, PNG, WebP ou HEIC, 8 Mo maximum. Les données de localisation sont supprimées automatiquement.',
     failed: "Cette photo n'a pas pu être envoyée : {reason}",
     tooMany: "Vous pouvez ajouter jusqu'à {count} photos.",
+    unsupported: 'Choisissez une image JPEG, PNG, WebP ou HEIC.',
   },
   admin: {
     title: 'Vérification des coopératives',

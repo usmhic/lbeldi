@@ -8,28 +8,34 @@ export default async function Cooperatives({
   searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ region?: string; q?: string }>;
+  searchParams: Promise<{ region?: string | string[]; q?: string | string[] }>;
 }) {
   const { locale } = await params;
-  const { region, q } = await searchParams;
+  const query = await searchParams;
+  // A region that does not exist (an old or mistyped link) shows every cooperative.
+  const region = REGIONS.find((r) => r === query.region);
+  const q = typeof query.q === 'string' ? query.q : undefined;
   setRequestLocale(locale);
   const t = await getTranslations();
   const coops = await publicApi.cooperatives({ region, q });
 
   return (
-    <div className="container-page space-y-8 py-10">
+    <div className="container-page space-y-6 py-8 md:space-y-8 md:py-10">
       <div className="max-w-2xl space-y-2">
         <h1 className="h-section">{t('nav.cooperatives')}</h1>
         <p className="text-muted">{t('home.coopsLead')}</p>
       </div>
-      <form role="search" className="flex flex-wrap items-end gap-3">
-        <div className="w-full sm:w-64">
+      <form
+        role="search"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap"
+      >
+        <div className="col-span-2 sm:w-64">
           <label htmlFor="q" className="label">
-            {t('common.search')}
+            {t('coop.search')}
           </label>
           <input id="q" name="q" type="search" defaultValue={q} className="input" />
         </div>
-        <div className="w-full sm:w-64">
+        <div className="sm:w-64">
           <label htmlFor="region" className="label">
             {t('coop.region')}
           </label>
@@ -43,7 +49,7 @@ export default async function Cooperatives({
           </select>
         </div>
         <button className="btn" type="submit">
-          {t('common.search')}
+          {t('common.find')}
         </button>
       </form>
       {coops.items.length === 0 ? (
@@ -53,7 +59,7 @@ export default async function Cooperatives({
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {coops.items.map((coop) => (
-            <CooperativeCard key={coop.id} coop={coop} locale={locale} />
+            <CooperativeCard key={coop.id} coop={coop} locale={locale} heading="h2" />
           ))}
         </div>
       )}

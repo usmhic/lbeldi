@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Cover } from '@/components/art';
 import { coopApi } from '@/lib/api';
+import { useErrorText } from '@/lib/use-error-text';
 import { FormError } from './field';
 import { ProductEditor, emptyProduct } from './product-editor';
 
@@ -28,6 +29,7 @@ const toInput = (p: ProductDto): ProductInput => ({
 
 export function ProductsPanel({ token }: { token: string }) {
   const t = useTranslations();
+  const errorText = useErrorText();
   const locale = useLocale() as Locale;
   const [products, setProducts] = useState<ProductDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +39,8 @@ export function ProductsPanel({ token }: { token: string }) {
       coopApi
         .products(token)
         .then(setProducts)
-        .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e))),
-    [token],
+        .catch((e: unknown) => setError(errorText(e))),
+    [token, errorText],
   );
   useEffect(() => void reload(), [reload]);
 
@@ -97,7 +99,7 @@ export function ProductsPanel({ token }: { token: string }) {
                       await coopApi.deleteProduct(token, p.id);
                       await reload();
                     } catch (e) {
-                      setError(e instanceof Error ? e.message : String(e));
+                      setError(errorText(e));
                     }
                   }}
                 >
