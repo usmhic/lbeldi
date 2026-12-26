@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The mobile app fills in the delivery address from the last order.
+- On GitHub, a robot buys a product with the real app on an iPhone simulator and an Android emulator
+  each time the app changes, and keeps the pictures.
 - The mobile app now uses each phone's own components: the system tab bar (Liquid Glass on iOS 26,
   Material on Android), native headers with large titles, the native search bar in the shop, a
   SwiftUI or Material settings list with system pickers for language and currency, SF Symbols and
@@ -110,6 +113,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Mobile app: opening it without signal no longer signs people out.
+- Mobile app: the field being filled in and the main button stay above the keyboard on Android, a tap on a
+  field's label puts the cursor in it, and postal codes accept letters.
 - Page numbers, filters and text that the database cannot hold return a clear 400 error instead of
   a server error, and the OpenAPI description covers the error every endpoint can return.
 - Product search ignores capital letters.

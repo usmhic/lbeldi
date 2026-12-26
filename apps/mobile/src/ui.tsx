@@ -1,10 +1,19 @@
 import { rugFor } from '@lbeldi/shared';
 import { Image } from 'expo-image';
 import { type Href, Link, router } from 'expo-router';
-import { type ComponentProps, type ComponentRef, type ReactNode, type Ref, useState } from 'react';
+import {
+  type ComponentProps,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Image as TiledImage,
+  KeyboardAvoidingView,
   Pressable,
   RefreshControl,
   type RefreshControlProps,
@@ -302,14 +311,16 @@ export function Field({
 }) {
   const { colors, styles } = useUi();
   const [focused, setFocused] = useState(false);
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  useImperativeHandle(ref, () => field.current!, []);
   return (
     <View>
-      <Text style={styles.label}>
+      <Text style={styles.label} onPress={() => field.current?.focus()}>
         {label}
         {required ? <Text style={{ color: colors.madder }}> *</Text> : null}
       </Text>
       <TextInput
-        ref={ref}
+        ref={field}
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
         selectionColor={colors.madder}
@@ -326,6 +337,28 @@ export function Field({
         }}
         style={[styles.input, focused && { borderColor: colors.madder }]}
       />
+    </View>
+  );
+}
+
+/**
+ * A page with a form: it shrinks when the keyboard opens, so the field being filled in and the main
+ * button stay in view. Android draws the keyboard over the app too, so both phones need it.
+ */
+export function FormPage({ children }: { children: ReactNode }) {
+  const { styles } = useUi();
+  const page = useRef<ComponentRef<typeof View>>(null);
+  const [top, setTop] = useState(0);
+  return (
+    <View
+      ref={page}
+      style={styles.screen}
+      // How far down the page starts: under a header, or at the top of the screen.
+      onLayout={() => page.current?.measureInWindow((_x, y) => setTop(y))}
+    >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={top}>
+        {children}
+      </KeyboardAvoidingView>
     </View>
   );
 }

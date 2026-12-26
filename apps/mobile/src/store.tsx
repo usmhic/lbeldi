@@ -23,7 +23,7 @@ import {
   useState,
 } from 'react';
 import { I18nManager } from 'react-native';
-import { api } from './api';
+import { api, ApiError } from './api';
 
 export interface CartLine {
   productId: string;
@@ -58,8 +58,14 @@ interface Store {
 
 const StoreContext = createContext<Store | null>(null);
 const TOKEN_KEY = 'lbeldi_token';
+const USER_KEY = 'lbeldi_user';
 const PREFS_KEY = 'lbeldi_prefs';
 const CART_KEY = 'lbeldi_cart';
+
+async function forgetSession(): Promise<void> {
+  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  await SecureStore.deleteItemAsync(USER_KEY);
+}
 
 function deviceLocale(): Locale {
   const code = getLocales()[0]?.languageCode;
@@ -95,12 +101,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .catch(() => undefined);
         const saved = await SecureStore.getItemAsync(TOKEN_KEY);
         if (saved) {
-          const me = await api.me(saved).catch(() => null);
-          if (me) {
+          try {
+            const me = await api.me(saved);
             setToken(saved);
             setUser(me);
-          } else {
-            await SecureStore.deleteItemAsync(TOKEN_KEY);
+            await SecureStore.setItemAsync(USER_KEY, JSON.stringify(me));
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 401) {
+              await forgetSession();
+            } else {
+              // No signal, or the server is down: they are still signed in, as they were last time.
+              const known = await SecureStore.getItemAsync(USER_KEY);
+              if (known) {
+                setToken(saved);
+                setUser(JSON.parse(known) as UserDto);
+              }
+            }
           }
         }
       } finally {
@@ -146,11 +162,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       user,
       signIn: async (t, u) => {
         await SecureStore.setItemAsync(TOKEN_KEY, t);
+        await SecureStore.setItemAsync(USER_KEY, JSON.stringify(u));
         setToken(t);
         setUser(u);
       },
       signOut: async () => {
-        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        await forgetSession();
         setToken(null);
         setUser(null);
       },

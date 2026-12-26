@@ -2,18 +2,18 @@ import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { errorMessageKey } from '@lbeldi/shared';
 import { router } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, type TextInput } from 'react-native';
+import { Platform, ScrollView, type TextInput } from 'react-native';
 import { api } from '@/api';
 import { haptics } from '@/haptics';
 import { useStore } from '@/store';
-import { Button, Field, Notice } from '@/ui';
+import { Button, Field, FormPage, Notice } from '@/ui';
 import { useUi } from '@/ui-theme';
 
 const MODES = ['login', 'register'] as const;
 
 export default function Login() {
   const { t, signIn, locale } = useStore();
-  const { colors, styles, isDark } = useUi();
+  const { colors, isDark } = useUi();
   const [mode, setMode] = useState<(typeof MODES)[number]>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -51,10 +51,7 @@ export default function Login() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <FormPage>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 20, gap: 18 }}
@@ -110,6 +107,6 @@ export default function Login() {
         />
         <Button title={t('auth.submit')} busy={busy} disabled={!complete} onPress={submit} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </FormPage>
   );
 }

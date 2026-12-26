@@ -37,7 +37,14 @@ src/
   icon.tsx            one name for each SF Symbol and its Material Symbol
   use-load.ts         loading, pull to refresh and errors for a screen
 assets/               app icons
+walkthrough/          what the robot does on a simulator, for GitHub Actions
 ```
+
+## On real phones' software
+
+`.github/workflows/mobile-native.yml` builds the app and uses it on an iPhone simulator and an Android
+emulator, following the steps in `walkthrough/`. When a screen or a text in them changes, change them
+too. The pictures are in the run's artifacts, and in small at the end of each job's log.
 
 ## Native first
 
@@ -51,6 +58,7 @@ Use what the phone already has before drawing something new:
 | Icons                       | `Icon`, which draws SF Symbols or Material Symbols                 |
 | Confirmations               | `Alert.alert`, with a `cancel` and a `destructive` button          |
 | Feedback                    | `haptics`: `select` for choices, `success` and `error` for results |
+| Pages with a form           | `FormPage` keeps the field and the button above the keyboard       |
 | Cards that open a page      | `CardLink`, with the iOS preview and zoom                          |
 
 Take colours and text styles from `useUi()`, so every screen follows dark mode.

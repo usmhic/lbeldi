@@ -1,0 +1,63 @@
+# From the first look to a paid order, with the test payment.
+appId: ma.lbeldi.app
+name: Buy something
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: 'Cooperatives'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 01-cooperatives
+- tapOn: 'Shop'
+- extendedWaitUntil:
+    visible: '.*Amlou.*'
+    timeout: 20000
+- takeScreenshot: 02-shop
+- tapOn: '.*Amlou.*'
+- extendedWaitUntil:
+    visible: 'Add to cart'
+    timeout: 20000
+- takeScreenshot: 03-product
+- tapOn: 'Add to cart'
+- waitForAnimationToEnd
+- tapOn: 'Cart, 1'
+- extendedWaitUntil:
+    visible: 'Checkout'
+    timeout: 20000
+- takeScreenshot: 04-cart
+- tapOn: 'Checkout'
+- tapOn: 'Sign in'
+# The label, not the box: it must put the cursor in its field.
+- tapOn: 'Email'
+- inputText: 'buyer@lbeldi.test'
+- tapOn: 'Password'
+- inputText: ${PASSWORD}
+- takeScreenshot: 05-sign-in
+- tapOn: 'Continue'
+- extendedWaitUntil:
+    visible: 'Continue to payment'
+    timeout: 20000
+- tapOn: 'Full name.*'
+- inputText: 'Sarah Buyer'
+- pressKey: Enter
+- inputText: '12 rue de la Plage'
+- pressKey: Enter
+- pressKey: Enter
+- inputText: 'Tangier'
+- waitForAnimationToEnd
+- takeScreenshot: 06-address
+- tapOn: 'Continue to payment'
+- extendedWaitUntil:
+    visible: 'Pay now \(test\)'
+    timeout: 20000
+- takeScreenshot: 07-pay
+- tapOn: 'Pay now \(test\)'
+- extendedWaitUntil:
+    visible: 'Thank you.*'
+    timeout: 20000
+- takeScreenshot: 08-done
+- tapOn: 'My orders'
+- waitForAnimationToEnd
+- takeScreenshot: 09-orders

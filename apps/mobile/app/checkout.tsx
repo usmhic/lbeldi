@@ -8,20 +8,12 @@ import {
 import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { type ComponentRef, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  type TextInput,
-  type TextInputProps,
-  View,
-} from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, type TextInput, type TextInputProps, View } from 'react-native';
 import { api } from '@/api';
 import { haptics } from '@/haptics';
 import { useStore } from '@/store';
-import { BottomBar, Button, Field, Message, Notice, Section } from '@/ui';
+import { BottomBar, Button, Field, FormPage, Message, Notice, Section } from '@/ui';
 import { useUi } from '@/ui-theme';
 
 /** Native keyboard and autofill hints for each address field. */
@@ -43,7 +35,8 @@ const FIELDS: { key: keyof Address; required?: boolean; input: TextInputProps }[
     input: {
       autoComplete: 'postal-code',
       textContentType: 'postalCode',
-      keyboardType: 'number-pad',
+      // Letters too: many countries have them in their postal codes.
+      autoCapitalize: 'characters',
     },
   },
   {
@@ -72,6 +65,21 @@ export default function Checkout() {
   const [done, setDone] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // People who ordered before find their last address filled in, unless they already started typing.
+  const typed = useRef(false);
+  useEffect(() => {
+    if (!token) return;
+    let left = false;
+    api
+      .orders(token)
+      .then(([last]) => {
+        if (last && !left && !typed.current) setAddress(last.shippingAddress);
+      })
+      .catch(() => {}); // Then they type it, like the first time.
+    return () => {
+      left = true;
+    };
+  }, [token]);
   const testMode = paymentProvider === 'mock';
   const total = cart.reduce((sum, l) => sum + l.priceMad * l.quantity, 0);
 
@@ -164,11 +172,7 @@ export default function Checkout() {
   const missing = FIELDS.some((f) => f.required && !address[f.key]?.trim());
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-    >
+    <FormPage>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16, gap: 16 }}
@@ -234,7 +238,10 @@ export default function Checkout() {
                   submitBehavior={next ? 'submit' : 'blurAndSubmit'}
                   onSubmitEditing={() => next && fields.current[next.key]?.focus()}
                   {...f.input}
-                  onChangeText={(v) => setAddress((a) => ({ ...a, [f.key]: v }))}
+                  onChangeText={(v) => {
+                    typed.current = true;
+                    setAddress((a) => ({ ...a, [f.key]: v }));
+                  }}
                 />
               );
             })}
@@ -269,6 +276,6 @@ export default function Checkout() {
           />
         )}
       </BottomBar>
-    </KeyboardAvoidingView>
+    </FormPage>
   );
 }

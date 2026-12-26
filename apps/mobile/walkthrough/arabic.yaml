@@ -1,0 +1,20 @@
+# The same person, still signed in, in Arabic. Runs after buy.yaml.
+appId: ma.lbeldi.app
+name: In Arabic
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 60000
+- tapOn: 'Account'
+- waitForAnimationToEnd
+- takeScreenshot: 20-account
+- tapOn: 'English|Language|Language, English'
+- waitForAnimationToEnd
+- takeScreenshot: 21-languages
+- tapOn: 'العربية'
+- waitForAnimationToEnd
+- takeScreenshot: 22-account-ar
+- launchApp
+- waitForAnimationToEnd
+- takeScreenshot: 23-home-ar
