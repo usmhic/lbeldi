@@ -1,0 +1,51 @@
+# The website's phones (docs/site/shots), on Android, once per language. Runs after buy.yaml, which
+# leaves an order. LANGUAGE is a label of the account page; FOLDER, a folder of docs/site/shots.
+appId: ma.lbeldi.app
+name: The website's pictures
+---
+- launchApp
+- waitForAnimationToEnd
+- openLink: 'lbeldi:///account'
+- extendedWaitUntil:
+    visible: ${LANGUAGE}
+    timeout: 30000
+- tapOn: ${LANGUAGE}
+- waitForAnimationToEnd
+# Started again, the app opens on its first page with nothing behind it.
+- launchApp
+- extendedWaitUntil:
+    visible: '.*Tissage Azilal.*'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-home
+- openLink: 'lbeldi:///cooperative/azilal-weavers'
+- extendedWaitUntil:
+    visible: '.*Tissage Azilal.*'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-story
+- openLink: 'lbeldi:///product/${PRODUCT}'
+- extendedWaitUntil:
+    visible: 'Add to cart|Ajouter au panier|Añadir al carrito|أضف إلى السلة'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-product
+# The cart keeps the rug from one language to the next.
+- runFlow:
+    when:
+      true: ${FOLDER == 'en'}
+    commands:
+      - tapOn: 'Add to cart'
+      - waitForAnimationToEnd
+- openLink: 'lbeldi:///cart'
+- extendedWaitUntil:
+    visible: '.*Tissage Azilal.*'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-cart
+- openLink: 'lbeldi:///orders'
+- extendedWaitUntil:
+    visible: '.*LB-.*'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-orders

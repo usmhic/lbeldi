@@ -1,18 +1,14 @@
-// The scenes for screenshots.mjs. Start the app with its demo data first:
+// The scenes for screenshots.mjs. The phones show the mobile app instead: see README.md.
+// Start the app with its demo data first:
 //   SEED_DEMO_PASSWORD=... docker compose up --build --wait
 // and give the same SEED_DEMO_PASSWORD to `npm run screenshots`.
 const base = process.env.APP_URL ?? 'http://localhost:3000';
-const api = process.env.API_URL ?? 'http://localhost:4000';
 const password = process.env.SEED_DEMO_PASSWORD ?? '';
-const buyer = 'buyer@lbeldi.test';
 const owner = 'azilal@lbeldi.test';
 
 export default {
   base,
-  async ids() {
-    const { items } = await (await fetch(`${api}/products`)).json();
-    return { product: items.find((p) => p.slug.startsWith('azilal')).id };
-  },
+  ids: async () => ({}),
   async signIn(page, email) {
     await page.goto('/en/login');
     await page.fill('input[type=email]', email);
@@ -35,27 +31,5 @@ export default {
           .click()
           .then(() => page.waitForTimeout(400)),
     },
-    { name: 'phone-home', device: 'phone', path: (_, lang) => `/${lang}` },
-    {
-      name: 'phone-story',
-      device: 'phone',
-      path: (_, lang) => `/${lang}/cooperatives/azilal-weavers`,
-    },
-    {
-      name: 'phone-product',
-      device: 'phone',
-      path: (ids, lang) => `/${lang}/products/${ids.product}`,
-    },
-    {
-      name: 'phone-cart',
-      device: 'phone',
-      path: (ids, lang) => `/${lang}/products/${ids.product}`,
-      before: async (page, lang) => {
-        await page.locator('main button.btn').last().click();
-        await page.waitForTimeout(300);
-        await page.goto(`/${lang}/cart`, { waitUntil: 'networkidle' });
-      },
-    },
-    { name: 'phone-orders', device: 'phone', as: buyer, path: (_, lang) => `/${lang}/orders` },
   ],
 };

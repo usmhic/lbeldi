@@ -20,6 +20,18 @@ for walk in buy arabic; do
   "$RUNNER_TEMP/maestro/bin/maestro" test --env PASSWORD="$SEED_DEMO_PASSWORD" \
     --debug-output "debug-$walk" --flatten-debug-output "../apps/mobile/walkthrough/$walk.yaml" || failed=1
 done
+# The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
+if command -v adb > /dev/null && [ "$(uname)" = Linux ]; then
+  mkdir -p site/{en,fr,es,ar} && cd site
+  product=$(curl --silent --fail http://localhost:4000/products |
+    python3 -c 'import json, sys; print(next(p["id"] for p in json.load(sys.stdin)["items"] if p["slug"].startswith("azilal")))')
+  for language in en:English fr:Français es:Español ar:العربية; do
+    "$RUNNER_TEMP/maestro/bin/maestro" test --env PRODUCT="$product" --env FOLDER="${language%%:*}" \
+      --env LANGUAGE="${language#*:}" --debug-output "../debug-site-${language%%:*}" --flatten-debug-output \
+      ../../apps/mobile/walkthrough/site.yaml || failed=1
+  done
+  cd ..
+fi
 # Why the app closed, if it did.
 if command -v adb > /dev/null; then
   adb logcat -b crash -d | tail -n 150
