@@ -5,6 +5,7 @@ import {
   type ExchangeRates,
   type Locale,
   type UserDto,
+  formatMoney,
   formatPrice,
   isLocale,
   isRtl,
@@ -43,7 +44,10 @@ interface Store {
   t: (key: string, values?: Record<string, string | number>) => string;
   currency: Currency;
   setCurrency: (currency: Currency) => void;
+  /** A price in the currency the buyer chose. */
   price: (amountMad: number) => string;
+  /** What is really charged, always in dirhams. */
+  charged: (amountMad: number) => string;
   /** Which payment provider the API uses: 'mock' in test mode, or a real gateway such as 'cmi'. */
   paymentProvider: string;
   token: string | null;
@@ -55,6 +59,12 @@ interface Store {
   setQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
 }
+
+/**
+ * Android measures a line that mixes Arabic and digits a hair too narrow and wraps the last dot of
+ * "د.م.". It ignores a space at the end when it wraps, which leaves the room.
+ */
+const oneLine = (amount: string, locale: Locale) => (isRtl(locale) ? `${amount} ` : amount);
 
 const StoreContext = createContext<Store | null>(null);
 const TOKEN_KEY = 'lbeldi_token';
@@ -156,12 +166,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setCurrencyState(next);
         void savePrefs({ locale, currency: next });
       },
-      price: (amountMad) => {
-        const text = formatPrice(amountMad, currency, locale, rates);
-        // Android measures a line that mixes Arabic and digits a hair too narrow and wraps the last
-        // dot of "د.م.". It ignores a space at the end when it wraps, which leaves the room.
-        return isRtl(locale) ? `${text} ` : text;
-      },
+      price: (amountMad) => oneLine(formatPrice(amountMad, currency, locale, rates), locale),
+      charged: (amountMad) => oneLine(formatMoney(amountMad, 'MAD', locale), locale),
       paymentProvider,
       token,
       user,

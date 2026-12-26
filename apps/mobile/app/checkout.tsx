@@ -1,10 +1,4 @@
-import {
-  type Address,
-  type CheckoutResponse,
-  errorMessageKey,
-  formatMoney,
-  localize,
-} from '@lbeldi/shared';
+import { type Address, type CheckoutResponse, errorMessageKey, localize } from '@lbeldi/shared';
 import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -53,7 +47,8 @@ const FIELDS: { key: keyof Address; required?: boolean; input: TextInputProps }[
 type Outcome = { kind: 'pending' } | { kind: 'failed' } | null;
 
 export default function Checkout() {
-  const { t, locale, token, cart, currency, price, clearCart, paymentProvider } = useStore();
+  const { t, locale, token, cart, currency, price, charged, clearCart, paymentProvider } =
+    useStore();
   const { colors, styles } = useUi();
   // The phone knows its country, so most people never have to type the code.
   const [address, setAddress] = useState<Partial<Address>>(() => ({
@@ -256,7 +251,7 @@ export default function Checkout() {
       <BottomBar>
         <View>
           <Text style={styles.muted}>{t('cart.total')}</Text>
-          <Text style={styles.h3}>{formatMoney(pending?.totalMad ?? total, 'MAD', locale)}</Text>
+          <Text style={styles.h3}>{charged(pending?.totalMad ?? total)}</Text>
         </View>
         {pending ? (
           <Button

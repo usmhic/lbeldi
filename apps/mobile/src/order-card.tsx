@@ -1,4 +1,4 @@
-import { type OrderDto, type OrderStatus, formatMoney, localize } from '@lbeldi/shared';
+import { type OrderDto, type OrderStatus, localize } from '@lbeldi/shared';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useStore } from './store';
@@ -45,7 +45,7 @@ export function OrderCard({
   subtitle: string;
   children?: ReactNode;
 }) {
-  const { t, locale } = useStore();
+  const { t, locale, charged } = useStore();
   const { styles } = useUi();
   return (
     <Section>
@@ -69,7 +69,7 @@ export function OrderCard({
             {t('checkout.orderRef', { ref: order.reference })}
           </Text>
         </View>
-        <Text style={styles.price}>{formatMoney(order.totalMad, 'MAD', locale)}</Text>
+        <Text style={styles.price}>{charged(order.totalMad)}</Text>
       </View>
       {children}
     </Section>
