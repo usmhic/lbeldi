@@ -66,6 +66,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         working-directory: .
+      - run: pnpm --filter @lbeldi/shared build
+        working-directory: .
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -120,6 +122,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - run: pnpm --filter @lbeldi/shared build
         working-directory: .
       - uses: actions/setup-java@v5
         with:
