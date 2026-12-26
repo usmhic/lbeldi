@@ -9,8 +9,13 @@ name: In Arabic
 - tapOn: 'Account'
 - waitForAnimationToEnd
 - takeScreenshot: 20-account
-- tapOn: 'English|Language|Language, English'
-- waitForAnimationToEnd
+# The iPhone has a menu to open; Android shows every language at once.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: 'English|Language, English'
+      - waitForAnimationToEnd
 - takeScreenshot: 21-languages
 - tapOn: 'العربية'
 - waitForAnimationToEnd

@@ -1,8 +1,9 @@
 import { CURRENCIES, LOCALES, LOCALE_LABELS } from '@lbeldi/shared';
-import { FieldGroup, Host, ListItem, Picker, RNHostView } from '@expo/ui';
+import { FieldGroup, Host, ListItem, RNHostView } from '@expo/ui';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
+import { choiceSection } from '@/choice';
 import { Icon, type IconName } from '@/icon';
 import { useStore } from '@/store';
 import { useUi } from '@/ui-theme';
@@ -18,10 +19,14 @@ export default function Account() {
   const { t, user, signOut, locale, setLocale, currency, setCurrency } = useStore();
   const { colors, isDark } = useUi();
 
+  // The iPhone's form has its own colours; Android's would come out pink.
+  const surface = { containerColor: colors.surface };
+
   const row = (title: string, icon: IconName, onPress: () => void, note?: string) => (
     <ListItem
       key={title}
       onPress={onPress}
+      colors={surface}
       supportingText={note}
       leading={
         <Embedded>
@@ -50,7 +55,9 @@ export default function Account() {
       colorScheme={isDark ? 'dark' : 'light'}
       seedColor={isDark ? colors.madder : colors.madderFill}
     >
-      <FieldGroup>
+      <FieldGroup
+        style={process.env.EXPO_OS === 'android' ? { backgroundColor: colors.wool } : undefined}
+      >
         {user ? (
           <FieldGroup.Section title={user.name} titleUppercase={false}>
             {row(t('nav.orders'), 'orders', () => router.push('/orders'))}
@@ -68,31 +75,27 @@ export default function Account() {
             {row(t('nav.login'), 'person', () => router.push('/login'))}
           </FieldGroup.Section>
         )}
-        <FieldGroup.Section title={t('common.language')} titleUppercase={false}>
-          <Picker
-            selectedValue={locale}
-            onValueChange={setLocale}
-            accessibilityLabel={t('common.language')}
-          >
-            {LOCALES.map((l) => (
-              <Picker.Item key={l} value={l} label={LOCALE_LABELS[l]} />
-            ))}
-          </Picker>
-        </FieldGroup.Section>
-        <FieldGroup.Section title={t('common.currency')} titleUppercase={false}>
-          <Picker
-            selectedValue={currency}
-            onValueChange={setCurrency}
-            accessibilityLabel={t('common.currency')}
-          >
-            {CURRENCIES.map((c) => (
-              <Picker.Item key={c} value={c} label={c} />
-            ))}
-          </Picker>
-        </FieldGroup.Section>
+        {choiceSection(
+          {
+            title: t('common.language'),
+            value: locale,
+            options: LOCALES.map((value) => ({ value, label: LOCALE_LABELS[value] })),
+            onChange: setLocale,
+          },
+          colors,
+        )}
+        {choiceSection(
+          {
+            title: t('common.currency'),
+            value: currency,
+            options: CURRENCIES.map((value) => ({ value, label: value })),
+            onChange: setCurrency,
+          },
+          colors,
+        )}
         {user ? (
           <FieldGroup.Section>
-            <ListItem onPress={confirmSignOut} supportingText={user.email}>
+            <ListItem onPress={confirmSignOut} colors={surface} supportingText={user.email}>
               {t('nav.logout')}
             </ListItem>
           </FieldGroup.Section>
