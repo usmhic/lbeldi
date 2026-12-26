@@ -17,9 +17,12 @@ for (const file of await readdir(shots, { recursive: true })) {
       const canvas = Object.assign(document.createElement('canvas'), { width: 780, height: 1688 });
       const context = canvas.getContext('2d');
       context.imageSmoothingQuality = 'high';
-      // Phones differ a little in height: keep the width, and the bottom of the screen in view.
+      // Phones differ a little in height: keep the width, and take what is too much out of the empty
+      // space between the status bar and the title.
       const height = (780 * image.height) / image.width;
       context.drawImage(image, 0, 1688 - height, 780, height);
+      const bar = (72 * image.width) / 780;
+      context.drawImage(image, 0, 0, image.width, bar, 0, 0, 780, 72);
       return canvas.toDataURL('image/webp', 0.82).split(',')[1];
     },
     await readFile(source, 'base64'),
