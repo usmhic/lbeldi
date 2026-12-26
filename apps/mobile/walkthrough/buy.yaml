@@ -39,6 +39,10 @@ name: Buy something
 - extendedWaitUntil:
     visible: 'Continue to payment'
     timeout: 20000
+# The iPhone offers to keep the password.
+- tapOn:
+    text: 'Not Now'
+    optional: true
 - tapOn: 'Full name.*'
 - inputText: 'Sarah Buyer'
 - pressKey: Enter
