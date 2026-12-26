@@ -12,7 +12,7 @@ All notable changes to this project are documented here. The format follows
 - On GitHub, a robot buys a product with the real app on an iPhone simulator and an Android emulator
   each time the app changes, and keeps the pictures.
 - The mobile app now uses each phone's own components: the system tab bar (Liquid Glass on iOS 26,
-  Material on Android), native headers with large titles, the native search bar in the shop, a
+  Material on Android), native headers, the native search bar in the shop, a
   SwiftUI or Material settings list with system pickers for language and currency, SF Symbols and
   Material Symbols, haptic feedback and system alerts. On iOS, holding a card previews its page, and
   the page grows out of the card.
