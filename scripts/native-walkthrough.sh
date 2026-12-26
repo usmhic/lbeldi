@@ -21,7 +21,7 @@ for walk in buy arabic; do
     --debug-output "debug-$walk" --flatten-debug-output "../apps/mobile/walkthrough/$walk.yaml" || failed=1
 done
 # The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
-if command -v adb > /dev/null && [ "$(uname)" = Linux ]; then
+if [ "$(uname)" = Linux ]; then
   mkdir -p site/{en,fr,es,ar} && cd site
   product=$(curl --silent --fail http://localhost:4000/products |
     python3 -c 'import json, sys; print(next(p["id"] for p in json.load(sys.stdin)["items"] if p["slug"].startswith("azilal")))')
@@ -33,7 +33,7 @@ if command -v adb > /dev/null && [ "$(uname)" = Linux ]; then
   cd ..
 fi
 # Why the app closed, if it did.
-if command -v adb > /dev/null; then
+if [ "$(uname)" = Linux ]; then
   adb logcat -b crash -d | tail -n 150
 else
   find ~/Library/Logs/DiagnosticReports -name '*.ips' -exec head -c 6000 {} \; 2> /dev/null

@@ -39,10 +39,18 @@ name: Buy something
 - extendedWaitUntil:
     visible: 'Continue to payment'
     timeout: 20000
-# The iPhone offers to keep the password.
-- tapOn:
-    text: 'Not Now'
-    optional: true
+# The iPhone offers to keep the password, a moment later.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: 'Not Now'
+          timeout: 15000
+          optional: true
+      - tapOn:
+          text: 'Not Now'
+          optional: true
 - tapOn: 'Full name.*'
 - inputText: 'Sarah Buyer'
 - pressKey: Enter
