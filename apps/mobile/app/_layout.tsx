@@ -5,13 +5,15 @@ import { StoreProvider, useStore } from '@/store';
 import { CartButton, Loading } from '@/ui';
 import { useUi } from '@/ui-theme';
 
-const headerRight = () => <CartButton />;
+const cartButton = () => <CartButton />;
 
 function Navigator() {
-  const { ready, t } = useStore();
+  const { ready, t, cart } = useStore();
   const { colors, isDark } = useUi();
   const screenOptions = useScreenOptions();
   if (!ready) return <Loading />;
+  // The iPhone draws a glass circle for a button that shows nothing, so no button without a cart.
+  const headerRight = cart.length > 0 ? cartButton : undefined;
   const base = isDark ? DarkTheme : DefaultTheme;
   return (
     <ThemeProvider

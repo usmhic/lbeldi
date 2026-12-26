@@ -3,7 +3,7 @@ import { FieldGroup, Host, ListItem, RNHostView } from '@expo/ui';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
-import { choiceSection } from '@/choice';
+import { choiceSection, pageModifiers } from '@/choice';
 import { Icon, type IconName } from '@/icon';
 import { useStore } from '@/store';
 import { useUi } from '@/ui-theme';
@@ -57,6 +57,7 @@ export default function Account() {
     >
       <FieldGroup
         style={process.env.EXPO_OS === 'android' ? { backgroundColor: colors.wool } : undefined}
+        modifiers={pageModifiers(colors)}
       >
         {user ? (
           <FieldGroup.Section title={user.name} titleUppercase={false}>

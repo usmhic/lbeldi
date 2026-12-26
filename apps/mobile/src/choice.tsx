@@ -1,4 +1,5 @@
 import { FieldGroup, Picker } from '@expo/ui';
+import { background, scrollContentBackground } from '@expo/ui/swift-ui/modifiers';
 import type { ReactElement } from 'react';
 import type { Colors } from './theme';
 
@@ -8,6 +9,12 @@ export interface Choice<T extends string> {
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
 }
+
+/** The iPhone paints a grey-blue page behind a form; ours is wool. */
+export const pageModifiers = (colors: Colors) => [
+  scrollContentBackground('hidden'),
+  background(colors.wool),
+];
 
 /**
  * One choice among a few, as a section of a `FieldGroup`: the iPhone's menu here, and rows with radio

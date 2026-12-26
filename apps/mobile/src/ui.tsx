@@ -152,6 +152,8 @@ export function Button({
   const fg = primary ? white : colors.madder;
   return (
     <Touch
+      // Without it the iPhone would read the icon's name out loud too.
+      accessibilityLabel={title}
       accessibilityState={{ disabled: disabled || busy, busy }}
       onPress={onPress}
       disabled={disabled || busy}
