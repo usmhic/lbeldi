@@ -156,7 +156,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setCurrencyState(next);
         void savePrefs({ locale, currency: next });
       },
-      price: (amountMad) => formatPrice(amountMad, currency, locale, rates),
+      price: (amountMad) => {
+        const text = formatPrice(amountMad, currency, locale, rates);
+        // Android measures a line that mixes Arabic and digits a hair too narrow and wraps the last
+        // dot of "د.م.". It ignores a space at the end when it wraps, which leaves the room.
+        return isRtl(locale) ? `${text} ` : text;
+      },
       paymentProvider,
       token,
       user,

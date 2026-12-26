@@ -23,7 +23,8 @@ for i in range(0, len(text), 4000):
     print("sheet:" + text[i : i + 4000])
 
 for file in files:
-    if file.parent.parent.name == "site":
+    if file.parent.name in ("en", "fr", "es", "ar"):
+        print("found", file)
         shot = Image.open(file).convert("RGB")
         out = io.BytesIO()
         shot.resize((780, round(shot.height * 780 / shot.width)), Image.LANCZOS).save(out, "WEBP", quality=88)
