@@ -5,7 +5,7 @@ import { useUi } from '@/ui-theme';
 /** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabsLayout() {
   const { t, cart } = useStore();
-  const { colors, white } = useUi();
+  const { colors, white, rtl } = useUi();
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
     <NativeTabs
@@ -13,6 +13,8 @@ export default function TabsLayout() {
       badgeBackgroundColor={colors.madderFill}
       badgeTextColor={white}
       minimizeBehavior="onScrollDown"
+      // The iPhone would follow its own language here, not the one chosen in the app.
+      unstable_nativeProps={{ direction: rtl ? 'rtl' : 'ltr' }}
       {...(process.env.EXPO_OS === 'android' && {
         backgroundColor: colors.surface,
         indicatorColor: colors.woolDark,

@@ -113,6 +113,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- In Arabic, the tabs of the iPhone app run right to left, like the rest of the page.
 - Mobile app: languages and currencies are one tap away on Android, and the account page wears the app's colours.
 - Mobile app: opening it without signal no longer signs people out.
 - Mobile app: the field being filled in and the main button stay above the keyboard on Android, a tap on a
