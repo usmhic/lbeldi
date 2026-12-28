@@ -4,7 +4,15 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 import { useStore } from '@/state/store';
-import { choiceSection, Icon, type IconName, pageModifiers, useLayout, useUi } from '@/ui';
+import {
+  choiceSection,
+  Icon,
+  type IconName,
+  pageModifiers,
+  sectionModifiers,
+  useLayout,
+  useUi,
+} from '@/ui';
 
 /** Compose needs React Native views wrapped; the SwiftUI list item does it by itself. */
 function Embedded({ children }: { children: ReactElement }) {
@@ -18,7 +26,8 @@ export default function Account() {
   const { colors, isDark } = useUi();
   const { page } = useLayout();
 
-  // The iPhone's form has its own colours; Android's would come out pink.
+  // Left alone, the boxes come out grey on the iPhone and pink on Android.
+  const section = sectionModifiers(colors);
   const surface = { containerColor: colors.surface };
 
   const row = (title: string, icon: IconName, onPress: () => void, note?: string) => (
@@ -59,7 +68,7 @@ export default function Account() {
         modifiers={pageModifiers(colors)}
       >
         {user ? (
-          <FieldGroup.Section title={user.name} titleUppercase={false}>
+          <FieldGroup.Section title={user.name} titleUppercase={false} modifiers={section}>
             {row(t('nav.orders'), 'orders', () => router.push('/orders'))}
             {user.role === 'COOP_OWNER'
               ? row(
@@ -71,7 +80,7 @@ export default function Account() {
               : null}
           </FieldGroup.Section>
         ) : (
-          <FieldGroup.Section>
+          <FieldGroup.Section modifiers={section}>
             {row(t('nav.login'), 'person', () => router.push('/login'))}
           </FieldGroup.Section>
         )}
@@ -94,7 +103,7 @@ export default function Account() {
           colors,
         )}
         {user ? (
-          <FieldGroup.Section>
+          <FieldGroup.Section modifiers={section}>
             <ListItem onPress={confirmSignOut} colors={surface} supportingText={user.email}>
               {t('nav.logout')}
             </ListItem>

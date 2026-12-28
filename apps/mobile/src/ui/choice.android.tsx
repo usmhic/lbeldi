@@ -8,6 +8,9 @@ import type { Colors } from './theme';
 /** Android takes the page's colour from its style. */
 export const pageModifiers = (_colors: Colors) => [];
 
+/** And that of its boxes from the rows. */
+export const sectionModifiers = (_colors: Colors) => [];
+
 /** Every answer in sight, one tap to change: the list of the Android settings. */
 export function choiceSection<T extends string>(choice: Choice<T>, colors: Colors): ReactElement {
   return (
