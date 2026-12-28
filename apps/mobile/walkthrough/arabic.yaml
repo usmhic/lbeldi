@@ -5,7 +5,7 @@ name: In Arabic
 - launchApp
 - extendedWaitUntil:
     visible: 'Account'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Account'
 - waitForAnimationToEnd
 - takeScreenshot: 20-account

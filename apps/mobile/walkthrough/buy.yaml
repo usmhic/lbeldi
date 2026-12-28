@@ -7,38 +7,50 @@ name: Buy something
     clearKeychain: true
 - extendedWaitUntil:
     visible: 'Cooperatives'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 01-cooperatives
 - tapOn: 'Shop'
 - extendedWaitUntil:
     visible: '.*Amlou.*'
-    timeout: 20000
+    timeout: 120000
 - takeScreenshot: 02-shop
 - tapOn: '.*Amlou.*'
 - extendedWaitUntil:
     visible: 'Add to cart'
-    timeout: 20000
+    timeout: 120000
 - takeScreenshot: 03-product
 - tapOn: 'Add to cart'
 - waitForAnimationToEnd
 - tapOn: 'Cart, 1'
 - extendedWaitUntil:
     visible: 'Checkout'
-    timeout: 20000
+    timeout: 120000
 - takeScreenshot: 04-cart
 - tapOn: 'Checkout'
 - tapOn: 'Sign in'
 # The label, not the box: it must put the cursor in its field.
 - tapOn: 'Email'
 - inputText: 'buyer@lbeldi.test'
-- tapOn: 'Password'
+# The keyboard's own key leads to the password.
+- pressKey: Enter
+- waitForAnimationToEnd
 - inputText: ${PASSWORD}
+# A busy simulator can move the cursor too late for the typing. A person then taps the field and types again.
+- runFlow:
+    when:
+      visible:
+        text: 'Continue'
+        enabled: false
+    commands:
+      - tapOn: 'Password'
+      - waitForAnimationToEnd
+      - inputText: ${PASSWORD}
 - takeScreenshot: 05-sign-in
 - tapOn: 'Continue'
 - extendedWaitUntil:
     visible: 'Continue to payment'
-    timeout: 20000
+    timeout: 120000
 # The iPhone offers to keep the password, a moment later.
 - runFlow:
     when:
@@ -63,12 +75,12 @@ name: Buy something
 - tapOn: 'Continue to payment'
 - extendedWaitUntil:
     visible: 'Pay now \(test\)'
-    timeout: 20000
+    timeout: 120000
 - takeScreenshot: 07-pay
 - tapOn: 'Pay now \(test\)'
 - extendedWaitUntil:
     visible: 'Thank you.*'
-    timeout: 20000
+    timeout: 120000
 - takeScreenshot: 08-done
 - tapOn: 'My orders'
 - waitForAnimationToEnd

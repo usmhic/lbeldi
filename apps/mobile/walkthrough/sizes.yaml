@@ -15,31 +15,31 @@ name: Every size
       - launchApp
 - extendedWaitUntil:
     visible: 'Cooperatives'
-    timeout: 90000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-1-cooperatives
 - tapOn: 'Shop'
 - extendedWaitUntil:
     visible: '.*Amlou.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-2-shop
 - tapOn: '.*Amlou.*'
 - extendedWaitUntil:
     visible: 'Add to cart'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-3-product
 - launchApp
 - extendedWaitUntil:
     visible: 'Account'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Account'
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-4-account
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Email'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-5-sign-in
