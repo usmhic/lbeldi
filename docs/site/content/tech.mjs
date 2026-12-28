@@ -114,12 +114,12 @@ export default {
         ],
         mobile: [
           'Mobile app',
-          'Native Android and iOS from one codebase, for buying and following orders.',
+          'The phone’s own controls on iPhone, iPad and Android, for buying and following orders.',
         ],
         shared: ['Shared package', 'Schemas, prices, regions, statuses, messages, and the rugs.'],
         tests: [
           'Tests',
-          'API tests on a real database, and browser tests that buy, ship and verify.',
+          'API tests on a real database, browser tests that buy, ship and verify, and simulators that walk through the app.',
         ],
         ops: [
           'Delivery',
@@ -139,6 +139,42 @@ export default {
         ['SMTP', 'Order emails through any provider. In development they stay in a local mailbox.'],
         ['Exchange rates', 'Built in, and replaced with one setting.'],
         ['Your app', 'The API is public and documented. A typed client is in the examples.'],
+      ],
+    },
+    app: {
+      title: 'Inside the mobile app',
+      text: 'Screens at the top, plain rules at the bottom. A folder may only use the ones below it, and the linter refuses anything else.',
+      layers: [
+        ['Screens', 'One file per page'],
+        ['parts', 'The shop: photos and rugs, orders, the address'],
+        ['ui', 'Building blocks, and the brand'],
+        ['state', 'Session, cart, language and currency'],
+        ['api', 'Requests, and their address'],
+        ['device', 'Haptics'],
+        ['domain', 'How pages fit each screen, without React'],
+      ],
+      items: [
+        [
+          'HTTPS, or nothing',
+          'An app built for buyers refuses any other address. Only a developer’s own computer may do without.',
+        ],
+        [
+          'The sign-in stays put',
+          'The Keychain or the Android Keystore encrypts it, for this phone only. It is in no backup.',
+        ],
+        ['No endless wait', 'A request gives up after 20 seconds and says so.'],
+        [
+          'One function for every screen',
+          'The window’s width alone decides: two products per row on a phone, up to five on a tablet, and the photo beside its text when both fit.',
+        ],
+        [
+          'The brand, down to the alerts',
+          'Icons for light, dark and tinted home screens, and system alerts and text cursors in Lbeldi’s colours.',
+        ],
+        [
+          'Walked through, not only compiled',
+          'Maestro buys a jar of amlou on an Android emulator and an iPhone simulator, then opens a small phone and an iPad, both ways up.',
+        ],
       ],
     },
     api: {
@@ -272,6 +308,7 @@ export default {
     design: ['Brand guide', 'Logo, colours, type and woven placeholders'],
     scaling: ['Scaling and hosting', 'Three stages, where to host, and rough costs'],
     development: ['Development', 'Set up, run and test each app'],
+    mobile: ['Mobile app', 'The iPhone and Android app: how to run it and how it is built'],
     configuration: ['Configuration', 'Every setting, its default and when you need it'],
     deployment: ['Deployment', 'Go live with HTTPS, backups and updates'],
     payments: ['Payments', 'The mock provider, CMI, and adding a gateway'],

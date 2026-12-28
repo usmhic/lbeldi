@@ -41,6 +41,7 @@ export default {
       id: 'build',
       pages: [
         ['development', 'docs/development.md'],
+        ['mobile', 'apps/mobile/README.md'],
         ['configuration', 'docs/configuration.md'],
         ['deployment', 'docs/deployment.md'],
       ],
@@ -97,9 +98,9 @@ export default {
   stack: [
     [['NestJS 12', 'Prisma 7', 'PostgreSQL 16', 'sharp'], 'api'],
     [['Next.js 16', 'React 19', 'next-intl', 'Tailwind CSS 4'], 'web'],
-    [['Expo 58', 'React Native', 'expo-router'], 'mobile'],
+    [['Expo 58', 'React Native', 'SwiftUI', 'Jetpack Compose'], 'mobile'],
     [['TypeScript', 'zod'], 'shared'],
-    [['Vitest', 'Playwright', 'Turborepo'], 'tests'],
+    [['Vitest', 'Playwright', 'Maestro', 'Turborepo'], 'tests'],
     [['Docker', 'GitHub Actions', 'GHCR'], 'ops'],
   ],
   sample: {

@@ -66,6 +66,15 @@ export default {
       ],
     ],
   },
+  screens: {
+    title: 'One market, every screen',
+    text: 'On iPhone, iPad and Android, in madder red and saffron, by day and by night.',
+    points: [
+      'A rug in large beside its story on a tablet',
+      'Light or dark, as your phone is set',
+      'Your sign-in stays encrypted on your phone',
+    ],
+  },
   play: {
     title: 'Weave your own rug',
     text: 'In the app, a cooperative without a photo gets a rug, always the same one for the same shop. Type a name and see yours.',
@@ -107,6 +116,7 @@ export default {
         'Stories, shop, cart and a single payment',
         'One order per cooperative, with parcel tracking',
         'A dashboard, and shops verified by a person',
+        'A website, and an app for iPhone, iPad and Android',
         'Four languages, prices shown in four currencies',
       ],
     ],

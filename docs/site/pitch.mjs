@@ -1,7 +1,7 @@
 // Lbeldi's pitch, laid out like cloth: a rug on the wall, bands of dyed wool, and a checkerboard
 // where a picture and a chapter take turns.
 import * as theme from './theme.mjs';
-import { actions, figures, list, step } from './parts.mjs';
+import { actions, figures, list, screens, step } from './parts.mjs';
 
 export const pitch = (ctx) => {
   const { site, c, t } = ctx;
@@ -15,6 +15,8 @@ ${c.cases.items.map(({ who, title, points }) => `<article><div class="wrap"><div
 
 <section class="chapters" id="how"><header class="head wrap"><h2>${c.steps.title}</h2><p>${c.steps.lead}</p></header>
 <ol tabindex="0">${c.steps.items.map(([title, text], i) => `<li><div class="chapter"><h3>${title}</h3><p>${text}</p></div><div class="picture">${step(ctx, i)}</div></li>`).join('')}</ol></section>
+
+${screens(ctx)}
 
 <section class="play" id="demo"><div class="wrap"><div class="play-text"><h2>${c.play.title}</h2><p>${c.play.text}</p></div>${theme.play(ctx)}</div></section>
 

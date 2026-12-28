@@ -63,6 +63,15 @@ export default {
       ],
     ],
   },
+  screens: {
+    title: 'Un mercado, todas las pantallas',
+    text: 'En iPhone, iPad y Android, en rojo de rubia y azafrán, de día y de noche.',
+    points: [
+      'Una alfombra en grande junto a su historia en una tableta',
+      'Claro u oscuro, como tengas el móvil',
+      'Tu sesión se guarda cifrada en tu móvil',
+    ],
+  },
   play: {
     title: 'Teje tu propia alfombra',
     text: 'En la aplicación, una cooperativa sin foto recibe una alfombra, siempre la misma para la misma tienda. Escribe un nombre y mira la tuya.',
@@ -101,6 +110,7 @@ export default {
         'Historias, tienda, carrito y un solo pago',
         'Un pedido por cooperativa, con seguimiento del paquete',
         'Un panel, y tiendas verificadas por una persona',
+        'Un sitio web y una aplicación para iPhone, iPad y Android',
         'Cuatro idiomas, precios mostrados en cuatro monedas',
       ],
     ],

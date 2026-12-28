@@ -66,6 +66,15 @@ export default {
       ],
     ],
   },
+  screens: {
+    title: 'Un marché, tous les écrans',
+    text: 'Sur iPhone, iPad et Android, en rouge garance et safran, de jour comme de nuit.',
+    points: [
+      'Un tapis en grand à côté de son histoire sur une tablette',
+      'Clair ou sombre, comme votre téléphone',
+      'Votre connexion reste chiffrée sur votre téléphone',
+    ],
+  },
   play: {
     title: 'Tissez votre tapis',
     text: 'Dans l’application, une coopérative sans photo reçoit un tapis, toujours le même pour la même boutique. Tapez un nom et découvrez le vôtre.',
@@ -107,6 +116,7 @@ export default {
         'Histoires, boutique, panier et paiement unique',
         'Une commande par coopérative, avec suivi du colis',
         'Un tableau de bord, et des boutiques vérifiées par une personne',
+        'Un site web, et une application pour iPhone, iPad et Android',
         'Quatre langues, des prix affichés en quatre devises',
       ],
     ],
