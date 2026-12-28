@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
-import { useLayout, useUi } from '@/ui';
+import { ScrollView, View } from 'react-native';
+import { useUi } from '@/ui';
 import { Art } from './art';
 
 /** Swipeable product photos with a dot for each; a woven placeholder when there are none. */
@@ -8,15 +8,17 @@ export function Gallery({
   seed,
   images,
   label,
+  width,
+  height,
 }: {
   seed: string;
   images: string[];
   label: string;
+  width: number;
+  height: number;
 }) {
-  const { width } = useWindowDimensions();
   const { colors, styles } = useUi();
   const [page, setPage] = useState(0);
-  const height = useLayout().pictureHeight(420);
   if (images.length <= 1)
     return <Art seed={seed} src={images[0]} label={label} style={{ height }} />;
   return (

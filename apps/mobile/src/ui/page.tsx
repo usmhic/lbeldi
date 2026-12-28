@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type CardSize, inRows } from '@/domain/layout';
+import { BESIDE, type CardSize, inRows } from '@/domain/layout';
 import { useLayout } from './use-layout';
 import { useUi } from './use-ui';
 
@@ -33,6 +33,34 @@ export function Column({ children }: { children: ReactNode }) {
   const { styles } = useUi();
   const { page } = useLayout();
   return <View style={[styles.page, page]}>{children}</View>;
+}
+
+/** A picture with its text: as wide as a phone and above the text, or beside it where there is room. */
+export function WithPicture({
+  picture,
+  children,
+}: {
+  picture: (size: { width: number; height: number }) => ReactElement;
+  children: ReactNode;
+}) {
+  const { styles } = useUi();
+  const { window, list, beside, pictureHeight } = useLayout();
+  if (!beside) {
+    return (
+      <>
+        {picture({ width: window, height: pictureHeight(420) })}
+        <Column>{children}</Column>
+      </>
+    );
+  }
+  return (
+    <View style={[styles.page, list, { flexDirection: 'row', gap: BESIDE }]}>
+      <View style={{ width: beside, borderRadius: 18, overflow: 'hidden' }}>
+        {picture({ width: beside, height: pictureHeight(beside) })}
+      </View>
+      <View style={{ flex: 1, gap: 16 }}>{children}</View>
+    </View>
+  );
 }
 
 /** A list of cards: `wide` ones below each other on phones, and `small` ones two by two. */

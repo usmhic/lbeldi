@@ -12,12 +12,12 @@ import {
   BottomBar,
   Button,
   CardLink,
-  Column,
   Icon,
   LoadFailed,
   Loading,
   Section,
   useUi,
+  WithPicture,
 } from '@/ui';
 
 export default function ProductScreen() {
@@ -61,8 +61,11 @@ export default function ProductScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingBottom: 24 }}
       >
-        <Gallery seed={product.id} images={product.images} label={title} />
-        <Column>
+        <WithPicture
+          picture={(size) => (
+            <Gallery seed={product.id} images={product.images} label={title} {...size} />
+          )}
+        >
           <View style={{ gap: 6 }}>
             <Text accessibilityRole="header" style={styles.h1}>
               {title}
@@ -96,7 +99,7 @@ export default function ProductScreen() {
             <Icon name="lock" size={16} color={colors.muted} />
             <Text style={[styles.muted, { flex: 1 }]}>{t('product.secureNote')}</Text>
           </View>
-        </Column>
+        </WithPicture>
       </ScrollView>
       <BottomBar>
         <Text style={[styles.h2, { flexShrink: 1 }]}>{price(product.priceMad)}</Text>

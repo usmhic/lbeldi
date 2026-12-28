@@ -13,6 +13,12 @@ describe('layoutFor', () => {
     expect([columns('wide'), columns('small')]).toEqual([wide, small]);
   });
 
+  it('puts a picture beside its text once both have room', () => {
+    expect(layoutFor(440).beside).toBeUndefined();
+    expect(layoutFor(852, 59).beside).toBe(353);
+    expect(layoutFor(1366).beside).toBe(546);
+  });
+
   it('keeps text narrow enough to read on wide screens', () => {
     expect(layoutFor(1366).page.maxWidth).toBeLessThan(700);
   });

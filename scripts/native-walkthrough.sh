@@ -29,6 +29,18 @@ failed=0
 for name in buy arabic; do
   walk "$name" "../apps/mobile/walkthrough/$name.yaml" --env PASSWORD="$SEED_DEMO_PASSWORD" || failed=1
 done
+# The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
+# Before the other sizes, which start the app afresh and so sign the buyer out.
+if [ "$(uname)" = Linux ]; then
+  mkdir -p site/{en,fr,es,ar} && cd site
+  product=$(curl --silent --fail http://localhost:4000/products |
+    python3 -c 'import json, sys; print(next(p["id"] for p in json.load(sys.stdin)["items"] if p["slug"].startswith("azilal")))')
+  for language in en:English fr:Français es:Español ar:العربية; do
+    walk "site-${language%%:*}" ../../apps/mobile/walkthrough/site.yaml --env PRODUCT="$product" \
+      --env FOLDER="${language%%:*}" --env LANGUAGE="${language#*:}" || failed=1
+  done
+  cd ..
+fi
 # The same screens on other sizes: a small phone, and a tablet both ways up, in the dark.
 if [ "$(uname)" = Linux ]; then
   size() { # name, pixels, density, night
@@ -48,17 +60,6 @@ elif [ -n "${TABLET:-}" ]; then
     DEVICE=$TABLET walk "ipad-$way" ../apps/mobile/walkthrough/sizes.yaml \
       --env NAME="ipad-$way" --env ORIENTATION="$way" || failed=1
   done
-fi
-# The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
-if [ "$(uname)" = Linux ]; then
-  mkdir -p site/{en,fr,es,ar} && cd site
-  product=$(curl --silent --fail http://localhost:4000/products |
-    python3 -c 'import json, sys; print(next(p["id"] for p in json.load(sys.stdin)["items"] if p["slug"].startswith("azilal")))')
-  for language in en:English fr:Français es:Español ar:العربية; do
-    walk "site-${language%%:*}" ../../apps/mobile/walkthrough/site.yaml --env PRODUCT="$product" \
-      --env FOLDER="${language%%:*}" --env LANGUAGE="${language#*:}" || failed=1
-  done
-  cd ..
 fi
 # Why the app closed, if it did.
 if [ "$(uname)" = Linux ]; then

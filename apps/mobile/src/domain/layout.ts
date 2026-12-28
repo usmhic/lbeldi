@@ -4,6 +4,9 @@ const PAGE = 640;
 const LIST = 1120;
 const GUTTER = 16;
 export const GAP = 14;
+/** The room between a picture and the text beside it, and the narrowest either of them may be. */
+export const BESIDE = 28;
+const HALF = 320;
 
 /** The narrowest a card may be before a list drops a column, and how many fit at least and at most. */
 const CARDS = {
@@ -33,7 +36,10 @@ export function layoutFor(width: number, inset = 0) {
     const fitting = Math.floor((room + GAP) / (card.width + GAP));
     return Math.min(card.most, Math.max(card.least, fitting));
   };
-  return { page: fit(PAGE), list, columns };
+  const half = Math.floor((room - BESIDE) / 2);
+  /** The width of a picture with the text beside it; without it, the picture goes above the text. */
+  const beside = half >= HALF ? half : undefined;
+  return { page: fit(PAGE), list, columns, beside };
 }
 
 /** Fills up the last row, so a lonely card stays as wide as the ones above it. */

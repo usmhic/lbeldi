@@ -8,6 +8,7 @@ export function useLayout() {
   const { left, right } = useSafeAreaInsets();
   return {
     ...layoutFor(width, Math.max(left, right)),
+    window: width,
     /** A large picture never fills a phone on its side. */
     pictureHeight: (most: number) => Math.min(width, most, height * 0.6),
   };

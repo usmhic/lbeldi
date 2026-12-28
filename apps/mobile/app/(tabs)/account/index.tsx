@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 import { useStore } from '@/state/store';
-import { choiceSection, Icon, type IconName, pageModifiers, useUi } from '@/ui';
+import { choiceSection, Icon, type IconName, pageModifiers, useLayout, useUi } from '@/ui';
 
 /** Compose needs React Native views wrapped; the SwiftUI list item does it by itself. */
 function Embedded({ children }: { children: ReactElement }) {
@@ -16,6 +16,7 @@ function Embedded({ children }: { children: ReactElement }) {
 export default function Account() {
   const { t, user, signOut, locale, setLocale, currency, setCurrency } = useStore();
   const { colors, isDark } = useUi();
+  const { page } = useLayout();
 
   // The iPhone's form has its own colours; Android's would come out pink.
   const surface = { containerColor: colors.surface };
@@ -49,7 +50,7 @@ export default function Account() {
 
   return (
     <Host
-      style={{ flex: 1 }}
+      style={{ flex: 1, width: '100%', maxWidth: page.maxWidth, alignSelf: 'center' }}
       colorScheme={isDark ? 'dark' : 'light'}
       seedColor={isDark ? colors.madder : colors.madderFill}
     >
