@@ -6,6 +6,24 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// A folder of apps/mobile/src/ only uses the ones after it, so the rules of the shop never depend on a screen.
+const LAYERS = ['parts', 'ui', 'state', 'api', 'device', 'domain'];
+
+const layers = LAYERS.map((layer, i) => ({
+  files: [`apps/mobile/src/${layer}/**`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: LAYERS.slice(0, i).map((above) => ({
+          group: [`@/${above}`, `@/${above}/*`, `../${above}/*`],
+          message: `src/${layer} cannot use src/${above}: see apps/mobile/README.md.`,
+        })),
+      },
+    ],
+  },
+}));
+
 export default tseslint.config(
   {
     ignores: [
@@ -67,5 +85,6 @@ export default tseslint.config(
     files: ['**/prisma/seed.ts', '**/scripts/**', 'examples/**'],
     rules: { 'no-console': 'off' },
   },
+  ...layers.slice(1),
   prettier,
 );

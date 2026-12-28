@@ -11,8 +11,11 @@ import type {
   RatesResponse,
   RegisterRequest,
 } from '@lbeldi/shared';
+import { apiAddress } from './address';
 
-const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+const BASE = apiAddress(process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000', __DEV__);
+/** How long to wait for an answer before saying there is no connection, in milliseconds. */
+const TIMEOUT = 20_000;
 
 export class ApiError extends Error {
   constructor(
@@ -27,14 +30,17 @@ async function call<T>(
   path: string,
   { method = 'GET', body, token }: { method?: string; body?: unknown; token?: string | null } = {},
 ): Promise<T> {
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(), TIMEOUT);
   const res = await fetch(`${BASE}${path}`, {
+    signal: late.signal,
     method,
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  }).finally(() => clearTimeout(timer));
   if (!res.ok) {
     let message = res.statusText;
     try {

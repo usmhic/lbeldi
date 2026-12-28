@@ -1,12 +1,12 @@
 import { PRODUCT_CATEGORIES, localize } from '@lbeldi/shared';
 import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { api } from '@/api';
-import { useStore } from '@/store';
-import { Art, CardLink, Chips, LoadFailed, Message, Refresh } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useLoad } from '@/use-load';
+import { Art } from '@/parts/art';
+import { useStore } from '@/state/store';
+import { useLoad } from '@/state/use-load';
+import { CardLink, CardList, Chips, LoadFailed, Message, Refresh, useUi } from '@/ui';
 
 const CATEGORIES = [undefined, ...PRODUCT_CATEGORIES];
 
@@ -47,15 +47,10 @@ export default function Shop() {
       {failed && !data ? (
         <LoadFailed onRetry={reload} />
       ) : (
-        <FlatList
-          style={styles.screen}
-          contentInsetAdjustmentBehavior="automatic"
+        <CardList
+          size="small"
           keyboardDismissMode="on-drag"
           data={data ?? []}
-          numColumns={2}
-          keyExtractor={(p) => p.id}
-          contentContainerStyle={{ padding: 16, gap: 14, flexGrow: 1 }}
-          columnWrapperStyle={{ gap: 14 }}
           refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
           ListHeaderComponent={
             <Chips
@@ -72,12 +67,8 @@ export default function Shop() {
               <ActivityIndicator size="large" color={colors.madder} style={{ padding: 32 }} />
             )
           }
-          renderItem={({ item }) => (
-            // Half the width, also when a row holds a single product.
-            <CardLink
-              href={{ pathname: '/product/[id]', params: { id: item.id } }}
-              style={{ flex: 1, maxWidth: '48.2%' }}
-            >
+          renderItem={(item) => (
+            <CardLink href={{ pathname: '/product/[id]', params: { id: item.id } }}>
               <Art seed={item.id} src={item.images[0]} style={{ aspectRatio: 1 }} />
               <View style={{ padding: 12, gap: 4 }}>
                 <Text style={[styles.body, { fontWeight: '600' }]} numberOfLines={2}>

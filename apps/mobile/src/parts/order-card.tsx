@@ -1,9 +1,8 @@
 import { type OrderDto, type OrderStatus, localize } from '@lbeldi/shared';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { useStore } from './store';
-import { Section } from './ui';
-import { useUi } from './ui-theme';
+import { useStore } from '@/state/store';
+import { Section, useUi } from '@/ui';
 
 const STEPS: OrderStatus[] = ['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
 

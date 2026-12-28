@@ -1,0 +1,42 @@
+# The main screens on whatever size the simulator has now. NAME says which, in the names of the pictures.
+appId: ma.lbeldi.app
+name: Every size
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    when:
+      true: ${ORIENTATION == 'landscape'}
+    commands:
+      - setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: 'Cooperatives'
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-1-cooperatives
+- tapOn: 'Shop'
+- extendedWaitUntil:
+    visible: '.*Amlou.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-2-shop
+- tapOn: '.*Amlou.*'
+- extendedWaitUntil:
+    visible: 'Add to cart'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-3-product
+- launchApp
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 60000
+- tapOn: 'Account'
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-4-account
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Email'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-5-sign-in

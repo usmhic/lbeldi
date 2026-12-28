@@ -9,28 +9,49 @@ unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
 mkdir -p walkthrough && cd walkthrough
 # A busy emulator reports its own home screen as frozen, over the app. That is not about the app.
 [ "$(uname)" = Linux ] && adb shell settings put global hide_error_dialogs 1
+
+walk() { # name, file, extra options of maestro
+  "$RUNNER_TEMP/maestro/bin/maestro" ${DEVICE:+--device "$DEVICE"} test --debug-output "$PWD/debug-$1" \
+    --flatten-debug-output "${@:3}" "$2" && return
+  tail -n 30 "$PWD/debug-$1/maestro.log" | cut -c 1-400
+  return 1
+}
+
 # Maestro can miss its first launch while a phone that just started is still busy, so it warms up first.
 printf 'appId: ma.lbeldi.app\n---\n- launchApp\n' > warm-up.yaml
 for try in 1 2 3; do
-  "$RUNNER_TEMP/maestro/bin/maestro" test --debug-output "debug-warm-up-$try" --flatten-debug-output \
-    warm-up.yaml && break
-  tail -n 30 "debug-warm-up-$try/maestro.log" | cut -c 1-400
+  walk "warm-up-$try" warm-up.yaml && break
   sleep 15
 done
 failed=0
-for walk in buy arabic; do
-  "$RUNNER_TEMP/maestro/bin/maestro" test --env PASSWORD="$SEED_DEMO_PASSWORD" \
-    --debug-output "debug-$walk" --flatten-debug-output "../apps/mobile/walkthrough/$walk.yaml" || failed=1
+for name in buy arabic; do
+  walk "$name" "../apps/mobile/walkthrough/$name.yaml" --env PASSWORD="$SEED_DEMO_PASSWORD" || failed=1
 done
+# The same screens on other sizes: a small phone, and a tablet both ways up, in the dark.
+if [ "$(uname)" = Linux ]; then
+  size() { # name, pixels, density, night
+    adb shell wm size "$2" && adb shell wm density "$3" && adb shell cmd uimode night "$4" && sleep 5
+    walk "$1" ../apps/mobile/walkthrough/sizes.yaml --env NAME="$1" --env ORIENTATION= || failed=1
+  }
+  size small 720x1280 320 no
+  size tablet 1600x2560 320 yes
+  size wide 2560x1600 320 yes
+  adb shell wm size reset && adb shell wm density reset && adb shell cmd uimode night no && sleep 5
+elif [ -n "${TABLET:-}" ]; then
+  xcrun simctl ui "$TABLET" appearance dark
+  for way in portrait landscape; do
+    DEVICE=$TABLET walk "ipad-$way" ../apps/mobile/walkthrough/sizes.yaml \
+      --env NAME="ipad-$way" --env ORIENTATION="$way" || failed=1
+  done
+fi
 # The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
 if [ "$(uname)" = Linux ]; then
   mkdir -p site/{en,fr,es,ar} && cd site
   product=$(curl --silent --fail http://localhost:4000/products |
     python3 -c 'import json, sys; print(next(p["id"] for p in json.load(sys.stdin)["items"] if p["slug"].startswith("azilal")))')
   for language in en:English fr:Français es:Español ar:العربية; do
-    "$RUNNER_TEMP/maestro/bin/maestro" test --env PRODUCT="$product" --env FOLDER="${language%%:*}" \
-      --env LANGUAGE="${language#*:}" --debug-output "../debug-site-${language%%:*}" --flatten-debug-output \
-      ../../apps/mobile/walkthrough/site.yaml || failed=1
+    walk "site-${language%%:*}" ../../apps/mobile/walkthrough/site.yaml --env PRODUCT="$product" \
+      --env FOLDER="${language%%:*}" --env LANGUAGE="${language#*:}" || failed=1
   done
   cd ..
 fi

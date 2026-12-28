@@ -83,7 +83,8 @@ Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
    `SITE_URL=https://lbeldi.example` (for the sitemap that search engines read), and `API_URL`
    if the website reaches the API on a private address.
 5. **HTTPS.** Put both containers behind a reverse proxy or load balancer that terminates TLS
-   (Caddy, nginx, Traefik or your platform's). CMI only calls back HTTPS addresses.
+   (Caddy, nginx, Traefik or your platform's), such as the one in [`deploy/`](../deploy). The mobile
+   app refuses an API without it, and CMI only calls back HTTPS addresses.
 6. **Payments.** Follow [payments](./payments.md) to get CMI credentials and test them on CMI's
    test platform before switching `CMI_GATEWAY_URL` to production.
 7. **Email.** Use an SMTP provider and set up SPF and DKIM for the `MAIL_FROM` domain so order
@@ -92,42 +93,29 @@ Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
 
 ## Example: one server with Docker Compose
 
-A minimal production compose file, assuming a reverse proxy in front that sends
-`lbeldi.example` to port 3000 and `api.lbeldi.example` to port 4000:
+[`deploy/`](../deploy) has the website and the API behind [Caddy](https://caddyserver.com), which gets
+the HTTPS certificates and renews them by itself. Only Caddy is reachable from the internet.
 
-```yaml
-services:
-  migrate:
-    image: ghcr.io/usmhic/lbeldi-migrate:0.2
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      SEED_DEMO_DATA: 'false'
-  api:
-    image: ghcr.io/usmhic/lbeldi-api:0.2
-    env_file: api.env # the API environment from the checklist above
-    ports: ['127.0.0.1:4000:4000']
-    volumes: ['uploads:/data/uploads']
-    restart: unless-stopped
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-  web:
-    image: ghcr.io/usmhic/lbeldi-web:0.2
-    environment:
-      PUBLIC_API_URL: https://api.lbeldi.example
-      SITE_URL: https://lbeldi.example
-      API_URL: http://api:4000
-    ports: ['127.0.0.1:3000:3000']
-    restart: unless-stopped
-volumes:
-  uploads:
-```
+1. Point two DNS names at the server, one for the website and one for the API, and open ports 80
+   and 443.
+2. Write `deploy/.env`, with the release you deploy:
 
-The examples use `0.2`. Use the release you deploy, the same one for all three images.
+   ```sh
+   LBELDI_VERSION=0.2
+   WEB_HOST=lbeldi.example
+   API_HOST=api.lbeldi.example
+   ```
+
+3. Write `deploy/api.env` with the API environment from the checklist above. The addresses,
+   `CORS_ORIGINS` and `TRUST_PROXY` are already set from the host names.
+4. Start it: `docker compose --project-directory deploy up -d`
+
+`https://api.lbeldi.example/health` answers from a phone's browser when it works.
 
 ## Mobile app
 
-Set `EXPO_PUBLIC_API_URL` to the public API address, then build with
+Set `EXPO_PUBLIC_API_URL` to the public API address, which must start with `https://`: passwords and
+orders travel to it, so an app built for buyers closes at once with any other. Then build with
 [EAS Build](https://docs.expo.dev/build/introduction/) (`eas build --platform all`) and submit
 with EAS Submit. The bundle identifier and package name are `ma.lbeldi.app` in
 `apps/mobile/app.json`; change them to your own before publishing to the stores.

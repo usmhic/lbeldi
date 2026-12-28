@@ -65,7 +65,7 @@ The Prisma client is generated into `apps/api/src/generated/` (git-ignored) by t
 - **One NestJS module per feature** under `apps/api/src/<feature>/` (controller, service, module).
   Map database rows to shared DTOs in `common/mappers.ts`.
 - **Brand**: logo files are in `assets/brand/` (`pnpm icons` redraws the icons), and colours and type
-  in `apps/web/src/app/globals.css` and `apps/mobile/src/theme.ts`, with the same values. The rules
+  in `apps/web/src/app/globals.css` and `apps/mobile/src/ui/theme.ts`, with the same values. The rules
   are in [docs/brand.md](docs/brand.md).
 - **Web pages** live under `apps/web/src/app/[locale]/`. Public pages are server components that
   fetch from the API; signed-in pages are client components. Use links from `src/i18n/navigation.ts`

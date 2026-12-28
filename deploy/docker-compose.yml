@@ -1,0 +1,52 @@
+# Lbeldi on one server: the website and the API behind HTTPS. PostgreSQL runs elsewhere.
+# Needs deploy/.env and deploy/api.env; docs/deployment.md says what goes in them.
+#
+#   docker compose --project-directory deploy up -d
+name: lbeldi-production
+
+services:
+  migrate:
+    image: ghcr.io/usmhic/lbeldi-migrate:${LBELDI_VERSION:?}
+    env_file: api.env
+    environment:
+      SEED_DEMO_DATA: 'false'
+
+  api:
+    image: ghcr.io/usmhic/lbeldi-api:${LBELDI_VERSION:?}
+    env_file: api.env
+    environment:
+      WEB_URL: https://${WEB_HOST:?}
+      API_PUBLIC_URL: https://${API_HOST:?}
+      CORS_ORIGINS: https://${WEB_HOST:?}
+      # Exactly one proxy, below, so the sign-in limits count each visitor.
+      TRUST_PROXY: '1'
+    volumes: [uploads:/data/uploads]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: ghcr.io/usmhic/lbeldi-web:${LBELDI_VERSION:?}
+    environment:
+      PUBLIC_API_URL: https://${API_HOST:?}
+      SITE_URL: https://${WEB_HOST:?}
+      API_URL: http://api:4000
+    restart: unless-stopped
+
+  # The only one that the internet reaches. It gets the certificates and renews them by itself.
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      WEB_HOST: ${WEB_HOST:?}
+      API_HOST: ${API_HOST:?}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    restart: unless-stopped
+    depends_on: [web, api]
+
+volumes:
+  uploads:
+  certificates:

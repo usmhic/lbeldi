@@ -1,5 +1,5 @@
 import type { NativeStackNavigationOptions } from 'expo-router';
-import { useUi } from './ui-theme';
+import { useUi } from './use-ui';
 
 /** Native headers in the brand's colours. The system draws the back button, titles and search. */
 export function useScreenOptions(): NativeStackNavigationOptions {

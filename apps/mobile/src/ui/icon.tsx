@@ -1,6 +1,6 @@
 import { type SymbolViewProps, SymbolView } from 'expo-symbols';
 import type { ColorValue } from 'react-native';
-import { useUi } from './ui-theme';
+import { useUi } from './use-ui';
 
 /** SF Symbols on iOS, Material Symbols on Android: the icons each phone uses everywhere else. */
 export const ICONS = {

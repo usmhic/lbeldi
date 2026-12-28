@@ -24,12 +24,16 @@ person behind the product.
 - Do not change its colours, round its knots or turn it.
 - The letters in the files are outlines, so they need no font installed.
 
+The app's icons follow the phone: light, dark and tinted on the iPhone; one that fits any shape, and a
+single-colour one for themed home screens, on Android. The opening screen is madder, darker when the
+phone is dark. Inside the app, the full logo is on the first page and the sign-in page.
+
 After changing a file, build `@lbeldi/shared` and run `pnpm icons`.
 
 ## Colour
 
 The values live in [`globals.css`](../apps/web/src/app/globals.css) for the website and
-[`theme.ts`](../apps/mobile/src/theme.ts) for the mobile app. Keep the two the same.
+[`theme.ts`](../apps/mobile/src/ui/theme.ts) for the mobile app. Keep the two the same.
 The mobile app also has a dark palette, with the same names, for phones in dark mode.
 
 | Token       | Hex       | Used for                                              |

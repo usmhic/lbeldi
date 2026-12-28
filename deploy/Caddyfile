@@ -1,0 +1,17 @@
+# HTTPS for the website and the API. The mobile app only talks to an https address.
+(common) {
+	encode zstd gzip
+	# Browsers that came once never try without encryption again.
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+# Caddy writes X-Forwarded-For itself, so visitors cannot pick the address that the sign-in limits count.
+{$WEB_HOST} {
+	import common
+	reverse_proxy web:3000
+}
+
+{$API_HOST} {
+	import common
+	reverse_proxy api:4000
+}

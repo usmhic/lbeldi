@@ -3,10 +3,8 @@ import { FieldGroup, Host, ListItem, RNHostView } from '@expo/ui';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
-import { choiceSection, pageModifiers } from '@/choice';
-import { Icon, type IconName } from '@/icon';
-import { useStore } from '@/store';
-import { useUi } from '@/ui-theme';
+import { useStore } from '@/state/store';
+import { choiceSection, Icon, type IconName, pageModifiers, useUi } from '@/ui';
 
 /** Compose needs React Native views wrapped; the SwiftUI list item does it by itself. */
 function Embedded({ children }: { children: ReactElement }) {

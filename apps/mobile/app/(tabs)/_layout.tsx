@@ -1,6 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useStore } from '@/store';
-import { useUi } from '@/ui-theme';
+import { useStore } from '@/state/store';
+import { useUi } from '@/ui';
 
 /** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabsLayout() {
@@ -16,6 +16,7 @@ export default function TabsLayout() {
       // The iPhone would follow its own language here, not the one chosen in the app.
       unstable_nativeProps={{ direction: rtl ? 'rtl' : 'ltr' }}
       {...(process.env.EXPO_OS === 'android' && {
+        labelVisibilityMode: 'labeled' as const,
         backgroundColor: colors.surface,
         indicatorColor: colors.woolDark,
         iconColor: { default: colors.muted, selected: colors.madder },

@@ -7,6 +7,7 @@ coverage/
 *.log
 .env
 .env.local
+deploy/api.env
 apps/api/src/generated/
 apps/mobile/ios/
 # Pictures from scripts/native-walkthrough.sh.

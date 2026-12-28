@@ -21,11 +21,27 @@ if (square.equals(icon)) throw new Error('No rounded corner found in assets/bran
 await png(square, 1024).toFile(`${root}apps/mobile/assets/icon.png`);
 
 // Android adaptive icons crop to a circle: keep the mark inside the 66% safe zone.
-const foreground = await png(mark, 780).toBuffer();
-await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#0000' } })
-  .composite([{ input: foreground, gravity: 'center' }])
-  .png()
-  .toFile(`${root}apps/mobile/assets/adaptive-icon.png`);
+const oneColour = Buffer.from(mark.toString().replaceAll('#f6b73c', '#fff'));
+const centred = async (svg, size, background, name) =>
+  sharp({ create: { width: 1024, height: 1024, channels: 4, background } })
+    .composite([{ input: await png(svg, size).toBuffer(), gravity: 'center' }])
+    .png()
+    .toFile(`${root}apps/mobile/assets/${name}.png`);
+await centred(mark, 780, '#0000', 'adaptive-icon');
+// For home screens that draw every icon in the colours of the wallpaper.
+await centred(oneColour, 780, '#0000', 'monochrome-icon');
+// iPhones with dark or tinted icons put their own dark ground behind these.
+await centred(mark, 1024, '#0000', 'icon-dark');
+await centred(oneColour, 1024, '#000', 'icon-tinted');
+
+// The opening screen, and the logo inside the app, sharp up to 64 points high on every screen.
+await png(mark, 512).toFile(`${root}apps/mobile/assets/mark.png`);
+for (const name of ['logo', 'logo-dark', 'logo-ar', 'logo-ar-dark']) {
+  await sharp(await readFile(`${root}assets/brand/${name}.svg`), { density: 600 })
+    .resize({ height: 192 })
+    .png()
+    .toFile(`${root}apps/mobile/assets/${name}.png`);
+}
 
 await png(icon, 48).toFile(`${root}apps/mobile/assets/favicon.png`);
 

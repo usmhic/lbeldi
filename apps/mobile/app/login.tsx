@@ -1,20 +1,17 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { errorMessageKey } from '@lbeldi/shared';
 import { router } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
-import { Platform, ScrollView, type TextInput } from 'react-native';
+import { type TextInput } from 'react-native';
 import { api } from '@/api';
-import { haptics } from '@/haptics';
-import { useStore } from '@/store';
-import { Button, Field, FormPage, Notice } from '@/ui';
-import { useUi } from '@/ui-theme';
+import { haptics } from '@/device/haptics';
+import { useStore } from '@/state/store';
+import { Button, Field, FormPage, Logo, Notice, Page, Segments } from '@/ui';
 
-const MODES = ['login', 'register'] as const;
+type Mode = 'login' | 'register';
 
 export default function Login() {
   const { t, signIn, locale } = useStore();
-  const { colors, isDark } = useUi();
-  const [mode, setMode] = useState<(typeof MODES)[number]>('login');
+  const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,18 +49,16 @@ export default function Login() {
 
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ padding: 20, gap: 18 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <SegmentedControl
-          values={[t('nav.login'), t('nav.register')]}
-          selectedIndex={MODES.indexOf(mode)}
-          appearance={isDark ? 'dark' : 'light'}
-          tintColor={Platform.OS === 'android' ? colors.madderFill : undefined}
-          onChange={(e) => {
-            setMode(MODES[e.nativeEvent.selectedSegmentIndex] ?? 'login');
+      <Page keyboardShouldPersistTaps="handled">
+        <Logo height={44} />
+        <Segments
+          options={[
+            { value: 'login', label: t('nav.login') },
+            { value: 'register', label: t('nav.register') },
+          ]}
+          value={mode}
+          onChange={(next) => {
+            setMode(next);
             setError(null);
           }}
         />
@@ -106,7 +101,7 @@ export default function Login() {
           onSubmitEditing={() => complete && void submit()}
         />
         <Button title={t('auth.submit')} busy={busy} disabled={!complete} onPress={submit} />
-      </ScrollView>
+      </Page>
     </FormPage>
   );
 }

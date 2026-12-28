@@ -144,10 +144,13 @@ can share the photos and a CDN can serve them.
 
 - `app/` uses expo-router: tabs for home, shop, cart and account, and stack screens for
   cooperatives, products, checkout, orders and sign-in.
-- `src/store.tsx` holds the session (token in the secure store), cart, language and currency.
-- `src/theme.ts` mirrors the website's design tokens and adds a dark palette.
+- `src/` is in layers, `parts`, `ui`, `state`, `api`, `device` and `domain`, each only using the ones
+  after it. ESLint refuses anything else.
+- `src/state/store.tsx` holds the session (token in the secure store), cart, language and currency.
+- `src/ui/theme.ts` mirrors the website's design tokens and adds a dark palette.
 - Tabs, headers, search, settings, pickers and icons are the phone's own, through expo-router and
   `@expo/ui`; see [the app's README](../apps/mobile/README.md#native-first).
+- It only talks to an API over HTTPS, except in development.
 - Card payments open CMI's page in the system browser sheet.
 
 The mobile app covers buying and order tracking. Cooperatives manage their shop on the website.

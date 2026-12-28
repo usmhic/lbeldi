@@ -2,47 +2,13 @@ import { type Address, type CheckoutResponse, errorMessageKey, localize } from '
 import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, type TextInput, type TextInputProps, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
 import { api } from '@/api';
-import { haptics } from '@/haptics';
-import { useStore } from '@/store';
-import { BottomBar, Button, Field, FormPage, Message, Notice, Section } from '@/ui';
-import { useUi } from '@/ui-theme';
-
-/** Native keyboard and autofill hints for each address field. */
-const FIELDS: { key: keyof Address; required?: boolean; input: TextInputProps }[] = [
-  { key: 'fullName', required: true, input: { autoComplete: 'name', textContentType: 'name' } },
-  {
-    key: 'line1',
-    required: true,
-    input: { autoComplete: 'address-line1', textContentType: 'streetAddressLine1' },
-  },
-  { key: 'line2', input: { autoComplete: 'address-line2', textContentType: 'streetAddressLine2' } },
-  {
-    key: 'city',
-    required: true,
-    input: { autoComplete: 'postal-address-locality', textContentType: 'addressCity' },
-  },
-  {
-    key: 'postalCode',
-    input: {
-      autoComplete: 'postal-code',
-      textContentType: 'postalCode',
-      // Letters too: many countries have them in their postal codes.
-      autoCapitalize: 'characters',
-    },
-  },
-  {
-    key: 'country',
-    required: true,
-    input: { autoCapitalize: 'characters', maxLength: 2, autoCorrect: false },
-  },
-  {
-    key: 'phone',
-    input: { autoComplete: 'tel', textContentType: 'telephoneNumber', keyboardType: 'phone-pad' },
-  },
-];
+import { haptics } from '@/device/haptics';
+import { AddressFields, isComplete } from '@/parts/address-fields';
+import { useStore } from '@/state/store';
+import { BottomBar, Button, FormPage, Message, Notice, Page, Section, useUi } from '@/ui';
 
 type Outcome = { kind: 'pending' } | { kind: 'failed' } | null;
 
@@ -54,7 +20,6 @@ export default function Checkout() {
   const [address, setAddress] = useState<Partial<Address>>(() => ({
     country: getLocales()[0]?.regionCode ?? 'MA',
   }));
-  const fields = useRef<Partial<Record<keyof Address, ComponentRef<typeof TextInput> | null>>>({});
   const [pending, setPending] = useState<CheckoutResponse | null>(null);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [done, setDone] = useState<string[] | null>(null);
@@ -164,16 +129,9 @@ export default function Checkout() {
     }
   };
 
-  const missing = FIELDS.some((f) => f.required && !address[f.key]?.trim());
-
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ padding: 16, gap: 16 }}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-      >
+      <Page keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
         {error && <Notice tone="danger" icon="alert" text={error} />}
         {outcome?.kind === 'failed' && (
           <Notice tone="danger" icon="failed" text={t('checkout.failed')} />
@@ -216,30 +174,13 @@ export default function Checkout() {
           </Section>
         ) : (
           <Section title={t('checkout.shipping')}>
-            {FIELDS.map((f, i) => {
-              const next = FIELDS[i + 1];
-              return (
-                <Field
-                  key={f.key}
-                  ref={(node) => {
-                    fields.current[f.key] = node;
-                  }}
-                  label={t(`checkout.${f.key}`)}
-                  required={f.required}
-                  value={address[f.key] ?? ''}
-                  autoCapitalize="words"
-                  maxLength={200}
-                  returnKeyType={next ? 'next' : 'done'}
-                  submitBehavior={next ? 'submit' : 'blurAndSubmit'}
-                  onSubmitEditing={() => next && fields.current[next.key]?.focus()}
-                  {...f.input}
-                  onChangeText={(v) => {
-                    typed.current = true;
-                    setAddress((a) => ({ ...a, [f.key]: v }));
-                  }}
-                />
-              );
-            })}
+            <AddressFields
+              address={address}
+              onChange={(change) => {
+                typed.current = true;
+                setAddress((a) => ({ ...a, ...change }));
+              }}
+            />
             <Notice
               tone={testMode ? 'warning' : 'info'}
               icon={testMode ? 'test' : 'lock'}
@@ -247,7 +188,7 @@ export default function Checkout() {
             />
           </Section>
         )}
-      </ScrollView>
+      </Page>
       <BottomBar>
         <View>
           <Text style={styles.muted}>{t('cart.total')}</Text>
@@ -266,7 +207,7 @@ export default function Checkout() {
             style={{ flex: 1 }}
             title={t('checkout.continueToPayment')}
             busy={busy}
-            disabled={cart.length === 0 || missing}
+            disabled={cart.length === 0 || !isComplete(address)}
             onPress={placeOrder}
           />
         )}

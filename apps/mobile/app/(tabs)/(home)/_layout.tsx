@@ -1,5 +1,5 @@
-import { useStore } from '@/store';
-import { TabStack } from '@/tab-stack';
+import { useStore } from '@/state/store';
+import { TabStack } from '@/ui/tab-stack';
 
 export default function HomeLayout() {
   const { t } = useStore();

@@ -1,9 +1,16 @@
 import { I18nManager, StyleSheet, useColorScheme } from 'react-native';
+import { GAP } from '@/domain/layout';
 import { type Colors, dark, light, white } from './theme';
 
 function createStyles(colors: Colors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.wool },
+    /** The width and the sides come from `useLayout`. */
+    page: { width: '100%', alignSelf: 'center', paddingVertical: 16, gap: 16, flexGrow: 1 },
+    cardRow: { gap: GAP },
+    cell: { flex: 1 },
+    strip: { marginHorizontal: -16, flexGrow: 0 },
+    stripContent: { gap: 10, paddingHorizontal: 16 },
     center: { alignItems: 'center', justifyContent: 'center' },
     row: { flexDirection: 'row', alignItems: 'center' },
     between: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
@@ -87,14 +94,17 @@ function createStyles(colors: Colors) {
     },
     /** Stays at the bottom of the screen, above the home indicator. */
     bar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 16,
-      paddingHorizontal: 16,
       paddingTop: 12,
       backgroundColor: colors.surface,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.line,
+    },
+    barContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 16,
+      width: '100%',
+      alignSelf: 'center',
     },
   });
 }

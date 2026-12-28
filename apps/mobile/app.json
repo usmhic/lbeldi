@@ -4,24 +4,45 @@
     "slug": "lbeldi",
     "scheme": "lbeldi",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
+      "config": { "usesNonExemptEncryption": false },
       "bundleIdentifier": "ma.lbeldi.app"
     },
     "android": {
       "package": "ma.lbeldi.app",
+      "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
         "backgroundColor": "#9c1f45"
       }
     },
     "extra": {
       "supportsRTL": true
     },
-    "plugins": ["expo-router", "expo-localization", "expo-secure-store"],
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/mark.png",
+          "imageWidth": 140,
+          "backgroundColor": "#9c1f45",
+          "dark": { "image": "./assets/mark.png", "backgroundColor": "#3f0d1d" }
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": false
     },

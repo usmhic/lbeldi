@@ -1,9 +1,9 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useScreenOptions } from '@/screen-options';
-import { StoreProvider, useStore } from '@/store';
-import { CartButton, Loading } from '@/ui';
-import { useUi } from '@/ui-theme';
+import { CartButton } from '@/parts/cart-button';
+import { StoreProvider, useStore } from '@/state/store';
+import { Loading, useUi } from '@/ui';
+import { useScreenOptions } from '@/ui/screen-options';
 
 const cartButton = () => <CartButton />;
 

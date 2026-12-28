@@ -1,11 +1,10 @@
 import { formatMoney, localize } from '@lbeldi/shared';
 import { router } from 'expo-router';
-import { Alert, ScrollView, Text, View } from 'react-native';
-import { haptics } from '@/haptics';
-import { Icon, type IconName } from '@/icon';
-import { type CartLine, useStore } from '@/store';
-import { Art, Button, Message, Notice, Section, Touch } from '@/ui';
-import { useUi } from '@/ui-theme';
+import { Alert, Text, View } from 'react-native';
+import { haptics } from '@/device/haptics';
+import { Art } from '@/parts/art';
+import { type CartLine, useStore } from '@/state/store';
+import { Button, Icon, type IconName, Message, Notice, Page, Section, Touch, useUi } from '@/ui';
 
 function RoundButton({
   icon,
@@ -79,11 +78,7 @@ export default function Cart() {
   const coops = [...new Set(cart.map((l) => l.cooperativeName))];
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 16, gap: 16, flexGrow: 1 }}
-    >
+    <Page>
       {cart.length === 0 ? (
         <Message
           icon="bag"
@@ -147,6 +142,6 @@ export default function Cart() {
           </Section>
         </>
       )}
-    </ScrollView>
+    </Page>
   );
 }
