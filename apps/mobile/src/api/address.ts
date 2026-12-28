@@ -2,7 +2,7 @@
 const THIS_MACHINE = ['localhost', '127.0.0.1', '10.0.2.2'];
 
 /**
- * The address of the API. Passwords and tokens travel to it, so an app built for players only accepts
+ * The address of the API. Passwords and tokens travel to it, so an app built for customers only accepts
  * https. While developing, a phone may also reach a computer on the same network.
  */
 export function apiAddress(address: string, developing: boolean): string {

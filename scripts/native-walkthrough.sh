@@ -11,6 +11,8 @@ mkdir -p walkthrough && cd walkthrough
 [ "$(uname)" = Linux ] && adb shell settings put global hide_error_dialogs 1
 
 walk() { # name, file, extra options of maestro
+  # The home screen may have frozen before that setting; closing it takes its message away.
+  [ "$(uname)" = Linux ] && adb shell am force-stop com.google.android.apps.nexuslauncher
   "$RUNNER_TEMP/maestro/bin/maestro" ${DEVICE:+--device "$DEVICE"} test --debug-output "$PWD/debug-$1" \
     --flatten-debug-output "${@:3}" "$2" && return
   tail -n 30 "$PWD/debug-$1/maestro.log" | cut -c 1-400
