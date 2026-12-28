@@ -21,6 +21,11 @@ on:
       - '.github/workflows/mobile-native.yml'
       - 'scripts/native-*'
   workflow_dispatch:
+    inputs:
+      website:
+        description: Only take the website's pictures, on Android, and print them in the log
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -92,6 +97,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Use the app like a person would
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          WEBSITE_ONLY: ${{ inputs.website }}
         with:
           api-level: 35
           target: google_apis
@@ -109,6 +116,7 @@ jobs:
 
   ios:
     name: iPhone
+    if: ${{ !inputs.website }}
     runs-on: macos-26
     timeout-minutes: 75
     defaults:

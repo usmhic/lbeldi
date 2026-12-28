@@ -1,0 +1,12 @@
+# The website's tablet, in the dark. site.yaml has just chosen the language. FOLDER as there.
+appId: ma.lbeldi.app
+name: The website's tablet
+---
+- launchApp
+- extendedWaitUntil:
+    visible: '.*Tissage Azilal.*'
+    timeout: 120000
+- tapOn:
+    point: '50%,4%'
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/tablet-home
