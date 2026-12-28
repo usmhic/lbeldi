@@ -38,6 +38,7 @@ src/                  each folder only uses the ones below it, which ESLint chec
   device/             haptics
   domain/             plain rules without React: how pages fit each screen
 assets/               icons, logos and rugs, drawn by `pnpm icons`
+plugins/              the brand's colour for alerts and text cursors, set when the apps are built
 walkthrough/          what the robot does on a simulator, for GitHub Actions
 ```
 

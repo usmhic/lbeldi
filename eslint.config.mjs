@@ -85,6 +85,11 @@ export default tseslint.config(
     files: ['**/prisma/seed.ts', '**/scripts/**', 'examples/**'],
     rules: { 'no-console': 'off' },
   },
+  {
+    // Expo loads these with `require`.
+    files: ['apps/mobile/plugins/*.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
   ...layers.slice(1),
   prettier,
 );

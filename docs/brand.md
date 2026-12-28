@@ -27,6 +27,7 @@ person behind the product.
 The app's icons follow the phone: light, dark and tinted on the iPhone; one that fits any shape, and a
 single-colour one for themed home screens, on Android. The opening screen is madder, darker when the
 phone is dark. Inside the app, the full logo is on the first page and the sign-in page.
+The phone's own alerts and text cursors get the madder from `apps/mobile/plugins/brand-tint.js`.
 
 After changing a file, build `@lbeldi/shared` and run `pnpm icons`.
 

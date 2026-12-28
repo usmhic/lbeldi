@@ -30,6 +30,7 @@
       "supportsRTL": true
     },
     "plugins": [
+      ["./plugins/brand-tint", { "light": "#9c1f45", "dark": "#f28fac" }],
       "expo-router",
       "expo-localization",
       "expo-secure-store",

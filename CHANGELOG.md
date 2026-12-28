@@ -10,7 +10,7 @@ All notable changes to this project are documented here. The format follows
 
 - The mobile app fits every screen: it turns with the phone, centres its pages and shows more products
   side by side on tablets. It has an opening screen, dark and tinted iPhone icons, a themed Android
-  icon, and the logo in Latin or Arabic letters.
+  icon, and the logo in Latin or Arabic letters. The phone's own alerts and text cursors are madder.
 - The mobile app only talks to an API over HTTPS, gives up after 20 seconds without an answer, and
   keeps the sign-in out of backups. `deploy/` runs the website and the API on a server with HTTPS.
 - The mobile app fills in the delivery address from the last order.
