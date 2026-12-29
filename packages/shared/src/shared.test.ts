@@ -92,7 +92,7 @@ describe('orders', () => {
 
 describe('product schemas', () => {
   it('does not fill defaults on partial updates', async () => {
-    const { updateProductSchema } = await import('./schemas');
+    const { updateProductSchema } = await import('./schemas.js');
     expect(updateProductSchema.parse({ priceMad: 5000 })).toEqual({ priceMad: 5000 });
   });
 });
