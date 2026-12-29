@@ -85,13 +85,13 @@ Run these from the repository root.
 
 ## Tests
 
-| Where             | Tool       | What it covers                                                                |
-| ----------------- | ---------- | ----------------------------------------------------------------------------- |
-| `packages/shared` | Vitest     | Currency maths, order transitions, translations, schemas                      |
-| `apps/api`        | Vitest     | Unit tests, plus HTTP tests with Supertest against a real database            |
-| `apps/web`        | Vitest     | Helpers                                                                       |
-| `apps/web/e2e`    | Playwright | Buying, the cooperative dashboard and admin review in desktop and phone sizes |
-| `examples/`       | tsx        | The API client example runs a full order in CI                                |
+| Where             | Tool       | What it covers                                                                  |
+| ----------------- | ---------- | ------------------------------------------------------------------------------- |
+| `packages/shared` | Vitest     | Currency maths, order transitions, translations, schemas                        |
+| `apps/api`        | Vitest     | Unit tests, plus HTTP tests with Supertest against a real database              |
+| `apps/web`        | Vitest     | Helpers                                                                         |
+| `apps/web/e2e`    | Playwright | Buying, a cooperative's first steps and work, and the admin panel, in two sizes |
+| `examples/`       | tsx        | The API client example runs a full order in CI                                  |
 
 The API's HTTP tests need PostgreSQL. With `pnpm db:up` running, `DATABASE_URL` from
 `apps/api/.env` is enough. Each test run uses its own data, so you can keep your seeded database.

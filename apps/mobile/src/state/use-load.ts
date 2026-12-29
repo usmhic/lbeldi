@@ -1,4 +1,6 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useStore } from './store';
 
 /**
  * Loads data for a screen and keeps the last good result while it reloads. `load` must be stable
@@ -38,4 +40,27 @@ export function useLoad<T>(load: () => Promise<T>) {
   }, [run]);
 
   return { data, failed, refreshing, refresh, reload: run };
+}
+
+/** `useLoad` for what belongs to the person signed in, fresh each time they come back to the screen. */
+export function useMine<T>(load: (token: string) => Promise<T>) {
+  const { token } = useStore();
+  const result = useLoad(
+    useCallback(
+      () => (token ? load(token) : Promise.reject(new Error('Signed out'))),
+      [load, token],
+    ),
+  );
+  const { reload, data, failed } = result;
+  // Not while the first answer is still on its way.
+  const loaded = useRef(false);
+  useEffect(() => {
+    loaded.current = data !== null || failed;
+  }, [data, failed]);
+  useFocusEffect(
+    useCallback(() => {
+      if (loaded.current) void reload();
+    }, [reload]),
+  );
+  return result;
 }

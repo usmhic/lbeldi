@@ -51,9 +51,22 @@ builds before the apps that use it).
 - `catalog.ts`: regions, product categories, order statuses and which status changes are allowed.
 - `schemas.ts`: zod schemas for every request body. The API validates with them and the clients
   reuse the inferred types.
+- `selling.ts`: a cooperative's first steps and its figures, the same on the website and the phone.
 - `types.ts`: response types (`ProductDto`, `OrderDto`, …).
 - `messages/`: every interface string in four languages. `en.ts` defines the shape and the other
   languages must match it, which the compiler checks.
+
+## Three kinds of people
+
+| Who             | Website                                        | Phone app                        | API                         |
+| --------------- | ---------------------------------------------- | -------------------------------- | --------------------------- |
+| Buyers          | The shop                                       | Tabs for browsing and buying     | `/products`, `/checkout`, … |
+| Cooperatives    | `/dashboard`: overview, orders, products, …    | The same work, in its own tabs   | `/me/…`                     |
+| The Lbeldi team | `/admin`: overview, reviews, orders, people, … | Nothing: the panel is on the web | `/admin/…`                  |
+
+One account, one app and one website serve them all. The role on the account decides what the API
+allows; the website and the app only decide what to show. A buyer can open a cooperative later with
+the same account, and a cooperative can still shop.
 
 ## API
 
@@ -66,7 +79,7 @@ Each feature is a NestJS module under `apps/api/src`:
 | `products`     | Public catalog and the owner's product management                                      |
 | `orders`       | Checkout, payment results, buyer orders, cooperative order handling                    |
 | `payments`     | The `PaymentProvider` interface, the mock provider and CMI                             |
-| `admin`        | Cooperative verification and statistics                                                |
+| `admin`        | Everything the admin panel does: figures, reviews, accounts, products, orders, the log |
 | `uploads`      | Photo uploads: validation, re-encoding with sharp, storage                             |
 | `mail`         | Email sending and the notification templates                                           |
 | `rates`        | Exchange rates and shop settings for the clients                                       |
@@ -90,10 +103,15 @@ erDiagram
 ```
 
 - A **user** is a `BUYER`, `COOP_OWNER` or `ADMIN`, and has a preferred language for emails.
+  Admins can suspend an account; the guard reads the account on every request, so a suspension or a
+  new role counts at once, whatever the token says.
 - A **cooperative** is `PENDING` until an admin marks it `VERIFIED` (or `REJECTED` /
-  `SUSPENDED`). Only verified cooperatives and their products are public.
+  `SUSPENDED`). Only verified cooperatives and their products are public, and an admin can hide a
+  single product with a reason that its cooperative reads.
 - Text that cooperatives write (tagline, story, product titles) is stored as JSON with one entry
   per language.
+- An **audit entry** keeps what an admin did, to whom and when, with a copy of the names so that it
+  still reads well after a deletion.
 - A **checkout** is one payment. It is split into one **order** per cooperative, because each
   cooperative ships its own parcel.
 
@@ -135,6 +153,9 @@ can share the photos and a CDN can serve them.
 - Public pages (home, shop, cooperative stories, products) are server components that fetch
   from the API. Account pages (cart, checkout, orders, cooperative dashboard, admin) are client
   components that use the signed-in user's token.
+- Two layouts share the languages and the session: `(site)` has the shop's header and footer, and
+  `(workspace)` the sidebar of the dashboard and the admin panel (`components/workspace/`: the shell,
+  tables, filters, dialogs and the sales chart, used by both).
 - `src/components/providers.tsx` keeps the session, the cart (in `localStorage`) and the
   display currency.
 - The design tokens (colours, radii, fonts) are in `src/app/globals.css`; see the
@@ -142,8 +163,10 @@ can share the photos and a CDN can serve them.
 
 ## Mobile app
 
-- `app/` uses expo-router: tabs for home, shop, cart and account, and stack screens for
-  cooperatives, products, checkout, orders and sign-in.
+- `app/` uses expo-router. It opens on one of three places: `welcome.tsx` asks what brings someone
+  here, `(tabs)/` is the app of a buyer and `sell/` that of a cooperative. `homeFor()` in
+  `src/domain/mode.ts` decides, and guards in `app/_layout.tsx` keep the other two closed.
+- `edit/` holds a cooperative's forms, above the tabs like the pages of products and cooperatives.
 - `src/` is in layers, `parts`, `ui`, `state`, `api`, `device` and `domain`, each only using the ones
   after it. ESLint refuses anything else.
 - `src/state/store.tsx` holds the session (token in the secure store), cart, language and currency.
@@ -153,4 +176,4 @@ can share the photos and a CDN can serve them.
 - It only talks to an API over HTTPS, except in development.
 - Card payments open CMI's page in the system browser sheet.
 
-The mobile app covers buying and order tracking. Cooperatives manage their shop on the website.
+The admin panel is on the website only, and so are the chapters of a cooperative's story.

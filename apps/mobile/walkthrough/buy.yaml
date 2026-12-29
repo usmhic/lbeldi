@@ -6,6 +6,12 @@ name: Buy something
     clearState: true
     clearKeychain: true
 - extendedWaitUntil:
+    visible: 'I want to buy'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 00-welcome
+- tapOn: 'I want to buy'
+- extendedWaitUntil:
     visible: 'Cooperatives'
     timeout: 120000
 - waitForAnimationToEnd

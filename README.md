@@ -31,9 +31,9 @@ prices shown in four currencies. It is free to use, change and host under the
 | ---------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
 | ![Home page](docs/images/home.png) | ![Story page](docs/images/story.png) | ![Product page on a phone](docs/images/mobile-product.png) |
 
-| Cooperative dashboard                                        | Arabic, right to left                        |
-| ------------------------------------------------------------ | -------------------------------------------- |
-| ![Orders in the dashboard](docs/images/dashboard-orders.png) | ![Arabic home page](docs/images/home-ar.png) |
+| A cooperative's dashboard                                    | The admin panel                    | Arabic, right to left                        |
+| ------------------------------------------------------------ | ---------------------------------- | -------------------------------------------- |
+| ![Orders in the dashboard](docs/images/dashboard-orders.png) | ![Overview](docs/images/admin.png) | ![Arabic home page](docs/images/home-ar.png) |
 
 <details>
 <summary>More screenshots</summary>
@@ -42,9 +42,9 @@ prices shown in four currencies. It is free to use, change and host under the
 | ----------------------------- | ---------------------------------------- | ------------------------------------- |
 | ![Shop](docs/images/shop.png) | ![Product page](docs/images/product.png) | ![Checkout](docs/images/checkout.png) |
 
-| Buyer's orders                       | Adding a product                                  | Admin verification                           |
-| ------------------------------------ | ------------------------------------------------- | -------------------------------------------- |
-| ![My orders](docs/images/orders.png) | ![Product editor](docs/images/product-editor.png) | ![Admin verification](docs/images/admin.png) |
+| Buyer's orders                       | Adding a product                                  | Reviewing cooperatives                                       |
+| ------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------ |
+| ![My orders](docs/images/orders.png) | ![Product editor](docs/images/product-editor.png) | ![Cooperatives to check](docs/images/admin-cooperatives.png) |
 
 | Phone: home                                     | Phone: story                                      | Phone: cart                                     |
 | ----------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
@@ -63,8 +63,11 @@ tests; see [development](docs/development.md#browser-tests) to refresh them.
   details. Verified cooperatives carry a badge.
 - **Buying.** Browse by category or search, keep a cart, check out once and get one order per
   cooperative, with emails when an order is paid and shipped, and an order history.
-- **Cooperative dashboard.** Edit the profile and story, upload photos, manage products and stock,
-  and move orders from paid to delivered with a tracking number.
+- **For cooperatives, on the website and the phone.** Four guided steps to a first sale, the month's
+  figures, orders from paid to delivered with a tracking number, products with photos and stock, and
+  their page and story. A buyer can open a cooperative with the same account.
+- **An admin panel, on the website.** Figures and a sales chart, what is waiting, cooperatives to
+  verify, every order and product, people to suspend or make admins, and a log of who did what.
 - **Four languages.** English, French, Spanish and Arabic, with right-to-left layouts. Content is
   stored per language with fallbacks, and emails go out in the buyer's language.
 - **Prices in your currency.** Prices are stored in Moroccan dirham and shown in MAD, EUR, USD or
@@ -115,10 +118,14 @@ password and prints it (`docker compose logs migrate`). The cooperatives are fic
 | Email                | Role                                                  |
 | -------------------- | ----------------------------------------------------- |
 | admin@lbeldi.test    | Admin                                                 |
-| buyer@lbeldi.test    | Buyer                                                 |
+| buyer@lbeldi.test    | Buyer; client1 to client5 are others with orders      |
 | tamount@lbeldi.test  | Owner of a verified argan cooperative                 |
 | azilal@lbeldi.test   | Owner of a verified weaving cooperative               |
 | imilchil@lbeldi.test | Owner of a honey cooperative waiting for verification |
+
+On your own server, create an account on the website, then make it the first admin:
+`pnpm --filter @lbeldi/api make-admin you@example.com`
+([in Docker](docs/deployment.md#the-first-admin)). Admins add others in the panel.
 
 ## Local development
 

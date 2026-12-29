@@ -263,6 +263,8 @@ export const es: Messages = {
     cancelOrderHint:
       'El equipo de Lbeldi reembolsa al comprador y los productos vuelven a las existencias.',
     viewPage: 'Ver mi página',
+    chaptersOnWeb: 'Los capítulos con fotos se escriben en el sitio web, donde hay más espacio.',
+    language: 'Idioma del texto',
   },
   upload: {
     choose: 'Subir una foto',

@@ -5,55 +5,17 @@ import type {
   CooperativeDto,
   CooperativeSummaryDto,
   OrderDto,
-  OrderStatus,
   Paginated,
   ProductDto,
   RatesResponse,
   RegisterRequest,
 } from '@lbeldi/shared';
-import { apiAddress } from './address';
+import { call } from './call';
 
-const BASE = apiAddress(process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000', __DEV__);
-/** How long to wait for an answer before saying there is no connection, in milliseconds. */
-const TIMEOUT = 20_000;
+export { ApiError } from './call';
+export { coopApi } from './coop';
 
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-async function call<T>(
-  path: string,
-  { method = 'GET', body, token }: { method?: string; body?: unknown; token?: string | null } = {},
-): Promise<T> {
-  const late = new AbortController();
-  const timer = setTimeout(() => late.abort(), TIMEOUT);
-  const res = await fetch(`${BASE}${path}`, {
-    signal: late.signal,
-    method,
-    headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  }).finally(() => clearTimeout(timer));
-  if (!res.ok) {
-    let message = res.statusText;
-    try {
-      const data = (await res.json()) as { message?: string };
-      if (data.message) message = String(data.message);
-    } catch {
-      /* not JSON */
-    }
-    throw new ApiError(res.status, message);
-  }
-  return (await res.json()) as T;
-}
-
+/** What everyone can do. `coopApi` holds what only a cooperative can. */
 export const api = {
   rates: () => call<RatesResponse>('/rates'),
   cooperatives: (region?: string) =>
@@ -79,7 +41,4 @@ export const api = {
       token,
     }),
   orders: (token: string) => call<OrderDto[]>('/orders', { token }),
-  coopOrders: (token: string) => call<OrderDto[]>('/me/orders', { token }),
-  updateCoopOrder: (token: string, id: string, status: OrderStatus) =>
-    call<OrderDto>(`/me/orders/${id}`, { method: 'PATCH', body: { status }, token }),
 };

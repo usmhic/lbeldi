@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   type Currency,
   DEFAULT_RATES,
@@ -7,13 +6,13 @@ import {
   type UserDto,
   formatMoney,
   formatPrice,
+  formatTotal,
   isLocale,
   isRtl,
   translate,
 } from '@lbeldi/shared';
 import { reloadAppAsync } from 'expo';
 import { getLocales } from 'expo-localization';
-import * as SecureStore from 'expo-secure-store';
 import {
   type ReactNode,
   createContext,
@@ -25,6 +24,18 @@ import {
 } from 'react';
 import { I18nManager } from 'react-native';
 import { api, ApiError } from '@/api';
+import { type Home, type Mode, homeFor, modeFor } from '@/domain/mode';
+import {
+  type Prefs,
+  forgetSession,
+  loadCart,
+  loadPrefs,
+  loadToken,
+  loadUser,
+  saveCart,
+  savePrefs,
+  saveSession,
+} from './saved';
 
 export interface CartLine {
   productId: string;
@@ -48,12 +59,21 @@ interface Store {
   price: (amountMad: number) => string;
   /** What is really charged, always in dirhams. */
   charged: (amountMad: number) => string;
+  /** The sum of many sales, in whole dirhams. */
+  total: (amountMad: number) => string;
   /** Which payment provider the API uses: 'mock' in test mode, or a real gateway such as 'cmi'. */
   paymentProvider: string;
   token: string | null;
   user: UserDto | null;
-  signIn: (token: string, user: UserDto) => Promise<void>;
+  /**
+   * Answers with where the app is at home now: the pages that go with the account, unless `stay` says
+   * they came to finish something here.
+   */
+  signIn: (token: string, user: UserDto, options?: { stay?: boolean }) => Promise<Home>;
   signOut: () => Promise<void>;
+  /** Which pages the app opens on, and the way to the others. */
+  home: Home;
+  setMode: (mode: Mode) => void;
   cart: CartLine[];
   addToCart: (line: CartLine) => void;
   setQuantity: (productId: string, quantity: number) => void;
@@ -67,21 +87,6 @@ interface Store {
 const oneLine = (amount: string, locale: Locale) => (isRtl(locale) ? `${amount} ` : amount);
 
 const StoreContext = createContext<Store | null>(null);
-const TOKEN_KEY = 'lbeldi_token';
-const USER_KEY = 'lbeldi_user';
-const PREFS_KEY = 'lbeldi_prefs';
-const CART_KEY = 'lbeldi_cart';
-
-/** The sign-in stays on this phone: it is in no backup, and only readable while it is unlocked. */
-const keepSecret = (key: string, value: string) =>
-  SecureStore.setItemAsync(key, value, {
-    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-  });
-
-async function forgetSession(): Promise<void> {
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
-  await SecureStore.deleteItemAsync(USER_KEY);
-}
 
 function deviceLocale(): Locale {
   const code = getLocales()[0]?.languageCode;
@@ -90,8 +95,11 @@ function deviceLocale(): Locale {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [locale, setLocaleState] = useState<Locale>(deviceLocale);
-  const [currency, setCurrencyState] = useState<Currency>('MAD');
+  const [prefs, setPrefs] = useState<Prefs>(() => ({
+    locale: deviceLocale(),
+    currency: 'MAD',
+    mode: null,
+  }));
   const [rates, setRates] = useState<ExchangeRates>(DEFAULT_RATES);
   const [paymentProvider, setPaymentProvider] = useState('mock');
   const [token, setToken] = useState<string | null>(null);
@@ -101,13 +109,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const prefs = JSON.parse((await AsyncStorage.getItem(PREFS_KEY)) ?? '{}') as {
-          locale?: Locale;
-          currency?: Currency;
-        };
-        if (prefs.locale) setLocaleState(prefs.locale);
-        if (prefs.currency) setCurrencyState(prefs.currency);
-        setCart(JSON.parse((await AsyncStorage.getItem(CART_KEY)) ?? '[]') as CartLine[]);
+        const saved = await loadPrefs();
+        setPrefs((now) => ({ ...now, ...saved }));
+        setCart(await loadCart());
         api
           .rates()
           .then((r) => {
@@ -115,24 +119,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             setPaymentProvider(r.paymentProvider ?? 'mock');
           })
           .catch(() => undefined);
-        const saved = await SecureStore.getItemAsync(TOKEN_KEY);
-        if (saved) {
-          try {
-            const me = await api.me(saved);
-            setToken(saved);
-            setUser(me);
-            await keepSecret(USER_KEY, JSON.stringify(me));
-          } catch (e) {
-            if (e instanceof ApiError && e.status === 401) {
-              await forgetSession();
-            } else {
-              // No signal, or the server is down: they are still signed in, as they were last time.
-              const known = await SecureStore.getItemAsync(USER_KEY);
-              if (known) {
-                setToken(saved);
-                setUser(JSON.parse(known) as UserDto);
-              }
-            }
+        const token = await loadToken();
+        if (!token) return;
+        const open = (user: UserDto) => {
+          setToken(token);
+          setUser(user);
+          // They had an account before the app asked what brings them here.
+          setPrefs((now) => ({ ...now, mode: now.mode ?? modeFor(user.role) }));
+        };
+        try {
+          const me = await api.me(token);
+          open(me);
+          await saveSession(token, me);
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            await forgetSession();
+          } else {
+            // No signal, or the server is down: they are still signed in, as they were last time.
+            const known = await loadUser();
+            if (known) open(known);
           }
         }
       } finally {
@@ -141,15 +146,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const savePrefs = useCallback(
-    (next: { locale: Locale; currency: Currency }) =>
-      AsyncStorage.setItem(PREFS_KEY, JSON.stringify(next)).catch(() => undefined),
-    [],
+  const { locale, currency, mode } = prefs;
+  const home = homeFor(mode, user?.role);
+
+  const change = useCallback(
+    (some: Partial<Prefs>) => {
+      const next = { ...prefs, ...some };
+      setPrefs(next);
+      return savePrefs(next);
+    },
+    [prefs],
   );
 
-  const saveCart = useCallback((next: CartLine[]) => {
+  const changeCart = useCallback((next: CartLine[]) => {
     setCart(next);
-    void AsyncStorage.setItem(CART_KEY, JSON.stringify(next));
+    void saveCart(next);
   }, []);
 
   const value = useMemo<Store>(
@@ -157,8 +168,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ready,
       locale,
       setLocale: (next) => {
-        setLocaleState(next);
-        const saved = savePrefs({ locale: next, currency });
+        const saved = change({ locale: next });
         // The layout direction is set when the app starts, so turn it around and start again.
         if (I18nManager.isRTL !== isRtl(next)) {
           I18nManager.allowRTL(isRtl(next));
@@ -168,30 +178,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       t: (key, values) => translate(locale, key, values),
       currency,
-      setCurrency: (next) => {
-        setCurrencyState(next);
-        void savePrefs({ locale, currency: next });
-      },
+      setCurrency: (next) => void change({ currency: next }),
       price: (amountMad) => oneLine(formatPrice(amountMad, currency, locale, rates), locale),
       charged: (amountMad) => oneLine(formatMoney(amountMad, 'MAD', locale), locale),
+      total: (amountMad) => oneLine(formatTotal(amountMad, locale), locale),
       paymentProvider,
       token,
       user,
-      signIn: async (t, u) => {
-        await keepSecret(TOKEN_KEY, t);
-        await keepSecret(USER_KEY, JSON.stringify(u));
+      signIn: async (t, u, { stay = false } = {}) => {
+        await saveSession(t, u);
         setToken(t);
         setUser(u);
+        const next = stay ? mode : modeFor(u.role);
+        void change({ mode: next });
+        return homeFor(next, u.role);
       },
       signOut: async () => {
         await forgetSession();
         setToken(null);
         setUser(null);
+        // A buyer keeps browsing. The pages of a cooperative need its owner, so the app asks again.
+        if (home === 'sell') void change({ mode: null });
       },
+      home,
+      setMode: (next) => void change({ mode: next }),
       cart,
       addToCart: (line) => {
         const existing = cart.find((l) => l.productId === line.productId);
-        saveCart(
+        changeCart(
           existing
             ? cart.map((l) =>
                 l.productId === line.productId
@@ -202,16 +216,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         );
       },
       setQuantity: (productId, quantity) =>
-        saveCart(
+        changeCart(
           quantity <= 0
             ? cart.filter((l) => l.productId !== productId)
             : cart.map((l) =>
                 l.productId === productId ? { ...l, quantity: Math.min(quantity, l.stock) } : l,
               ),
         ),
-      clearCart: () => saveCart([]),
+      clearCart: () => changeCart([]),
     }),
-    [ready, locale, currency, rates, paymentProvider, token, user, cart, savePrefs, saveCart],
+    [
+      ready,
+      locale,
+      currency,
+      rates,
+      paymentProvider,
+      token,
+      user,
+      mode,
+      home,
+      cart,
+      change,
+      changeCart,
+    ],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

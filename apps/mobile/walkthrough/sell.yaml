@@ -1,0 +1,115 @@
+# A cooperative signs in, sends an order on its way, and adds a photo to a product. Runs after buy.yaml,
+# which leaves an order, and ends in the pages for selling.
+appId: ma.lbeldi.app
+name: Sell something
+---
+- addMedia:
+    - '../assets/icon.png'
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: 'I already have an account'
+    timeout: 120000
+- tapOn: 'I already have an account'
+- extendedWaitUntil:
+    visible: 'Email'
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: 'Email'
+- inputText: 'tamount@lbeldi.test'
+- pressKey: Enter
+- waitForAnimationToEnd
+- inputText: ${PASSWORD}
+- runFlow:
+    when:
+      visible:
+        text: 'Continue'
+        enabled: false
+    commands:
+      - tapOn: 'Password'
+      - waitForAnimationToEnd
+      - inputText: ${PASSWORD}
+- tapOn: 'Continue'
+- extendedWaitUntil:
+    visible: 'Orders to prepare.*'
+    timeout: 120000
+# The iPhone offers to keep the password, a moment later.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: 'Not Now'
+          timeout: 15000
+          optional: true
+      - tapOn:
+          text: 'Not Now'
+          optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 30-overview
+- tapOn: 'Orders'
+- extendedWaitUntil:
+    visible: 'Mark as Being prepared'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 31-orders
+- tapOn: 'Mark as Being prepared'
+- extendedWaitUntil:
+    visible: 'Mark as Shipped'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 32-prepared
+- tapOn: 'Products'
+- extendedWaitUntil:
+    visible: '.*Amlou.*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 33-products
+- tapOn: '.*Amlou.*'
+- extendedWaitUntil:
+    visible: 'Add photos'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 34-product
+- tapOn: 'Add photos'
+# The phone's own picker, in its own words.
+- extendedWaitUntil:
+    visible: 'Photo taken.*|Photo, .*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 35-picker
+- tapOn:
+    text: 'Photo taken.*|Photo, .*'
+    index: 0
+- waitForAnimationToEnd
+- tapOn: 'Add|Add \(1\)|Done'
+- extendedWaitUntil:
+    visible: 'Remove, 1'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 36-photo
+- tapOn: 'Save'
+- extendedWaitUntil:
+    notVisible: 'Save'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 37-products
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Switch to shopping'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 38-account
+- tapOn: 'Switch to shopping'
+- extendedWaitUntil:
+    visible: 'Shop'
+    timeout: 120000
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Switch to selling'
+    timeout: 120000
+- tapOn: 'Switch to selling'
+- extendedWaitUntil:
+    visible: 'Orders to prepare.*'
+    timeout: 120000

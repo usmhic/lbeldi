@@ -1,28 +1,14 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useStore } from '@/state/store';
-import { useUi } from '@/ui';
+import { useTabBar } from '@/ui/tab-bar';
 
-/** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
+/** The app of a buyer. */
 export default function TabsLayout() {
   const { t, cart } = useStore();
-  const { colors, white, rtl } = useUi();
+  const tabBar = useTabBar();
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
-    <NativeTabs
-      tintColor={colors.madder}
-      badgeBackgroundColor={colors.madderFill}
-      badgeTextColor={white}
-      minimizeBehavior="onScrollDown"
-      // The iPhone would follow its own language here, not the one chosen in the app.
-      unstable_nativeProps={{ direction: rtl ? 'rtl' : 'ltr' }}
-      {...(process.env.EXPO_OS === 'android' && {
-        labelVisibilityMode: 'labeled' as const,
-        backgroundColor: colors.surface,
-        indicatorColor: colors.woolDark,
-        iconColor: { default: colors.muted, selected: colors.madder },
-        labelStyle: { default: { color: colors.muted }, selected: { color: colors.madder } },
-      })}
-    >
+    <NativeTabs {...tabBar}>
       <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Label>{t('nav.cooperatives')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

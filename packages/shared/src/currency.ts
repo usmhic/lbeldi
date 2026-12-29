@@ -66,6 +66,13 @@ export function formatTotal(amountMinor: number, locale: Locale = 'en'): string 
   }).format(amountMinor / 100);
 }
 
+/** Reads a price typed in dirhams, with a point or a comma, into centimes. Null when it is not a price. */
+export function parseDirhams(text: string): number | null {
+  const typed = text.trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(typed)) return null;
+  return Math.round(Number(typed) * 100);
+}
+
 /** Format a MAD price in the buyer's chosen display currency. */
 export function formatPrice(
   amountMadMinor: number,

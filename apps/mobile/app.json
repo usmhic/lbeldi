@@ -35,6 +35,14 @@
       "expo-localization",
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Lbeldi puts the photos you choose on your products and your cooperative's page.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/mark.png",

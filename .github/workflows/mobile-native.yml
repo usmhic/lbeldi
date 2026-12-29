@@ -1,7 +1,7 @@
 name: Mobile native
 
-# Builds the app for both platforms, unsigned, then buys something with it on an Android emulator and an
-# iPhone simulator, like a person would. The JavaScript bundle alone cannot tell whether the native
+# Builds the app for both platforms, unsigned, then buys and sells something with it on an Android emulator
+# and an iPhone simulator, like a person would. The JavaScript bundle alone cannot tell whether the native
 # parts (tab bar, headers, pickers, keyboard) build and work together. The pictures are in the run's
 # artifacts, with a small sheet of them at the end of each job's log.
 on:

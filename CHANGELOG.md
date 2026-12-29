@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A full admin panel on the website: figures and a sales chart, what is waiting, cooperatives to verify,
+  every order and product, accounts to suspend, restore or make admins, and a log of what admins did.
+  Suspending an account, or changing its role, counts at once. `make-admin` creates the first admin.
+- The cooperative dashboard has its own pages in a sidebar, opens on the orders to prepare and the
+  month's figures, and leads a new cooperative through four steps to its first sale.
+- `/sell` explains selling on Lbeldi, and lets a buyer open a cooperative with the same account
+  (`POST /me/cooperative`).
+- The mobile app asks what brings someone here, then opens as a shop or as a cooperative's workplace:
+  figures, orders with tracking numbers, products with photos from the phone, profile and story. One
+  tap in the account changes between the two.
 - The mobile app fits every screen: it turns with the phone, centres its pages and shows more products
   side by side on tablets, and a product's photo beside its text. It has an opening screen, dark and tinted iPhone icons, a themed Android
   icon, and the logo in Latin or Arabic letters. The phone's own alerts and text cursors are madder.
@@ -22,8 +32,8 @@ All notable changes to this project are documented here. The format follows
   Material Symbols, haptic feedback and system alerts. On iOS, holding a card previews its page, and
   the page grows out of the card.
 - Dark mode in the mobile app, following the phone's setting.
-- Orders in the mobile app show how far they have come, and cooperatives have their own screen for
-  incoming orders. Lists that cannot load say so and offer to try again.
+- Orders in the mobile app show how far they have come. Lists that cannot load say so and offer to try
+  again.
 - A brand identity shared by the website and the mobile app: a woven-lozenge logo in Latin and
   Arabic lettering (`assets/brand/`), madder red with a saffron accent, new typefaces (Bricolage
   Grotesque, Reem Kufi and Noto Sans Arabic), a picture for shared links, and woven rug placeholders

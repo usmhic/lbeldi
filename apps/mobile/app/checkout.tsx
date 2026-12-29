@@ -49,7 +49,7 @@ export default function Checkout() {
         <Message
           icon="person"
           title={t('checkout.signInFirst')}
-          action={{ title: t('nav.login'), onPress: () => router.push('/login') }}
+          action={{ title: t('nav.login'), onPress: () => router.push('/login?stay=1') }}
         />
       </View>
     );

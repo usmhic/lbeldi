@@ -45,15 +45,16 @@ password `tutorial-only`:
 
 ## Be a cooperative
 
-Sign out, then sign in as `tamount@lbeldi.test` and open the cooperative dashboard. It has four
-tabs: **Profile**, **Story**, **Products** and **Orders**. In **Orders**, move Sarah's order to
-_Being prepared_, then to _Shipped_ with a tracking number. Check the mailbox again: Sarah got a
+Sign out, then sign in as `tamount@lbeldi.test` and open the cooperative dashboard. It opens on the
+orders to prepare and the month's figures, with **Orders**, **Products**, **Story** and **Profile**
+beside it. In **Orders**, move Sarah's order to _Being prepared_, then to _Shipped_ with a tracking
+number. Check the mailbox again: Sarah got a
 shipping email, in her own language.
 
 ## Be the admin
 
-Sign in as `admin@lbeldi.test` and open **Admin**. Coopérative Apicole Imilchil is waiting for
-review. Choose **Verify**, then look at the shop: its honey is now on sale. Unverified
+Sign in as `admin@lbeldi.test` and open **Admin**. The overview says what is waiting: Coopérative
+Apicole Imilchil. Open **Cooperatives**, choose **Verify**, then look at the shop: its honey is now on sale. Unverified
 cooperatives stay invisible, which is how Lbeldi keeps buyers' trust.
 
 ## Two more things to try

@@ -267,6 +267,8 @@ export const fr: Messages = {
     cancelOrder: 'Annuler la commande',
     cancelOrderHint: "L'équipe Lbeldi rembourse l'acheteur, et les produits reviennent en stock.",
     viewPage: 'Voir ma page',
+    chaptersOnWeb: "Les chapitres avec photos s'écrivent sur le site, où il y a plus de place.",
+    language: 'Langue du texte',
   },
   upload: {
     choose: 'Téléverser une photo',

@@ -261,6 +261,8 @@ export const en = {
     cancelOrder: 'Cancel the order',
     cancelOrderHint: 'The buyer is refunded by the Lbeldi team, and the products go back in stock.',
     viewPage: 'See my page',
+    chaptersOnWeb: 'Chapters with photos are written on the website, where there is more room.',
+    language: 'Language of the text',
   },
   upload: {
     choose: 'Upload a photo',

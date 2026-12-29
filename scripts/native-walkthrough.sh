@@ -51,7 +51,7 @@ for name in $walks; do
   walk "$name" "../apps/mobile/walkthrough/$name.yaml" --env PASSWORD="$SEED_DEMO_PASSWORD" || failed=1
 done
 # The website's pictures, on Android only: site/<language>/*.png in the artifact.
-# Before the other sizes, which start the app afresh and so sign the buyer out.
+# Before the cooperative and the other sizes, which start the app afresh and so sign the buyer out.
 if [ "$(uname)" = Linux ]; then
   mkdir -p site/{en,fr,es,ar} && cd site
   # The tablet's screen on the same emulator, in the dark, and back.
@@ -62,13 +62,24 @@ if [ "$(uname)" = Linux ]; then
   }
   product=$(curl --silent --fail http://localhost:4000/products |
     python3 -c 'import json, sys; print(next(p["id"] for p in json.load(sys.stdin)["items"] if p["slug"].startswith("azilal")))')
-  for language in en:English fr:Français es:Español ar:العربية; do
+  languages='en:English fr:Français es:Español ar:العربية'
+  for language in $languages; do
     walk "site-${language%%:*}" ../../apps/mobile/walkthrough/site.yaml --env PRODUCT="$product" \
       --env FOLDER="${language%%:*}" --env LANGUAGE="${language#*:}" || failed=1
     tablet "${language%%:*}"
     # Maestro keeps them deep inside its debug folder.
     find "debug-site-${language%%:*}" "debug-tablet-${language%%:*}" \( -name 'phone-*.png' -o -name 'tablet-*.png' \) \
       -exec mv {} "${language%%:*}/" \;
+  done
+  cd ..
+fi
+walk sell ../apps/mobile/walkthrough/sell.yaml --env PASSWORD="$SEED_DEMO_PASSWORD" || failed=1
+if [ "$(uname)" = Linux ]; then
+  cd site
+  for language in $languages; do
+    walk "sell-${language%%:*}" ../../apps/mobile/walkthrough/site-sell.yaml \
+      --env FOLDER="${language%%:*}" --env LANGUAGE="${language#*:}" || failed=1
+    find "debug-sell-${language%%:*}" -name 'phone-*.png' -exec mv {} "${language%%:*}/" \;
   done
   cd ..
 fi

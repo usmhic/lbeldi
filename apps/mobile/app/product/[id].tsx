@@ -22,7 +22,7 @@ import {
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, locale, price, addToCart, cart } = useStore();
+  const { t, locale, price, addToCart, cart, home } = useStore();
   const { colors, styles } = useUi();
   const [added, setAdded] = useState(false);
   const { data: product, failed, reload } = useLoad(useCallback(() => api.product(id), [id]));
@@ -103,7 +103,8 @@ export default function ProductScreen() {
       </ScrollView>
       <BottomBar>
         <Text style={[styles.h2, { flexShrink: 1 }]}>{price(product.priceMad)}</Text>
-        {inCart >= product.stock && product.stock > 0 ? (
+        {/* A cooperative looks at its page like a buyer, but has no cart. */}
+        {home === 'sell' ? null : inCart >= product.stock && product.stock > 0 ? (
           <Button
             style={{ flex: 1 }}
             icon="bag"

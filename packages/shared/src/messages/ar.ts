@@ -256,6 +256,8 @@ export const ar: Messages = {
     cancelOrder: 'إلغاء الطلب',
     cancelOrderHint: 'يعيد فريق لبلدي المال للمشتري، وتعود المنتجات إلى المخزون.',
     viewPage: 'عرض صفحتي',
+    chaptersOnWeb: 'تُكتب الفصول المصحوبة بالصور على الموقع حيث المساحة أكبر.',
+    language: 'لغة النص',
   },
   upload: {
     choose: 'رفع صورة',

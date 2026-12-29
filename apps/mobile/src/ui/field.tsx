@@ -39,7 +39,11 @@ export function Field({
           setFocused(false);
           input.onBlur?.(e);
         }}
-        style={[styles.input, focused && { borderColor: colors.madder }]}
+        style={[
+          styles.input,
+          input.multiline && styles.longInput,
+          focused && { borderColor: colors.madder },
+        ]}
       />
     </View>
   );

@@ -45,7 +45,7 @@ jobs:
           cd apps/web/screenshots
           for name in desktop-home desktop-story desktop-shop desktop-product desktop-checkout \
             desktop-orders desktop-product-editor desktop-dashboard-orders desktop-admin \
-            desktop-home-ar mobile-home mobile-story mobile-product mobile-cart; do
+            desktop-admin-cooperatives desktop-home-ar mobile-home mobile-story mobile-product mobile-cart; do
             cp "$name.png" "../../../docs/images/${name#desktop-}.png"
           done
       - name: Commit them

@@ -12,6 +12,8 @@ import {
   checkoutSchema,
   convertFromMad,
   formatPrice,
+  formatTotal,
+  parseDirhams,
   isRtl,
   localize,
   translate,
@@ -63,6 +65,15 @@ describe('locales', () => {
 });
 
 describe('currency', () => {
+  it('reads a typed price with a point or a comma, and nothing else', () => {
+    expect(['45', ' 45.5 ', '45,50', '0'].map(parseDirhams)).toEqual([4500, 4550, 4550, 0]);
+    expect(['', '4 5', '-3', '1.234', 'ten'].map(parseDirhams)).toEqual(Array(5).fill(null));
+  });
+
+  it('shows a total in whole dirhams', () => {
+    expect(formatTotal(4166049).replace(/\s/g, ' ')).toBe('MAD 41,660');
+  });
+
   it('keeps MAD amounts unchanged and converts others', () => {
     expect(convertFromMad(15000, 'MAD')).toBe(15000);
     expect(convertFromMad(10000, 'EUR', { MAD: 1, EUR: 0.09, USD: 0.1, GBP: 0.08 })).toBe(900);

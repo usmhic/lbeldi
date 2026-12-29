@@ -112,6 +112,16 @@ the HTTPS certificates and renews them by itself. Only Caddy is reachable from t
 
 `https://api.lbeldi.example/health` answers from a phone's browser when it works.
 
+### The first admin
+
+Create an account on the website, then give it the panel from the server:
+
+```bash
+docker compose exec api node dist/make-admin.js you@example.com
+```
+
+It opens `/admin` with the same password. From there, admins add and remove others under **People**.
+
 ## Mobile app
 
 Set `EXPO_PUBLIC_API_URL` to the public API address, which must start with `https://`: passwords and

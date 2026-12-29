@@ -15,6 +15,8 @@ function createStyles(colors: Colors) {
     row: { flexDirection: 'row', alignItems: 'center' },
     between: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     art: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    /** A round place for an icon. */
+    disc: { width: 52, height: 52, borderRadius: 26 },
     badge: {
       alignSelf: 'flex-start',
       flexDirection: 'row',
@@ -92,6 +94,7 @@ function createStyles(colors: Colors) {
       fontSize: 16,
       color: colors.ink,
     },
+    longInput: { minHeight: 130, paddingVertical: 12, textAlignVertical: 'top' },
     /** Stays at the bottom of the screen, above the home indicator. */
     bar: {
       paddingTop: 12,
