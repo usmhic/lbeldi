@@ -13,6 +13,12 @@ updates:
       - dependency-name: react-native
       - dependency-name: 'expo*'
       - dependency-name: '@expo/*'
+      # Expo chooses this version too.
+      - dependency-name: '@react-native-async-storage/async-storage'
+        update-types: ['version-update:semver-major']
+      # The types follow the Node.js that runs the code (.nvmrc).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /docs/site
     schedule:
