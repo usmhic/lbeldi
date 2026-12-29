@@ -73,7 +73,8 @@ name: Buy something
 - waitForAnimationToEnd
 - takeScreenshot: 06-address
 - tapOn: 'Continue to payment'
-# On a busy iPhone the offer to keep the password comes only now, over the payment.
+# On a busy iPhone a tap can get lost, and the offer to keep the password can come only now, over the
+# payment. A person says no to the offer and taps again.
 - runFlow:
     when:
       platform: iOS
@@ -86,6 +87,14 @@ name: Buy something
             - tapOn:
                 text: 'Not Now'
                 optional: true
+            - runFlow:
+                when:
+                  visible:
+                    text: 'Continue to payment'
+                    enabled: true
+                commands:
+                  - tapOn: 'Continue to payment'
+                  - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: 'Pay now \(test\)'
     timeout: 120000
