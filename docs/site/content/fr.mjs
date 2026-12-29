@@ -66,6 +66,30 @@ export default {
       ],
     ],
   },
+  sides: {
+    title: 'Chacun a sa place',
+    lead: 'Un seul Lbeldi, trois entrées. Chacun voit ce qui le concerne, et rien d’autre.',
+    items: [
+      [
+        'La coopérative',
+        'Les premières questions prennent une minute. Ensuite, tout est rangé au même endroit, sur le web comme dans l’application.',
+        [
+          'Les commandes à préparer, avec l’adresse',
+          'Les produits et leurs photos, directement du téléphone',
+          'Une page et une histoire en quatre langues',
+        ],
+      ],
+      [
+        'L’équipe',
+        'Une administration, sur le web uniquement, pour ceux qui font vivre le marché.',
+        [
+          'Vérifier une coopérative avant qu’elle vende',
+          'Retrouver une commande, un produit ou un compte',
+          'Chaque changement laisse une trace : qui, quoi, quand',
+        ],
+      ],
+    ],
+  },
   screens: {
     title: 'Un marché, tous les écrans',
     text: 'Sur iPhone, iPad et Android, en rouge garance et safran, de jour comme de nuit.',
@@ -115,7 +139,7 @@ export default {
       [
         'Histoires, boutique, panier et paiement unique',
         'Une commande par coopérative, avec suivi du colis',
-        'Un tableau de bord, et des boutiques vérifiées par une personne',
+        'Un espace pour chacun : acheteurs, coopératives et équipe',
         'Un site web, et une application pour iPhone, iPad et Android',
         'Quatre langues, des prix affichés en quatre devises',
       ],

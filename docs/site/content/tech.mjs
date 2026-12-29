@@ -99,6 +99,21 @@ export default {
           'A mock for development, CMI for Morocco, and room for others without touching the orders.',
           'Each new gateway needs its own adapter and tests.',
         ],
+        [
+          'One app, two versions',
+          'The phone app asks what brings you, then opens as a shop or as a cooperative’s workplace. One download, one account, one tap between the two.',
+          'Every change has to be tried from both sides.',
+        ],
+        [
+          'The admin panel is on the web only',
+          'Work that touches everyone deserves a wide screen, and the phone app stays small. The API checks every change and writes down who made it.',
+          'Admins away from a desk use the browser of their phone.',
+        ],
+        [
+          'A suspension counts at once',
+          'The API looks the account up on each request, so a token that is still valid opens nothing once its owner is suspended.',
+          'One more short query per request.',
+        ],
       ],
     },
     stack: {
@@ -114,12 +129,12 @@ export default {
         ],
         mobile: [
           'Mobile app',
-          'The phone’s own controls on iPhone, iPad and Android, for buying and following orders.',
+          'The phone’s own controls on iPhone, iPad and Android, for buyers and for cooperatives.',
         ],
         shared: ['Shared package', 'Schemas, prices, regions, statuses, messages, and the rugs.'],
         tests: [
           'Tests',
-          'API tests on a real database, browser tests that buy, ship and verify, and simulators that walk through the app.',
+          'API tests on a real database, browser tests that buy, ship, verify and suspend, and simulators that walk through the app.',
         ],
         ops: [
           'Delivery',
@@ -146,7 +161,7 @@ export default {
       text: 'Screens at the top, plain rules at the bottom. A folder may only use the ones below it, and the linter refuses anything else.',
       layers: [
         ['Screens', 'One file per page'],
-        ['parts', 'The shop: photos and rugs, orders, the address'],
+        ['parts', 'The shop and the cooperative’s side: photos and rugs, orders, the address'],
         ['ui', 'Building blocks, and the brand'],
         ['state', 'Session, cart, language and currency'],
         ['api', 'Requests, and their address'],
@@ -173,7 +188,7 @@ export default {
         ],
         [
           'Walked through, not only compiled',
-          'Maestro buys a jar of amlou on an Android emulator and an iPhone simulator, then opens a small phone and an iPad, both ways up.',
+          'Maestro buys a jar of amlou, then ships it as the cooperative, on an Android emulator and an iPhone simulator, then opens a small phone and an iPad, both ways up.',
         ],
       ],
     },

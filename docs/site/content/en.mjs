@@ -66,6 +66,30 @@ export default {
       ],
     ],
   },
+  sides: {
+    title: 'Everyone has their own place',
+    lead: 'One Lbeldi, three ways in. You see what you came for, and nothing else.',
+    items: [
+      [
+        'The cooperative',
+        'The first questions take a minute. After that, everything is on one side of the screen, on the web or in the app.',
+        [
+          'Orders to prepare, with the address',
+          'Products and photos, straight from the phone',
+          'A page and a story in four languages',
+        ],
+      ],
+      [
+        'The team behind it',
+        'An admin panel, on the web only, for those who run the market.',
+        [
+          'Verify a cooperative before it sells',
+          'Find any order, product or account',
+          'Every change leaves a trace: who, what, when',
+        ],
+      ],
+    ],
+  },
   screens: {
     title: 'One market, every screen',
     text: 'On iPhone, iPad and Android, in madder red and saffron, by day and by night.',
@@ -115,7 +139,7 @@ export default {
       [
         'Stories, shop, cart and a single payment',
         'One order per cooperative, with parcel tracking',
-        'A dashboard, and shops verified by a person',
+        'A place for each: buyers, cooperatives and the team',
         'A website, and an app for iPhone, iPad and Android',
         'Four languages, prices shown in four currencies',
       ],

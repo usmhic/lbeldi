@@ -63,6 +63,30 @@ export default {
       ],
     ],
   },
+  sides: {
+    title: 'Cada uno tiene su lugar',
+    lead: 'Un solo Lbeldi, tres entradas. Cada uno ve lo que le toca, y nada más.',
+    items: [
+      [
+        'La cooperativa',
+        'Las primeras preguntas llevan un minuto. Después, todo queda en el mismo sitio, en la web o en la aplicación.',
+        [
+          'Los pedidos por preparar, con la dirección',
+          'Los productos y sus fotos, desde el móvil',
+          'Una página y una historia en cuatro idiomas',
+        ],
+      ],
+      [
+        'El equipo',
+        'Un panel de administración, solo en la web, para quienes llevan el mercado.',
+        [
+          'Verificar una cooperativa antes de que venda',
+          'Encontrar cualquier pedido, producto o cuenta',
+          'Cada cambio deja rastro: quién, qué y cuándo',
+        ],
+      ],
+    ],
+  },
   screens: {
     title: 'Un mercado, todas las pantallas',
     text: 'En iPhone, iPad y Android, en rojo de rubia y azafrán, de día y de noche.',
@@ -109,7 +133,7 @@ export default {
       [
         'Historias, tienda, carrito y un solo pago',
         'Un pedido por cooperativa, con seguimiento del paquete',
-        'Un panel, y tiendas verificadas por una persona',
+        'Un espacio para cada uno: compradores, cooperativas y equipo',
         'Un sitio web y una aplicación para iPhone, iPad y Android',
         'Cuatro idiomas, precios mostrados en cuatro monedas',
       ],

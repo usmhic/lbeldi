@@ -5,6 +5,7 @@
 const base = process.env.APP_URL ?? 'http://localhost:3000';
 const password = process.env.SEED_DEMO_PASSWORD ?? '';
 const owner = 'azilal@lbeldi.test';
+const admin = 'admin@lbeldi.test';
 
 export default {
   base,
@@ -19,17 +20,7 @@ export default {
   shots: [
     { name: 'home', device: 'desktop', path: (_, lang) => `/${lang}` },
     { name: 'shop', device: 'desktop', path: (_, lang) => `/${lang}/shop` },
-    {
-      name: 'dashboard',
-      device: 'desktop',
-      as: owner,
-      path: (_, lang) => `/${lang}/dashboard`,
-      before: (page) =>
-        page
-          .locator('[role=tab]')
-          .last()
-          .click()
-          .then(() => page.waitForTimeout(400)),
-    },
+    { name: 'dashboard', device: 'desktop', as: owner, path: (_, lang) => `/${lang}/dashboard` },
+    { name: 'admin', device: 'desktop', as: admin, path: (_, lang) => `/${lang}/admin` },
   ],
 };
