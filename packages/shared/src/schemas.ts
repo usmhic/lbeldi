@@ -126,3 +126,20 @@ export const reviewCooperativeSchema = z.object({
   note: z.string().max(1000).optional(),
 });
 export type ReviewCooperativeInput = z.infer<typeof reviewCooperativeSchema>;
+
+/** What an admin can change about an account. */
+export const updateUserSchema = z
+  .object({
+    suspended: z.boolean().optional(),
+    admin: z.boolean().optional(),
+    note: z.string().max(1000).optional(),
+  })
+  .refine((v) => v.suspended !== undefined || v.admin !== undefined, 'Nothing to change');
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+/** Keeps a product out of the shop. The cooperative reads the reason. */
+export const hideProductSchema = z.object({
+  hidden: z.boolean(),
+  reason: z.string().max(500).optional(),
+});
+export type HideProductInput = z.infer<typeof hideProductSchema>;

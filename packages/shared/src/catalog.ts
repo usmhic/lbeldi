@@ -32,6 +32,21 @@ export type Region = (typeof REGIONS)[number];
 export const ROLES = ['BUYER', 'COOP_OWNER', 'ADMIN'] as const;
 export type Role = (typeof ROLES)[number];
 
+/** What an admin did, as the activity log records it. */
+export const AUDIT_ACTIONS = [
+  'COOPERATIVE_VERIFIED',
+  'COOPERATIVE_REJECTED',
+  'COOPERATIVE_SUSPENDED',
+  'USER_SUSPENDED',
+  'USER_RESTORED',
+  'ADMIN_GRANTED',
+  'ADMIN_REVOKED',
+  'PRODUCT_HIDDEN',
+  'PRODUCT_SHOWN',
+  'ORDER_MOVED',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
 export const COOPERATIVE_STATUSES = ['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED'] as const;
 export type CooperativeStatus = (typeof COOPERATIVE_STATUSES)[number];
 

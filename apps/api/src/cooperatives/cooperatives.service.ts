@@ -11,7 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const publicProducts = {
-  where: { status: 'ACTIVE' as const },
+  where: { status: 'ACTIVE' as const, hiddenAt: null },
   include: { cooperative: true },
   orderBy: { createdAt: 'desc' as const },
 };
@@ -36,7 +36,9 @@ export class CooperativesService {
     const [items, total] = await Promise.all([
       this.prisma.cooperative.findMany({
         where,
-        include: { _count: { select: { products: { where: { status: 'ACTIVE' } } } } },
+        include: {
+          _count: { select: { products: { where: { status: 'ACTIVE', hiddenAt: null } } } },
+        },
         orderBy: { verifiedAt: 'desc' },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -53,7 +55,7 @@ export class CooperativesService {
       include: {
         storySections: true,
         products: publicProducts,
-        _count: { select: { products: { where: { status: 'ACTIVE' } } } },
+        _count: { select: { products: { where: { status: 'ACTIVE', hiddenAt: null } } } },
       },
     });
     if (!coop) throw new NotFoundException();

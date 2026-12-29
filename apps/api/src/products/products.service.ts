@@ -31,6 +31,7 @@ export class ProductsService {
     const pageSize = Math.min(60, Math.max(1, query.pageSize ?? 24));
     const where: Prisma.ProductWhereInput = {
       status: 'ACTIVE',
+      hiddenAt: null,
       cooperative: {
         status: 'VERIFIED',
         ...(query.cooperative ? { slug: query.cooperative } : {}),
@@ -64,7 +65,8 @@ export class ProductsService {
       include: { cooperative: true },
     });
     if (!product) throw new NotFoundException();
-    const isPublic = product.status === 'ACTIVE' && product.cooperative.status === 'VERIFIED';
+    const isPublic =
+      product.status === 'ACTIVE' && !product.hiddenAt && product.cooperative.status === 'VERIFIED';
     const canPreview =
       viewer && (viewer.role === 'ADMIN' || viewer.id === product.cooperative.ownerId);
     if (!isPublic && !canPreview) throw new NotFoundException();

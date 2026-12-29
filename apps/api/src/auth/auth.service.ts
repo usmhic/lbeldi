@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
   Inject,
@@ -63,6 +64,8 @@ export class AuthService {
     if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
       throw new UnauthorizedException('Email or password is incorrect');
     }
+    // Only said to someone who knows the password.
+    if (user.suspendedAt) throw new ForbiddenException('This account is suspended');
     return this.issue(toUserDto(user));
   }
 

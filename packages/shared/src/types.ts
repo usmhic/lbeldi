@@ -1,4 +1,5 @@
 import type {
+  AuditAction,
   CooperativeStatus,
   OrderStatus,
   ProductCategory,
@@ -70,6 +71,9 @@ export interface ProductDto {
   weightGrams: number | null;
   images: string[];
   status: ProductStatus;
+  /** Kept out of the shop by an admin. Only the cooperative and admins ever see such a product. */
+  hidden: boolean;
+  hiddenReason: string | null;
   cooperative: Pick<CooperativeSummaryDto, 'id' | 'slug' | 'name' | 'region' | 'status'>;
 }
 
@@ -124,6 +128,46 @@ export interface Paginated<T> {
   total: number;
   page: number;
   pageSize: number;
+}
+
+export interface AdminUserDto extends Omit<UserDto, 'cooperativeId'> {
+  createdAt: string;
+  suspendedAt: string | null;
+  /** Paid orders, as a buyer. */
+  orderCount: number;
+  cooperative: Pick<CooperativeSummaryDto, 'id' | 'slug' | 'name' | 'status'> | null;
+}
+
+export type AdminCooperativeDto = CooperativeDto & {
+  owner: { email: string; name: string };
+  createdAt: string;
+};
+
+export interface AuditEntryDto {
+  id: string;
+  action: AuditAction;
+  actorEmail: string;
+  label: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface AdminOverviewDto {
+  /** What is waiting for someone. */
+  waiting: {
+    cooperatives: number;
+    /** Paid more than three days ago, and not on its way yet. */
+    lateOrders: number;
+    hiddenProducts: number;
+    suspendedUsers: number;
+  };
+  totals: { buyers: number; cooperatives: number; products: number };
+  /** The last 30 days, next to the 30 before them. */
+  sales: { salesMad: number; previousSalesMad: number; orders: number; previousOrders: number };
+  newUsers: { count: number; previousCount: number };
+  /** One entry per day, oldest first, days without a sale included. */
+  days: { date: string; salesMad: number; orders: number }[];
+  topCooperatives: { id: string; slug: string; name: string; salesMad: number; orders: number }[];
 }
 
 export interface UploadResponse {

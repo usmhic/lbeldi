@@ -1,5 +1,8 @@
 import type {
   Address,
+  AdminUserDto,
+  AuditAction,
+  AuditEntryDto,
   CooperativeDto,
   CooperativeSummaryDto,
   LocalizedText,
@@ -11,6 +14,7 @@ import type {
   Currency,
 } from '@lbeldi/shared';
 import type {
+  AuditEntry,
   Cooperative,
   Order,
   OrderItem,
@@ -29,6 +33,37 @@ export function toUserDto(user: User & { cooperative?: { id: string } | null }):
     name: user.name,
     role: user.role,
     cooperativeId: user.cooperative?.id ?? null,
+  };
+}
+
+export function toAdminUserDto(
+  user: User & { cooperative: Cooperative | null; _count: { orders: number } },
+): AdminUserDto {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    createdAt: user.createdAt.toISOString(),
+    suspendedAt: user.suspendedAt?.toISOString() ?? null,
+    orderCount: user._count.orders,
+    cooperative: user.cooperative && {
+      id: user.cooperative.id,
+      slug: user.cooperative.slug,
+      name: user.cooperative.name,
+      status: user.cooperative.status,
+    },
+  };
+}
+
+export function toAuditEntryDto(entry: AuditEntry): AuditEntryDto {
+  return {
+    id: entry.id,
+    action: entry.action as AuditAction,
+    actorEmail: entry.actorEmail,
+    label: entry.label,
+    note: entry.note,
+    createdAt: entry.createdAt.toISOString(),
   };
 }
 
@@ -94,6 +129,8 @@ export function toProductDto(product: Product & { cooperative: Cooperative }): P
     weightGrams: product.weightGrams,
     images: product.images,
     status: product.status,
+    hidden: product.hiddenAt !== null,
+    hiddenReason: product.hiddenAt ? product.hiddenReason : null,
     cooperative: {
       id: product.cooperative.id,
       slug: product.cooperative.slug,

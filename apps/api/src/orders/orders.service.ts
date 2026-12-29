@@ -61,7 +61,7 @@ export class OrdersService {
     if (products.length !== quantities.size)
       throw new ConflictException('Some products no longer exist');
     for (const p of products) {
-      if (p.status !== 'ACTIVE' || p.cooperative.status !== 'VERIFIED') {
+      if (p.status !== 'ACTIVE' || p.hiddenAt || p.cooperative.status !== 'VERIFIED') {
         throw new ConflictException(`"${localize(p.title as object, 'en')}" is not available`);
       }
     }
@@ -269,9 +269,23 @@ export class OrdersService {
   ): Promise<OrderDto> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      include: { cooperative: true, items: true },
+      include: { cooperative: true },
     });
     if (!order || order.cooperative.ownerId !== user.id) throw new NotFoundException();
+    return this.move(orderId, input);
+  }
+
+  /** Moves an order one step, whoever asks. The caller checks that they may. */
+  async move(
+    orderId: string,
+    input: UpdateOrderStatusInput,
+    also?: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ): Promise<OrderDto> {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
+    if (!order) throw new NotFoundException();
     if (!canTransition(order.status, input.status)) {
       throw new BadRequestException(`An order cannot go from ${order.status} to ${input.status}`);
     }
@@ -291,6 +305,7 @@ export class OrdersService {
         if (moved.count === 0)
           throw new ConflictException('This order changed. Reload and try again.');
       }
+      await also?.(tx);
     });
     if (input.status === 'SHIPPED') void this.notifications.orderShipped(order.id);
     const updated = await this.prisma.order.findUniqueOrThrow({

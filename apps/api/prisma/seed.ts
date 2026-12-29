@@ -38,6 +38,7 @@ async function main() {
   await prisma.product.deleteMany();
   await prisma.cooperative.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.auditEntry.deleteMany();
 
   await prisma.user.create({
     data: { email: 'admin@lbeldi.test', name: 'Lbeldi Admin', role: 'ADMIN', passwordHash },
@@ -308,6 +309,8 @@ async function main() {
     },
   });
 
+  await seedOrders(passwordHash);
+
   // A cooperative that has signed up and is waiting for the admin to verify it.
   await prisma.user.create({
     data: {
@@ -353,7 +356,9 @@ async function main() {
     },
   });
 
-  console.log('Seeded 3 cooperatives (2 verified, 1 pending), 6 products and 5 demo accounts:');
+  console.log(
+    'Seeded 3 cooperatives (2 verified, 1 pending), 6 products, two months of orders and 10 accounts:',
+  );
   console.log(
     '  admin@lbeldi.test, buyer@lbeldi.test, tamount@lbeldi.test, azilal@lbeldi.test, imilchil@lbeldi.test',
   );
@@ -362,6 +367,67 @@ async function main() {
       ? '  Password: the value of SEED_DEMO_PASSWORD'
       : `  Password (random, set SEED_DEMO_PASSWORD to choose one): ${demoPassword}`,
   );
+}
+
+/** Two months of made-up sales, the same every time, so that the dashboards have something to show. */
+async function seedOrders(passwordHash: string) {
+  const names = ['Léa Martin', 'Youssef Alami', 'Carmen Ruiz', 'Emma Wilson', 'Salma Idrissi'];
+  const cities = [
+    { city: 'Lyon', country: 'FR' },
+    { city: 'Rabat', country: 'MA' },
+    { city: 'Sevilla', country: 'ES' },
+    { city: 'Leeds', country: 'GB' },
+    { city: 'Agadir', country: 'MA' },
+  ];
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+  const buyers = [];
+  for (const [i, name] of names.entries()) {
+    const createdAt = daysAgo(58 - i * 11);
+    const email = `client${i + 1}@lbeldi.test`;
+    buyers.push(await prisma.user.create({ data: { email, name, passwordHash, createdAt } }));
+  }
+  const products = await prisma.product.findMany({ orderBy: { slug: 'asc' } });
+  let number = 0;
+  for (let ago = 57; ago > 0; ago--) {
+    // A gentle rise towards today, with quieter and busier days.
+    const orders = Math.max(0, Math.round(1.6 - ago / 40 + Math.sin(ago * 1.7)));
+    for (let i = 0; i < orders; i++) {
+      number += 1;
+      const who = number % buyers.length;
+      const product = products[(number * 3 + ago) % products.length];
+      const quantity = 1 + (number % 2);
+      const totalMad = product.priceMad * quantity;
+      const createdAt = daysAgo(ago);
+      const provider = 'mock';
+      const buyerId = buyers[who].id;
+      const checkout = await prisma.checkout.create({
+        data: { buyerId, totalMad, provider, paymentStatus: 'SUCCEEDED', createdAt },
+      });
+      await prisma.order.create({
+        data: {
+          reference: `LB-DEMO${String(number).padStart(3, '0')}`,
+          checkoutId: checkout.id,
+          buyerId,
+          cooperativeId: product.cooperativeId,
+          status: ago > 9 ? 'DELIVERED' : ago > 4 ? 'SHIPPED' : 'PROCESSING',
+          trackingNumber: ago > 4 ? `RR${100000000 + number}MA` : null,
+          totalMad,
+          shippingAddress: { fullName: names[who], line1: '12 rue des Oliviers', ...cities[who] },
+          createdAt,
+          items: {
+            create: [
+              {
+                productId: product.id,
+                title: product.title as object,
+                unitPriceMad: product.priceMad,
+                quantity,
+              },
+            ],
+          },
+        },
+      });
+    }
+  }
 }
 
 main()

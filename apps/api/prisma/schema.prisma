@@ -55,10 +55,30 @@ model User {
   /// Language for emails (en, fr, es or ar).
   locale       String       @default("fr")
   cooperative  Cooperative?
+  /// Set while an admin keeps this account out. It cannot sign in, and its sessions stop working.
+  suspendedAt  DateTime?
   orders       Order[]
   checkouts    Checkout[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+
+  @@index([createdAt])
+}
+
+/// What the admins did, newest first. It keeps the names of that moment, so it outlives accounts.
+model AuditEntry {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorEmail String
+  action     String
+  targetType String
+  targetId   String
+  /// What the entry is about, in words: a name, an email or an order reference.
+  label      String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Cooperative {
@@ -117,6 +137,9 @@ model Product {
   weightGrams   Int?
   images        String[]      @default([])
   status        ProductStatus @default(DRAFT)
+  /// Set while an admin keeps this product out of the shop, whatever its status.
+  hiddenAt      DateTime?
+  hiddenReason  String?
   orderItems    OrderItem[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -163,6 +186,7 @@ model Order {
 
   @@index([cooperativeId, status])
   @@index([buyerId])
+  @@index([createdAt])
 }
 
 model OrderItem {

@@ -1,100 +1,157 @@
-import {
-  Body,
-  Controller,
-  Get,
-  NotFoundException,
-  Param,
-  Post,
-  Query,
-  Inject,
-} from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   COOPERATIVE_STATUSES,
   type CooperativeStatus,
+  type HideProductInput,
+  ORDER_STATUSES,
+  type OrderStatus,
+  PRODUCT_STATUSES,
+  type ProductStatus,
+  ROLES,
   type ReviewCooperativeInput,
+  type Role,
+  type UpdateOrderStatusInput,
+  type UpdateUserInput,
+  hideProductSchema,
   reviewCooperativeSchema,
+  updateOrderStatusSchema,
+  updateUserSchema,
 } from '@lbeldi/shared';
-import { Auth } from '../auth/decorators.js';
-import { toCooperativeDto } from '../common/mappers.js';
-import { QueryEnum } from '../common/query.js';
+import type { AuthUser } from '../auth/auth.types.js';
+import { Auth, CurrentUser } from '../auth/decorators.js';
+import { QueryEnum, QueryPage, QueryText } from '../common/query.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
-import { NotificationsService } from '../mail/notifications.service.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { AdminService } from './admin.service.js';
+import { AuditService } from './audit.service.js';
+import { OverviewService } from './overview.service.js';
+
+const YES = ['true'] as const;
 
 @ApiTags('admin')
 @Controller('admin')
 @Auth('ADMIN')
 export class AdminController {
   constructor(
-    @Inject(PrismaService) private readonly prisma: PrismaService,
-    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(AdminService) private readonly admin: AdminService,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(OverviewService) private readonly overviews: OverviewService,
   ) {}
 
+  @Get('overview')
+  @ApiOperation({ summary: 'Read what is waiting, and the figures of the last 30 days' })
+  overview() {
+    return this.overviews.overview();
+  }
+
+  @Get('stats')
+  @ApiOperation({ summary: "Read the marketplace's figures since it opened" })
+  stats() {
+    return this.overviews.stats();
+  }
+
   @Get('cooperatives')
-  @ApiOperation({ summary: 'List cooperatives, with an optional status' })
+  @ApiOperation({ summary: 'List cooperatives, with an optional status and search' })
   @ApiQuery({ name: 'status', required: false, enum: COOPERATIVE_STATUSES })
-  async cooperatives(
+  @ApiQuery({ name: 'q', required: false })
+  cooperatives(
     @Query('status', new QueryEnum(COOPERATIVE_STATUSES)) status?: CooperativeStatus,
+    @Query('q', QueryText) q?: string,
   ) {
-    const coops = await this.prisma.cooperative.findMany({
-      where: status ? { status } : {},
-      include: {
-        storySections: true,
-        _count: { select: { products: true } },
-        owner: { select: { email: true, name: true } },
-      },
-      orderBy: { createdAt: 'asc' },
-    });
-    return coops.map((c) => ({ ...toCooperativeDto(c, { includePrivate: true }), owner: c.owner }));
+    return this.admin.cooperatives({ status, q });
   }
 
   @Post('cooperatives/:id/review')
   @ApiOperation({ summary: 'Verify, reject or suspend a cooperative' })
   @ApiZodBody(reviewCooperativeSchema)
-  async review(
+  review(
+    @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body(new ZodPipe(reviewCooperativeSchema)) body: ReviewCooperativeInput,
   ) {
-    const coop = await this.prisma.cooperative.findUnique({ where: { id } });
-    if (!coop) throw new NotFoundException();
-    const updated = await this.prisma.cooperative.update({
-      where: { id },
-      data: {
-        status: body.decision,
-        reviewNote: body.note ?? null,
-        verifiedAt:
-          body.decision === 'VERIFIED'
-            ? new Date()
-            : body.decision === 'SUSPENDED'
-              ? coop.verifiedAt
-              : null,
-      },
-      include: { storySections: true, _count: { select: { products: true } } },
-    });
-    if (coop.status !== body.decision) void this.notifications.cooperativeReviewed(id);
-    return toCooperativeDto(updated, { includePrivate: true });
+    return this.admin.reviewCooperative(user, id, body);
   }
 
-  @Get('stats')
-  @ApiOperation({ summary: "Read the marketplace's figures" })
-  async stats() {
-    const [cooperatives, pending, products, paidOrders] = await Promise.all([
-      this.prisma.cooperative.count({ where: { status: 'VERIFIED' } }),
-      this.prisma.cooperative.count({ where: { status: 'PENDING' } }),
-      this.prisma.product.count({ where: { status: 'ACTIVE' } }),
-      this.prisma.order.aggregate({
-        where: { status: { in: ['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'] } },
-        _count: true,
-        _sum: { totalMad: true },
-      }),
-    ]);
-    return {
-      verifiedCooperatives: cooperatives,
-      pendingCooperatives: pending,
-      activeProducts: products,
-      paidOrders: paidOrders._count,
-      salesMad: paidOrders._sum.totalMad ?? 0,
-    };
+  @Get('users')
+  @ApiOperation({ summary: 'Search accounts by name or email' })
+  @ApiQuery({ name: 'q', required: false })
+  @ApiQuery({ name: 'role', required: false, enum: ROLES })
+  @ApiQuery({ name: 'suspended', required: false, enum: YES })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  users(
+    @Query('q', QueryText) q?: string,
+    @Query('role', new QueryEnum(ROLES)) role?: Role,
+    @Query('suspended', new QueryEnum(YES)) suspended?: 'true',
+    @Query('page', QueryPage) page?: number,
+  ) {
+    return this.admin.users({ q, role, suspended: Boolean(suspended), page });
+  }
+
+  @Patch('users/:id')
+  @ApiOperation({ summary: 'Suspend or restore an account, or make it an admin' })
+  @ApiZodBody(updateUserSchema)
+  updateUser(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(updateUserSchema)) body: UpdateUserInput,
+  ) {
+    return this.admin.updateUser(user, id, body);
+  }
+
+  @Get('products')
+  @ApiOperation({ summary: 'Search the products of every cooperative' })
+  @ApiQuery({ name: 'q', required: false })
+  @ApiQuery({ name: 'status', required: false, enum: PRODUCT_STATUSES })
+  @ApiQuery({ name: 'hidden', required: false, enum: YES })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  products(
+    @Query('q', QueryText) q?: string,
+    @Query('status', new QueryEnum(PRODUCT_STATUSES)) status?: ProductStatus,
+    @Query('hidden', new QueryEnum(YES)) hidden?: 'true',
+    @Query('page', QueryPage) page?: number,
+  ) {
+    return this.admin.products({ q, status, hidden: Boolean(hidden), page });
+  }
+
+  @Patch('products/:id')
+  @ApiOperation({ summary: 'Hide a product from the shop, or show it again' })
+  @ApiZodBody(hideProductSchema)
+  hideProduct(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(hideProductSchema)) body: HideProductInput,
+  ) {
+    return this.admin.hideProduct(user, id, body);
+  }
+
+  @Get('orders')
+  @ApiOperation({ summary: 'Search orders by reference, buyer or cooperative' })
+  @ApiQuery({ name: 'q', required: false })
+  @ApiQuery({ name: 'status', required: false, enum: ORDER_STATUSES })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  orders(
+    @Query('q', QueryText) q?: string,
+    @Query('status', new QueryEnum(ORDER_STATUSES)) status?: OrderStatus,
+    @Query('page', QueryPage) page?: number,
+  ) {
+    return this.admin.orders({ q, status, page });
+  }
+
+  @Patch('orders/:id')
+  @ApiOperation({ summary: 'Move an order forward for its cooperative, or cancel it' })
+  @ApiZodBody(updateOrderStatusSchema)
+  moveOrder(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(updateOrderStatusSchema)) body: UpdateOrderStatusInput,
+  ) {
+    return this.admin.moveOrder(user, id, body);
+  }
+
+  @Get('activity')
+  @ApiOperation({ summary: 'Read what the admins did, newest first' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  activity(@Query('page', QueryPage) page?: number) {
+    return this.audit.list(page);
   }
 }
