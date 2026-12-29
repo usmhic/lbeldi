@@ -71,6 +71,22 @@ name: Sell something
 - tapOn:
     text: 'Photo taken.*|Photo, .*'
     index: 0
+# A busy simulator can lose a tap in the picker, which runs outside the app. A person then taps again.
+- extendedWaitUntil:
+    visible:
+      text: 'Add|Add \(1\)|Done'
+      enabled: true
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: 'Add|Add \(1\)|Done'
+        enabled: false
+    commands:
+      - tapOn:
+          text: 'Photo taken.*|Photo, .*'
+          index: 0
 - waitForAnimationToEnd
 - tapOn: 'Add|Add \(1\)|Done'
 - extendedWaitUntil:
