@@ -1,5 +1,13 @@
 /* Lbeldi: madder red, saffron, undyed wool, Bricolage Grotesque for text. The same values as
    apps/web/src/app/globals.css. Titles are in Rakkas, one reed pen for Latin and Arabic. */
+/* Bricolage Grotesque keeps the shapes of its text size everywhere, not tighter ones as it grows.
+   Important, because every `font` shorthand sets this back to normal. */
+*,
+::before,
+::after {
+  font-variation-settings: 'opsz' 14 !important;
+}
+
 :root {
   --bg: #faf8f7;
   --soft: #f3ecea;

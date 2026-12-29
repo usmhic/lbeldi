@@ -13,7 +13,7 @@ export default {
   },
   fonts: [
     '@fontsource/rakkas/index.css',
-    '@fontsource-variable/bricolage-grotesque/index.css',
+    '@fontsource-variable/bricolage-grotesque/opsz.css',
     '@fontsource-variable/noto-sans-arabic/index.css',
   ],
   openapi: 'docs/openapi.json',
