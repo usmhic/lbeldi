@@ -31,21 +31,10 @@ name: Sell something
       - waitForAnimationToEnd
       - inputText: ${PASSWORD}
 - tapOn: 'Continue'
-- extendedWaitUntil:
-    visible: 'Orders to prepare.*'
-    timeout: 120000
-# The iPhone offers to keep the password, a moment later.
 - runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible: 'Not Now'
-          timeout: 15000
-          optional: true
-      - tapOn:
-          text: 'Not Now'
-          optional: true
+    file: signed-in.yaml
+    env:
+      NEXT: 'Orders to prepare.*'
 - waitForAnimationToEnd
 - takeScreenshot: 30-overview
 - tapOn: 'Orders'

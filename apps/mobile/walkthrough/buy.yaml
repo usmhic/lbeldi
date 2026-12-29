@@ -54,21 +54,10 @@ name: Buy something
       - inputText: ${PASSWORD}
 - takeScreenshot: 05-sign-in
 - tapOn: 'Continue'
-- extendedWaitUntil:
-    visible: 'Continue to payment'
-    timeout: 120000
-# The iPhone offers to keep the password, a moment later.
 - runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible: 'Not Now'
-          timeout: 15000
-          optional: true
-      - tapOn:
-          text: 'Not Now'
-          optional: true
+    file: signed-in.yaml
+    env:
+      NEXT: 'Continue to payment'
 - tapOn: 'Full name.*'
 - inputText: 'Sarah Buyer'
 - pressKey: Enter
