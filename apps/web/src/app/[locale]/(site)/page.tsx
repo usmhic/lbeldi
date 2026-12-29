@@ -146,7 +146,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <p className="text-sm text-white/70">{t('home.forCoopsBody')}</p>
             </div>
             <Link
-              href="/register?type=cooperative"
+              href="/sell"
               className="btn w-full bg-white text-ink hover:bg-wool-dark sm:w-auto"
             >
               {t('home.forCoopsCta')}

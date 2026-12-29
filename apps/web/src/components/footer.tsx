@@ -38,10 +38,7 @@ export function Footer() {
           <p className="font-semibold">{t('footer.forCoops')}</p>
           <ul className="text-muted">
             <li>
-              <Link
-                href="/register?type=cooperative"
-                className="inline-block py-1.5 hover:text-ink"
-              >
+              <Link href="/sell" className="inline-block py-1.5 hover:text-ink">
                 {t('footer.join')}
               </Link>
             </li>

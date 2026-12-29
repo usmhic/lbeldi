@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { API_URL, PASSWORD, accounts, capture, photo, signIn } from './support';
+import { API_URL, PASSWORD, accounts, capture, newAccount, photo, signIn } from './support';
 
 test('a cooperative adds a product with a photo', async ({ page }) => {
   await signIn(page, accounts.cooperative, '/dashboard');
-  await expect(page.getByRole('tab', { name: 'Profile' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Orders to prepare' })).toBeVisible();
   await capture(page, 'dashboard');
 
-  await page.getByRole('tab', { name: 'Products' }).click();
+  const sections = page.getByRole('navigation', { name: 'Sections' });
+  await sections.getByRole('link', { name: 'Products' }).click();
   await page.getByRole('button', { name: 'New product' }).click();
   await expect(page.getByRole('heading', { name: 'New product' })).toBeVisible();
 
@@ -65,8 +67,46 @@ test('a cooperative sees a new paid order', async ({ page, request }) => {
   const { orders } = (await paid.json()) as { orders: { reference: string; status: string }[] };
   expect(orders[0]?.status).toBe('PAID');
 
-  await signIn(page, accounts.cooperative, '/dashboard');
-  await page.getByRole('tab', { name: 'Orders' }).click();
-  await expect(page.getByRole('heading', { name: orders[0].reference })).toBeVisible();
+  await signIn(page, accounts.cooperative, '/dashboard/orders');
+  const order = page.getByRole('listitem').filter({ hasText: orders[0].reference });
+  await order.getByRole('button', { name: 'Mark as Being prepared' }).click();
+  await expect(order.getByRole('button', { name: 'Mark as Shipped' })).toBeVisible();
   await capture(page, 'dashboard-orders');
+});
+
+test('a new cooperative signs up and is led through its first steps', async ({ page }) => {
+  await page.goto('/en/sell');
+  await capture(page, 'sell');
+  await page.getByRole('link', { name: 'Open my cooperative' }).click();
+  await expect(page.getByRole('radio', { name: /A cooperative/ })).toBeChecked();
+  const id = `${Date.now()}`;
+  await page.getByLabel('Your name').fill('Test Owner');
+  await page.getByLabel('Cooperative name').fill(`Test Cooperative ${id}`);
+  await page.getByLabel('Region').selectOption({ label: 'Souss-Massa' });
+  await page.getByLabel('Email').fill(`coop-${id}@e2e.test`);
+  await page.getByLabel('Password').fill(`e2e-${id}`);
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Get your shop ready' })).toBeVisible();
+  await expect(page.getByText('0 of 4 done')).toBeVisible();
+  await capture(page, 'dashboard-start');
+  await page.getByRole('link', { name: /Complete your profile/ }).click();
+  await page.getByLabel('City').fill('Tiznit');
+  await page.getByLabel('Phone').fill('0600000000');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved')).toBeVisible();
+
+  const sections = page.getByRole('navigation', { name: 'Sections' });
+  await sections.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByText('1 of 4 done')).toBeVisible();
+  await page.getByRole('link', { name: /Add a product with a photo/ }).click();
+  await expect(page.getByRole('heading', { name: 'New product' })).toBeVisible();
+});
+
+test('a buyer opens a cooperative with the same account', async ({ page, request }) => {
+  const { email, password } = await newAccount(request);
+  await signIn(page, email, '/sell', password);
+  await page.getByLabel('Cooperative name').fill(`Second Start ${Date.now()}`);
+  await page.getByRole('button', { name: 'Open my cooperative' }).click();
+  await expect(page.getByRole('heading', { name: 'Get your shop ready' })).toBeVisible();
 });

@@ -138,6 +138,22 @@ describe.skipIf(!process.env.DATABASE_URL)('admin panel', () => {
     expect((await as('admin').patch('/admin/users/nobody', { admin: true })).status).toBe(404);
   });
 
+  it('lets a buyer open a cooperative with the same account', async () => {
+    const name = 'late';
+    const { body } = await http.post('/auth/register').send({ email: mail(name), password, name });
+    tokens[name] = body.token;
+    const opened = await as(name).post('/me/cooperative', {
+      name: `Late Test ${run}`,
+      region: 'fes-meknes',
+    });
+    expect(opened.status, JSON.stringify(opened.body)).toBe(201);
+    expect(opened.body.status).toBe('PENDING');
+    expect((await as(name).get('/auth/me')).body.role).toBe('COOP_OWNER');
+    // Only one per account.
+    const again = await as(name).post('/me/cooperative', { name: 'Second', region: 'oriental' });
+    expect(again.status).toBe(403);
+  });
+
   it('hides a product from the shop, whatever the cooperative does', async () => {
     const reason = 'The photo is not theirs';
     const path = `/admin/products/${ids.product}`;
@@ -162,6 +178,14 @@ describe.skipIf(!process.env.DATABASE_URL)('admin panel', () => {
   it('finds an order and moves it with the same rules as its cooperative', async () => {
     const found = await as('admin').get(`/admin/orders?q=${mail('buyer')}`);
     expect(found.body.items[0]).toMatchObject({ id: ids.order, buyer: { email: mail('buyer') } });
+
+    // Paid today, so it is not late yet.
+    const late = await as('admin').get(`/admin/orders?late=true&q=${mail('buyer')}`);
+    expect(late.body.total).toBe(0);
+    const paidLastWeek = { createdAt: new Date(Date.now() - 7 * 86_400_000) };
+    await prisma.order.update({ where: { id: ids.order }, data: paidLastWeek });
+    const waiting = await as('admin').get(`/admin/orders?late=true&q=${mail('buyer')}`);
+    expect(waiting.body.items.map((order: { id: string }) => order.id)).toEqual([ids.order]);
 
     const path = `/admin/orders/${ids.order}`;
     expect((await as('admin').patch(path, { status: 'DELIVERED' })).status).toBe(400);

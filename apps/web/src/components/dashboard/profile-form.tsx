@@ -4,7 +4,7 @@ import { type CooperativeDto, REGIONS, type Region } from '@lbeldi/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { coopApi } from '@/lib/api';
-import { Field, FormError, SaveBar } from './field';
+import { Field, FormError, SaveBar } from '@/components/field';
 import { ImageField } from './image-field';
 import { useSaver } from './use-saver';
 

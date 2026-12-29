@@ -1,12 +1,14 @@
 'use client';
 
-import { type Locale, REGIONS } from '@lbeldi/shared';
+import { type Locale, type REGIONS } from '@lbeldi/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { authApi } from '@/lib/api';
 import { useErrorText } from '@/lib/use-error-text';
+import { CooperativeFields } from './cooperative-fields';
+import { Icon } from './icons';
 import { useSession } from './providers';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -55,7 +57,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : home);
     } catch (err) {
       setError(
-        errorText(err, mode === 'login' ? { 401: 'auth.invalid' } : { 409: 'errors.emailTaken' }),
+        errorText(
+          err,
+          mode === 'login'
+            ? { 401: 'auth.invalid', 403: 'auth.suspended' }
+            : { 409: 'errors.emailTaken' },
+        ),
       );
     } finally {
       setBusy(false);
@@ -77,11 +84,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <>
             <fieldset>
               <legend className="label">{t('auth.accountType')}</legend>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
                 {(['buyer', 'cooperative'] as const).map((type) => (
                   <label
                     key={type}
-                    className={`chip min-h-11 cursor-pointer justify-center px-2 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-majorelle ${accountType === type ? 'chip-active' : ''}`}
+                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-majorelle ${accountType === type ? 'border-madder bg-madder-soft' : 'border-line hover:border-ink/30'}`}
                   >
                     <input
                       type="radio"
@@ -90,7 +97,15 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                       checked={accountType === type}
                       onChange={() => setAccountType(type)}
                     />
-                    {t(`auth.${type}`)}
+                    <span
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${accountType === type ? 'bg-madder text-white' : 'bg-wool-dark'}`}
+                    >
+                      <Icon name={type === 'buyer' ? 'cart' : 'store'} />
+                    </span>
+                    <span>
+                      <span className="block font-semibold">{t(`auth.${type}`)}</span>
+                      <span className="block text-sm text-muted">{t(`auth.${type}Hint`)}</span>
+                    </span>
                   </label>
                 ))}
               </div>
@@ -99,36 +114,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <label className="label" htmlFor="name">
                 {t('auth.name')}
               </label>
-              <input id="name" name="name" required className="input" />
+              <input
+                id="name"
+                name="name"
+                required
+                maxLength={120}
+                autoComplete="name"
+                className="input"
+              />
             </div>
-            {accountType === 'cooperative' && (
-              <>
-                <div>
-                  <label className="label" htmlFor="cooperativeName">
-                    {t('auth.cooperativeName')}
-                  </label>
-                  <input
-                    id="cooperativeName"
-                    name="cooperativeName"
-                    required
-                    minLength={2}
-                    className="input"
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="region">
-                    {t('auth.region')}
-                  </label>
-                  <select id="region" name="region" required className="input">
-                    {REGIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {t(`regions.${r}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </>
-            )}
+            {accountType === 'cooperative' && <CooperativeFields />}
           </>
         )}
         <div>
@@ -158,7 +153,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             minLength={mode === 'register' ? 8 : 1}
             className="input"
             dir="ltr"
+            aria-describedby={mode === 'register' ? 'password-hint' : undefined}
           />
+          {mode === 'register' && (
+            <p id="password-hint" className="mt-1.5 text-xs text-muted">
+              {t('auth.passwordHint')}
+            </p>
+          )}
         </div>
         <button type="submit" className="btn w-full" disabled={busy}>
           {t('auth.submit')}

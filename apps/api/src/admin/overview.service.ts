@@ -1,13 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AdminOverviewDto } from '@lbeldi/shared';
-import type { OrderStatus } from '../generated/prisma/client.js';
+import type { OrderStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const DAY = 86_400_000;
 const DAYS = 30;
-/** A paid order should be on its way within this time. */
-const LATE_AFTER = 3 * DAY;
 const PAID: OrderStatus[] = ['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
+
+/** A paid order should be on its way within three days. */
+export const lateOrders = (now = new Date()): Prisma.OrderWhereInput => ({
+  status: { in: ['PAID', 'PROCESSING'] },
+  createdAt: { lt: new Date(now.getTime() - 3 * DAY) },
+});
 
 /** The figures of the admin panel's first page. */
 @Injectable()
@@ -21,7 +25,7 @@ export class OverviewService {
 
     const [
       pending,
-      lateOrders,
+      late,
       hiddenProducts,
       suspendedUsers,
       buyers,
@@ -33,12 +37,7 @@ export class OverviewService {
       best,
     ] = await Promise.all([
       cooperative.count({ where: { status: 'PENDING' } }),
-      order.count({
-        where: {
-          status: { in: ['PAID', 'PROCESSING'] },
-          createdAt: { lt: new Date(now.getTime() - LATE_AFTER) },
-        },
-      }),
+      order.count({ where: lateOrders(now) }),
       product.count({ where: { hiddenAt: { not: null } } }),
       user.count({ where: { suspendedAt: { not: null } } }),
       user.count({ where: { role: 'BUYER' } }),
@@ -67,7 +66,7 @@ export class OverviewService {
     }));
 
     return {
-      waiting: { cooperatives: pending, lateOrders, hiddenProducts, suspendedUsers },
+      waiting: { cooperatives: pending, lateOrders: late, hiddenProducts, suspendedUsers },
       totals: { buyers, cooperatives, products },
       sales: {
         ...sales!,

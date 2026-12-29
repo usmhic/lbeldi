@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { LocalizedField } from '@/components/localized-field';
 import { coopApi } from '@/lib/api';
-import { FormError, SaveBar } from './field';
+import { FormError, SaveBar } from '@/components/field';
 import { ImageField } from './image-field';
 import { useSaver } from './use-saver';
 

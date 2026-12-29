@@ -1,10 +1,16 @@
 import type {
+  AdminCooperativeDto,
+  AdminOverviewDto,
+  AdminUserDto,
+  AuditEntryDto,
   AuthResponse,
   CheckoutInput,
   CheckoutResponse,
   CooperativeDto,
   CooperativeSummaryDto,
+  HideProductInput,
   LoginInput,
+  OpenCooperativeInput,
   OrderDto,
   Paginated,
   ProductDto,
@@ -15,6 +21,7 @@ import type {
   UpdateCooperativeInput,
   UpdateOrderStatusInput,
   UpdateProductInput,
+  UpdateUserInput,
   UploadResponse,
   UserDto,
 } from '@lbeldi/shared';
@@ -151,6 +158,8 @@ export async function uploadImage(token: string, file: File): Promise<UploadResp
 }
 
 export const coopApi = {
+  open: (token: string, body: OpenCooperativeInput) =>
+    api<CooperativeDto>('/me/cooperative', { method: 'POST', body, token }),
   get: (token: string) => api<CooperativeDto>('/me/cooperative', { token }),
   update: (token: string, body: UpdateCooperativeInput) =>
     api<CooperativeDto>('/me/cooperative', { method: 'PATCH', body, token }),
@@ -166,19 +175,26 @@ export const coopApi = {
     api<OrderDto>(`/me/orders/${id}`, { method: 'PATCH', body, token }),
 };
 
-export type AdminCooperative = CooperativeDto & { owner: { email: string; name: string } };
+type Filters = Record<string, string | undefined>;
 
 export const adminApi = {
-  cooperatives: (token: string, status?: string) =>
-    api<AdminCooperative[]>(`/admin/cooperatives${qs({ status })}`, { token }),
+  overview: (token: string) => api<AdminOverviewDto>('/admin/overview', { token }),
+  cooperatives: (token: string, filters: Filters) =>
+    api<AdminCooperativeDto[]>(`/admin/cooperatives${qs(filters)}`, { token }),
   review: (token: string, id: string, body: ReviewCooperativeInput) =>
     api<CooperativeDto>(`/admin/cooperatives/${id}/review`, { method: 'POST', body, token }),
-  stats: (token: string) =>
-    api<{
-      verifiedCooperatives: number;
-      pendingCooperatives: number;
-      activeProducts: number;
-      paidOrders: number;
-      salesMad: number;
-    }>('/admin/stats', { token }),
+  users: (token: string, filters: Filters) =>
+    api<Paginated<AdminUserDto>>(`/admin/users${qs(filters)}`, { token }),
+  updateUser: (token: string, id: string, body: UpdateUserInput) =>
+    api<AdminUserDto>(`/admin/users/${id}`, { method: 'PATCH', body, token }),
+  products: (token: string, filters: Filters) =>
+    api<Paginated<ProductDto>>(`/admin/products${qs(filters)}`, { token }),
+  hideProduct: (token: string, id: string, body: HideProductInput) =>
+    api<ProductDto>(`/admin/products/${id}`, { method: 'PATCH', body, token }),
+  orders: (token: string, filters: Filters) =>
+    api<Paginated<OrderDto>>(`/admin/orders${qs(filters)}`, { token }),
+  moveOrder: (token: string, id: string, body: UpdateOrderStatusInput) =>
+    api<OrderDto>(`/admin/orders/${id}`, { method: 'PATCH', body, token }),
+  activity: (token: string, filters: Filters) =>
+    api<Paginated<AuditEntryDto>>(`/admin/activity${qs(filters)}`, { token }),
 };

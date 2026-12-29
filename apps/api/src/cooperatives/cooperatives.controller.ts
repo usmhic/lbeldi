@@ -1,6 +1,11 @@
-import { Body, Controller, Get, Param, Patch, Query, Inject } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Inject } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { type UpdateCooperativeInput, updateCooperativeSchema } from '@lbeldi/shared';
+import {
+  type OpenCooperativeInput,
+  type UpdateCooperativeInput,
+  openCooperativeSchema,
+  updateCooperativeSchema,
+} from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { Auth, CurrentUser } from '../auth/decorators.js';
 import { QueryPage, QueryText } from '../common/query.js';
@@ -36,6 +41,17 @@ export class CooperativesController {
   @Auth('COOP_OWNER')
   mine(@CurrentUser() user: AuthUser) {
     return this.cooperatives.getMine(user);
+  }
+
+  @Post('me/cooperative')
+  @ApiOperation({ summary: 'Open a cooperative with the account of a buyer' })
+  @Auth('BUYER')
+  @ApiZodBody(openCooperativeSchema)
+  open(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodPipe(openCooperativeSchema)) body: OpenCooperativeInput,
+  ) {
+    return this.cooperatives.open(user, body);
   }
 
   @Patch('me/cooperative')

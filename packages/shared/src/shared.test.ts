@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import type { OrderDto, ProductDto } from './index';
 import {
   LOCALES,
   MESSAGES,
   errorMessageKey,
   PRODUCT_CATEGORIES,
   REGIONS,
+  sellerSteps,
+  sellerSummary,
   canTransition,
   checkoutSchema,
   convertFromMad,
@@ -111,5 +114,51 @@ describe('catalog labels', () => {
         expect(regions[region], `regions.${region} in ${locale}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe('selling', () => {
+  const product = (over: Partial<ProductDto>) =>
+    ({ status: 'ACTIVE', images: ['a.webp'], stock: 9, hidden: false, ...over }) as ProductDto;
+
+  it('knows what a new cooperative still has to do', () => {
+    const fresh = { city: null, phone: null, story: {}, status: 'PENDING' as const };
+    expect(Object.values(sellerSteps(fresh, []))).toEqual([false, false, false, false]);
+
+    const ready = {
+      city: 'Tiznit',
+      phone: '0600000000',
+      story: { ar: 'قصتنا' },
+      status: 'VERIFIED',
+    };
+    expect(sellerSteps({ ...fresh, ...ready, status: 'VERIFIED' }, [product({})])).toEqual({
+      profile: true,
+      story: true,
+      product: true,
+      verified: true,
+    });
+    // A draft, or a product without a photo, does not count.
+    expect(sellerSteps(fresh, [product({ status: 'DRAFT' })]).product).toBe(false);
+    expect(sellerSteps(fresh, [product({ images: [] })]).product).toBe(false);
+  });
+
+  it('sums up the last 30 days and what waits', () => {
+    const now = Date.parse('2026-06-30T12:00:00Z');
+    const order = (status: string, createdAt: string) =>
+      ({ status, createdAt, totalMad: 1000 }) as OrderDto;
+    const summary = sellerSummary(
+      [
+        order('PAID', '2026-06-29T10:00:00Z'),
+        order('DELIVERED', '2026-06-10T10:00:00Z'),
+        order('CANCELLED', '2026-06-10T10:00:00Z'),
+        order('DELIVERED', '2026-04-10T10:00:00Z'),
+      ],
+      [product({}), product({ stock: 2 }), product({ stock: 0, hidden: true })],
+      now,
+    );
+    expect(summary.salesMad).toBe(2000);
+    expect(summary.toPrepare).toHaveLength(1);
+    expect(summary.onSale).toBe(2);
+    expect(summary.lowStock).toHaveLength(1);
   });
 });

@@ -57,6 +57,15 @@ export function formatMoney(
   }).format(amountMinor / 100);
 }
 
+/** A total in whole dirhams, for dashboards: the cents of a month's sales tell nobody anything. */
+export function formatTotal(amountMinor: number, locale: Locale = 'en'): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: 'currency',
+    currency: 'MAD',
+    maximumFractionDigits: 0,
+  }).format(amountMinor / 100);
+}
+
 /** Format a MAD price in the buyer's chosen display currency. */
 export function formatPrice(
   amountMadMinor: number,

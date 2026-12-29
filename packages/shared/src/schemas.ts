@@ -33,6 +33,13 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 /** What a client sends: fields with server defaults are optional. */
 export type RegisterRequest = z.input<typeof registerSchema>;
 
+/** A buyer who starts to sell. They keep their account. */
+export const openCooperativeSchema = z.object({
+  name: z.string().min(2).max(120),
+  region: z.enum(REGIONS),
+});
+export type OpenCooperativeInput = z.infer<typeof openCooperativeSchema>;
+
 export const loginSchema = z.object({
   email: z.email(),
   password: z.string().min(1),

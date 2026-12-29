@@ -24,6 +24,7 @@ import { NotificationsService } from '../mail/notifications.service.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from './audit.service.js';
+import { lateOrders } from './overview.service.js';
 
 const PAGE_SIZE = 25;
 const contains = (q: string) => ({ contains: q, mode: 'insensitive' as const });
@@ -211,9 +212,12 @@ export class AdminService {
     });
   }
 
-  async orders(query: Search & { status?: OrderStatus }): Promise<Paginated<OrderDto>> {
+  async orders(
+    query: Search & { status?: OrderStatus; late?: boolean },
+  ): Promise<Paginated<OrderDto>> {
     const { skip, take, ...position } = pageOf(query.page, PAGE_SIZE);
     const where: Prisma.OrderWhereInput = {
+      ...(query.late ? lateOrders() : {}),
       ...(query.status ? { status: query.status } : {}),
       ...(query.q
         ? {

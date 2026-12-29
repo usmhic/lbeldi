@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { capture } from './support';
+import { type Page, expect, test } from '@playwright/test';
+import { accounts, capture, signIn } from './support';
 
 test('the home page introduces the cooperatives', async ({ page }) => {
   await page.goto('/en');
@@ -67,22 +67,40 @@ test('a page that needs an account asks to sign in and comes back', async ({ pag
   await expect(page).toHaveURL((url) => url.searchParams.get('next') === '/orders');
 });
 
+async function expectToFit(page: Page, paths: string[]) {
+  for (const path of paths) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+}
+
 for (const width of [360, 768, 1280]) {
   test(`pages fit a screen ${width} pixels wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of [
+    await expectToFit(page, [
       '/en',
       '/fr/shop',
       '/ar/shop',
       '/fr/cooperatives',
       '/en/cart',
+      '/fr/sell',
       '/ar/register',
-    ]) {
-      await page.goto(path);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow, path).toBeLessThanOrEqual(0);
-    }
+    ]);
+  });
+
+  test(`the admin panel fits a screen ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, accounts.admin, '/admin');
+    await expectToFit(page, [
+      '/fr/admin',
+      '/en/admin/orders',
+      '/ar/admin/people',
+      '/fr/admin/products',
+      '/es/admin/cooperatives',
+    ]);
   });
 }

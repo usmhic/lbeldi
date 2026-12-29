@@ -4,7 +4,7 @@ import { PRODUCT_CATEGORIES, PRODUCT_STATUSES, type ProductInput } from '@lbeldi
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { LocalizedField } from '@/components/localized-field';
-import { Field, FormError } from './field';
+import { Field, FormError } from '@/components/field';
 import { ImageListField } from './image-field';
 import { useErrorText } from '@/lib/use-error-text';
 

@@ -9,8 +9,6 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { Footer } from '@/components/footer';
-import { Header } from '@/components/header';
 import { Providers } from '@/components/providers';
 import { routing } from '@/i18n/routing';
 import { publicApiUrl } from '@/lib/api';
@@ -67,13 +65,7 @@ export default async function LocaleLayout({
             rates={rates}
             paymentProvider={paymentProvider}
           >
-            <div className="flex min-h-screen flex-col">
-              <Header />
-              <main id="main" className="flex-1">
-                {children}
-              </main>
-              <Footer />
-            </div>
+            {children}
           </Providers>
         </NextIntlClientProvider>
       </body>

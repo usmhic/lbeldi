@@ -128,13 +128,15 @@ export class AdminController {
   @ApiOperation({ summary: 'Search orders by reference, buyer or cooperative' })
   @ApiQuery({ name: 'q', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ORDER_STATUSES })
+  @ApiQuery({ name: 'late', required: false, enum: YES })
   @ApiQuery({ name: 'page', required: false, type: Number })
   orders(
     @Query('q', QueryText) q?: string,
     @Query('status', new QueryEnum(ORDER_STATUSES)) status?: OrderStatus,
+    @Query('late', new QueryEnum(YES)) late?: 'true',
     @Query('page', QueryPage) page?: number,
   ) {
-    return this.admin.orders({ q, status, page });
+    return this.admin.orders({ q, status, late: Boolean(late), page });
   }
 
   @Patch('orders/:id')

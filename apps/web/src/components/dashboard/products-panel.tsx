@@ -8,11 +8,15 @@ import {
   localize,
 } from '@lbeldi/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { Cover } from '@/components/art';
+import { FormError } from '@/components/field';
+import { Badge, Empty, PageHeader, STATUS_TONE } from '@/components/workspace/parts';
 import { coopApi } from '@/lib/api';
 import { useErrorText } from '@/lib/use-error-text';
-import { FormError } from './field';
+import { useResource } from '@/lib/use-resource';
+import { useCooperative } from './cooperative-context';
 import { ProductEditor, emptyProduct } from './product-editor';
 
 const toInput = (p: ProductDto): ProductInput => ({
@@ -27,22 +31,19 @@ const toInput = (p: ProductDto): ProductInput => ({
   status: p.status,
 });
 
-export function ProductsPanel({ token }: { token: string }) {
+export function ProductsPanel() {
   const t = useTranslations();
   const errorText = useErrorText();
   const locale = useLocale() as Locale;
-  const [products, setProducts] = useState<ProductDto[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ id?: string; data: ProductInput } | null>(null);
-  const reload = useCallback(
-    () =>
-      coopApi
-        .products(token)
-        .then(setProducts)
-        .catch((e: unknown) => setError(errorText(e))),
-    [token, errorText],
+  const { token } = useCooperative();
+  const { data: products, error: loadError, reload } = useResource(coopApi.products);
+  const [failed, setError] = useState<string | null>(null);
+  const error = failed ?? loadError;
+  // The first steps link straight to an empty form.
+  const startsNew = useSearchParams().has('new');
+  const [editing, setEditing] = useState<{ id?: string; data: ProductInput } | null>(
+    startsNew ? { data: emptyProduct } : null,
   );
-  useEffect(() => void reload(), [reload]);
 
   if (editing) {
     return (
@@ -61,15 +62,17 @@ export function ProductsPanel({ token }: { token: string }) {
   }
 
   return (
-    <div className="space-y-4">
-      <button type="button" className="btn" onClick={() => setEditing({ data: emptyProduct })}>
-        {t('dashboard.newProduct')}
-      </button>
+    <>
+      <PageHeader title={t('dashboard.products')}>
+        <button type="button" className="btn" onClick={() => setEditing({ data: emptyProduct })}>
+          {t('dashboard.newProduct')}
+        </button>
+      </PageHeader>
       <FormError message={error} />
       {products === null ? (
-        <p className="text-muted">{t('common.loading')}</p>
+        !error && <p className="text-muted">{t('common.loading')}</p>
       ) : products.length === 0 ? (
-        <p className="card p-6 text-muted">{t('dashboard.noProducts')}</p>
+        <Empty>{t('dashboard.noProducts')}</Empty>
       ) : (
         <ul className="card divide-y divide-line">
           {products.map((p) => (
@@ -78,10 +81,17 @@ export function ProductsPanel({ token }: { token: string }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{localize(p.title, locale)}</p>
                 <p className="text-xs text-muted">
-                  {formatMoney(p.priceMad, 'MAD', locale)} · {t('dashboard.stock')}: {p.stock} ·{' '}
-                  {t(`productStatus.${p.status}`)}
+                  {formatMoney(p.priceMad, 'MAD', locale)} · {t('dashboard.stock')}: {p.stock}
                 </p>
+                {p.hidden && (
+                  <p className="mt-1 text-xs text-red-800">
+                    {t('dashboard.hiddenNotice', { reason: p.hiddenReason ?? '' })}
+                  </p>
+                )}
               </div>
+              <Badge tone={p.hidden ? 'bad' : STATUS_TONE[p.status]}>
+                {p.hidden ? t('admin.hidden') : t(`productStatus.${p.status}`)}
+              </Badge>
               <div className="flex gap-1">
                 <button
                   type="button"
@@ -110,6 +120,6 @@ export function ProductsPanel({ token }: { token: string }) {
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }

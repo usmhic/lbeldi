@@ -2,11 +2,13 @@ import { ForbiddenException, Injectable, NotFoundException, Inject } from '@nest
 import type {
   CooperativeDto,
   CooperativeSummaryDto,
+  OpenCooperativeInput,
   Paginated,
   UpdateCooperativeInput,
 } from '@lbeldi/shared';
 import type { AuthUser } from '../auth/auth.types.js';
 import { toCooperativeDto, toCooperativeSummary } from '../common/mappers.js';
+import { slugify, uniqueSlug } from '../common/slug.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -71,6 +73,23 @@ export class CooperativesService {
     });
     if (!coop) throw new NotFoundException('You do not have a cooperative');
     return toCooperativeDto(coop, { includePrivate: true });
+  }
+
+  /** A cooperative's first record. It stays out of the shop until an admin verifies it. */
+  async firstRecord({ name, region }: OpenCooperativeInput) {
+    const slug = await uniqueSlug(slugify(name), async (s) =>
+      Boolean(await this.prisma.cooperative.findUnique({ where: { slug: s } })),
+    );
+    return { name, region, slug };
+  }
+
+  async open(user: AuthUser, input: OpenCooperativeInput): Promise<CooperativeDto> {
+    const create = await this.firstRecord(input);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { role: 'COOP_OWNER', cooperative: { create } },
+    });
+    return this.getMine(user);
   }
 
   async updateMine(user: AuthUser, input: UpdateCooperativeInput): Promise<CooperativeDto> {

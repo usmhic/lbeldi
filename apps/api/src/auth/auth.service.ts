@@ -10,7 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import type { AuthResponse, LoginInput, RegisterInput, UserDto } from '@lbeldi/shared';
 import { toUserDto } from '../common/mappers.js';
-import { slugify, uniqueSlug } from '../common/slug.js';
+import { CooperativesService } from '../cooperatives/cooperatives.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -18,6 +18,7 @@ export class AuthService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(JwtService) private readonly jwt: JwtService,
+    @Inject(CooperativesService) private readonly cooperatives: CooperativesService,
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResponse> {
@@ -25,31 +26,25 @@ export class AuthService {
     if (await this.prisma.user.findUnique({ where: { email } })) {
       throw new ConflictException('An account with this email already exists');
     }
-    const isCoop = input.accountType === 'cooperative';
-    if (isCoop && (!input.cooperativeName || !input.region)) {
+    const { accountType, cooperativeName: name, region } = input;
+    const sells = accountType === 'cooperative';
+    if (sells && (!name || !region)) {
       throw new BadRequestException('Cooperative name and region are required');
     }
+    const cooperative =
+      sells && name && region
+        ? { cooperative: { create: await this.cooperatives.firstRecord({ name, region }) } }
+        : {};
     const passwordHash = await bcrypt.hash(input.password, 10);
-    const slug = isCoop
-      ? await uniqueSlug(slugify(input.cooperativeName!), async (s) =>
-          Boolean(await this.prisma.cooperative.findUnique({ where: { slug: s } })),
-        )
-      : null;
 
     const user = await this.prisma.user.create({
       data: {
         email,
         name: input.name,
         passwordHash,
-        role: isCoop ? 'COOP_OWNER' : 'BUYER',
+        role: sells ? 'COOP_OWNER' : 'BUYER',
         ...(input.locale ? { locale: input.locale } : {}),
-        ...(isCoop
-          ? {
-              cooperative: {
-                create: { name: input.cooperativeName!, region: input.region!, slug: slug! },
-              },
-            }
-          : {}),
+        ...cooperative,
       },
       include: { cooperative: { select: { id: true } } },
     });

@@ -20,7 +20,12 @@ async function all<T>(fetchPage: (page: string) => Promise<Paginated<T>>): Promi
 
 /** /sitemap.xml: the public pages, cooperative stories and products, in every language. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: { path: string }[] = [{ path: '' }, { path: '/shop' }, { path: '/cooperatives' }];
+  const pages: { path: string }[] = [
+    { path: '' },
+    { path: '/shop' },
+    { path: '/cooperatives' },
+    { path: '/sell' },
+  ];
   try {
     const [cooperatives, products] = await Promise.all([
       all((page) => publicApi.cooperatives({ page })),

@@ -1,62 +1,19 @@
 'use client';
 
-import { CURRENCIES, type Currency, LOCALES, LOCALE_LABELS, type Locale } from '@lbeldi/shared';
-import { useLocale, useTranslations } from 'next-intl';
-import { useRouter as useNextRouter } from 'next/navigation';
-import { useEffect, useId, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { LogoMark } from './art';
 import { Icon } from './icons';
+import { Preferences } from './preferences';
 import { useSession, useShop } from './providers';
 
-function Preferences({ className = '' }: { className?: string }) {
-  const t = useTranslations();
-  const locale = useLocale() as Locale;
-  const pathname = usePathname();
-  const router = useRouter();
-  const nextRouter = useNextRouter();
-  const { currency, setCurrency } = useShop();
-  // The header renders this in up to three places (wide screens, tablets, the phone menu), so
-  // each copy needs its own ids for its labels to work.
-  const id = useId();
-  return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <label className="sr-only" htmlFor={`${id}-locale`}>
-        {t('common.language')}
-      </label>
-      <select
-        id={`${id}-locale`}
-        className="select"
-        value={locale}
-        onChange={(e) => router.replace(pathname, { locale: e.target.value as Locale })}
-      >
-        {LOCALES.map((l) => (
-          <option key={l} value={l} lang={l}>
-            {LOCALE_LABELS[l]}
-          </option>
-        ))}
-      </select>
-      <label className="sr-only" htmlFor={`${id}-currency`}>
-        {t('common.currency')}
-      </label>
-      <select
-        id={`${id}-currency`}
-        className="select"
-        value={currency}
-        onChange={(e) => {
-          setCurrency(e.target.value as Currency);
-          nextRouter.refresh();
-        }}
-      >
-        {CURRENCIES.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
+/** Where each kind of account does its work. A buyer has none yet, and can open one. */
+const WORKSPACES = {
+  BUYER: { href: '/sell', label: 'nav.sell' },
+  COOP_OWNER: { href: '/dashboard', label: 'nav.dashboard' },
+  ADMIN: { href: '/admin', label: 'nav.admin' },
+} as const;
 
 export function Header() {
   const t = useTranslations();
@@ -77,8 +34,7 @@ export function Header() {
     { href: '/cooperatives', label: t('nav.cooperatives') },
     { href: '/shop', label: t('nav.shop') },
     ...(user ? [{ href: '/orders', label: t('nav.orders') }] : []),
-    ...(user?.role === 'COOP_OWNER' ? [{ href: '/dashboard', label: t('nav.dashboard') }] : []),
-    ...(user?.role === 'ADMIN' ? [{ href: '/admin', label: t('nav.admin') }] : []),
+    ...(user ? [WORKSPACES[user.role]].map(({ href, label }) => ({ href, label: t(label) })) : []),
   ];
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 

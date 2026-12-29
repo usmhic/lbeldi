@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type APIRequestContext, type Page, expect, test } from '@playwright/test';
 
 export const PASSWORD = process.env.E2E_PASSWORD ?? process.env.SEED_DEMO_PASSWORD ?? '';
 
@@ -12,13 +12,22 @@ export const accounts = {
 } as const;
 
 /** Signs in through the English form, then waits for `next` (a path without the language). */
-export async function signIn(page: Page, email: string, next: string) {
-  test.skip(!PASSWORD, 'Set E2E_PASSWORD to the demo password.');
+export async function signIn(page: Page, email: string, next: string, password = PASSWORD) {
+  test.skip(!password, 'Set E2E_PASSWORD to the demo password.');
   await page.goto(`/en/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL((url) => url.pathname === `/en${next === '/' ? '' : next}`);
+}
+
+/** A buyer that only this test knows, so tests that run side by side don't meet. */
+export async function newAccount(request: APIRequestContext) {
+  const id = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  const account = { email: `buyer-${id}@e2e.test`, password: `e2e-${id}`, name: 'Test Buyer' };
+  const response = await request.post(`${API_URL}/auth/register`, { data: account });
+  expect(response.status(), await response.text()).toBe(201);
+  return account;
 }
 
 /** Saves a screenshot for the docs when SCREENSHOTS=1, named after the browser project. */
