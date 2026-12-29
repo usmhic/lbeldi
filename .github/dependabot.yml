@@ -13,8 +13,15 @@ updates:
       - dependency-name: react-native
       - dependency-name: 'expo*'
       - dependency-name: '@expo/*'
-      # Expo chooses this version too.
+      # Expo chooses these versions too. The website shares its React with the phone app.
       - dependency-name: '@react-native-async-storage/async-storage'
+      - dependency-name: react
+      - dependency-name: react-dom
+      # Prisma 8 has no generated client and its own migrations: moving to it means rewriting the
+      # API's database code.
+      - dependency-name: prisma
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
         update-types: ['version-update:semver-major']
       # The types follow the Node.js that runs the code (.nvmrc).
       - dependency-name: '@types/node'
