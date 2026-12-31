@@ -14,7 +14,7 @@
     "app-pictures": "node app-pictures.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/noto-sans-arabic": "^6.0.0",
     "@fontsource/rakkas": "^6.0.0",
     "highlight.js": "^11.13.0",
