@@ -67,7 +67,8 @@ tests; see [development](docs/development.md#browser-tests) to refresh them.
   figures, orders from paid to delivered with a tracking number, products with photos and stock, and
   their page and story. A buyer can open a cooperative with the same account.
 - **An admin panel, on the website.** Figures and a sales chart, what is waiting, cooperatives to
-  verify, every order and product, people to suspend or make admins, and a log of who did what.
+  verify, every order and product, people to suspend or make admins, and a log of who did what. See
+  [running the marketplace](docs/administration.md).
 - **Four languages.** English, French, Spanish and Arabic, with right-to-left layouts. Content is
   stored per language with fallbacks, and emails go out in the buyer's language.
 - **Prices in your currency.** Prices are stored in Moroccan dirham and shown in MAD, EUR, USD or
@@ -125,7 +126,8 @@ password and prints it (`docker compose logs migrate`). The cooperatives are fic
 
 On your own server, create an account on the website, then make it the first admin:
 `pnpm --filter @lbeldi/api make-admin you@example.com`
-([in Docker](docs/deployment.md#the-first-admin)). Admins add others in the panel.
+([in Docker](docs/deployment.md#the-first-admin)). Admins add others in the panel:
+see [running the marketplace](docs/administration.md).
 
 ## Local development
 
@@ -184,6 +186,7 @@ All guides are listed in the [documentation index](docs/README.md). The main one
 - [Scaling and hosting](docs/scaling.md): from one server to many, where to host each part, costs
 - [Configuration](docs/configuration.md): every environment variable
 - [Deployment](docs/deployment.md): Docker image names and tags, production checklist, mobile builds
+- [Running the marketplace](docs/administration.md): the admin panel, page by page, and what each decision does
 - [Payments](docs/payments.md): the mock provider, CMI, and adding a gateway
 - [Examples](examples/README.md)
 - [Brand](docs/brand.md): logo, colours, type and the woven placeholders
@@ -200,8 +203,7 @@ Not built yet, roughly in order of priority:
 - Shipping rates and carriers, taxes and refunds
 - A live exchange-rate feed (rates come from `EXCHANGE_RATES`)
 - Password reset
-- Editing the profile and products from the mobile app (owners can update orders there)
-- On Android and iOS, switching to or from Arabic needs an app restart for right-to-left to apply
+- Editing the chapters of a story from the mobile app (the rest of the workspace is there)
 - International shipping rates per destination, and more payment gateways next to CMI for buyers abroad
 - Tamazight (ⵜⴰⵎⴰⵣⵉⵖⵜ) as a fifth language, for cooperative owners and buyers
 - Cooperatives outside Morocco: a country setting for regions, currency and payment gateway

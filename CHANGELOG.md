@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 - A full admin panel on the website: figures and a sales chart, what is waiting, cooperatives to verify,
   every order and product, accounts to suspend, restore or make admins, and a log of what admins did.
   Suspending an account, or changing its role, counts at once. `make-admin` creates the first admin.
+  [A guide](docs/administration.md) says what each decision does.
 - The cooperative dashboard has its own pages in a sidebar, opens on the orders to prepare and the
   month's figures, and leads a new cooperative through four steps to its first sale.
 - `/sell` explains selling on Lbeldi, and lets a buyer open a cooperative with the same account

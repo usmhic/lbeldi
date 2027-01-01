@@ -28,6 +28,14 @@ Use a version tag in production and the same one for all three images. Each imag
 standard `org.opencontainers.image.*` labels (title, description, source, license, version and
 commit), so `docker inspect` shows what it is and where it came from.
 
+No version has been released yet. Until the first one, use `main` on a test server and
+`sha-<commit>` on a real one: it never moves. Each run of the **Docker images** workflow on GitHub
+lists the tags it published.
+
+GitHub keeps new images private. To let any server download them, the owner of the repository opens
+each image under **Packages** and sets **Package settings → Change visibility → Public**. Otherwise,
+run `docker login ghcr.io` on the server first.
+
 To build them yourself, from the repository root:
 
 ```sh
@@ -53,7 +61,7 @@ Both images run as the unprivileged `node` user and have a `HEALTHCHECK`.
 2. **Migrations.** Before each new version of the API starts, apply migrations once:
 
    ```sh
-   docker run --rm -e DATABASE_URL=… -e SEED_DEMO_DATA=false ghcr.io/usmhic/lbeldi-migrate:0.2
+   docker run --rm -e DATABASE_URL=… -e SEED_DEMO_DATA=false ghcr.io/usmhic/lbeldi-migrate:1.2
    ```
 
    Keep `SEED_DEMO_DATA=false` in production. The demo data is fictional.
@@ -98,10 +106,10 @@ the HTTPS certificates and renews them by itself. Only Caddy is reachable from t
 
 1. Point two DNS names at the server, one for the website and one for the API, and open ports 80
    and 443.
-2. Write `deploy/.env`, with the release you deploy:
+2. Write `deploy/.env`, with the tag of the images you deploy (`main` until there is a release):
 
    ```sh
-   LBELDI_VERSION=0.2
+   LBELDI_VERSION=main
    WEB_HOST=lbeldi.example
    API_HOST=api.lbeldi.example
    ```
@@ -121,6 +129,7 @@ docker compose exec api node dist/make-admin.js you@example.com
 ```
 
 It opens `/admin` with the same password. From there, admins add and remove others under **People**.
+[Running the marketplace](administration.md) explains each page.
 
 ## Mobile app
 
@@ -136,3 +145,26 @@ with EAS Submit. The bundle identifier and package name are `ma.lbeldi.app` in
 2. Back up the database.
 3. Run the migrations of the new version.
 4. Replace the API and website containers.
+5. Check `/health` on the API, and open the website.
+
+With [`deploy/`](../deploy), steps 3 and 4 are: change `LBELDI_VERSION` in `deploy/.env` (or keep
+`main`), then
+
+```sh
+docker compose --project-directory deploy pull
+docker compose --project-directory deploy up -d
+```
+
+If something is wrong, put the previous tag back and run the same two commands. When the new version
+changed the database, restore the backup too: migrations only go forward.
+
+## What a push to `main` publishes
+
+| What               | Workflow            | When                                                                    |
+| ------------------ | ------------------- | ----------------------------------------------------------------------- |
+| Project website    | `pages.yml`         | the documentation or `docs/site` changed                                |
+| Docker images      | `docker.yml`        | every push; a version tag `vX.Y.Z` publishes a release's images         |
+| Mobile app, tested | `mobile-native.yml` | the app changed: built and walked through on both systems, not released |
+
+Each can also be started by hand: **Actions**, the workflow, **Run workflow**. Nothing updates a
+server by itself: that is the step above, when you choose.

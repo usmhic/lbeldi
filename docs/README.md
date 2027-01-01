@@ -28,10 +28,11 @@ Each app also has a README with its scripts and layout: [API](../apps/api/README
 
 ## Run
 
-| Guide                             | Read it to…                                                             |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| [Deployment](deployment.md)       | run the Docker images in production, with a checklist and mobile builds |
-| [Scaling and hosting](scaling.md) | grow from one server to many, choose hosts and estimate costs           |
+| Guide                                        | Read it to…                                                                                    |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Deployment](deployment.md)                  | run the Docker images in production: checklist, HTTPS, first admin, upgrades and mobile builds |
+| [Running the marketplace](administration.md) | use the admin panel, page by page, and know what each decision does                            |
+| [Scaling and hosting](scaling.md)            | grow from one server to many, choose hosts and estimate costs                                  |
 
 ## Take part
 

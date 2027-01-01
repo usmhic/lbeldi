@@ -326,6 +326,10 @@ export default {
     mobile: ['Mobile app', 'The iPhone and Android app: how to run it and how it is built'],
     configuration: ['Configuration', 'Every setting, its default and when you need it'],
     deployment: ['Deployment', 'Go live with HTTPS, backups and updates'],
+    administration: [
+      'Running the marketplace',
+      'The admin panel, page by page, and what each decision does',
+    ],
     payments: ['Payments', 'The mock provider, CMI, and adding a gateway'],
     examples: ['Examples', 'What’s in the folder and how to run it'],
     'example-api-client': ['API client', 'A typed script that browses and orders'],
