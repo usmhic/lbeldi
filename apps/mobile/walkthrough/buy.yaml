@@ -17,6 +17,16 @@ name: Buy something
 - waitForAnimationToEnd
 - takeScreenshot: 01-cooperatives
 - tapOn: 'Shop'
+# On a busy Mac an answer can take longer than the app waits. It then says so, and a person tries again.
+- extendedWaitUntil:
+    visible: '.*Amlou.*|Try again'
+    timeout: 60000
+- runFlow:
+    when:
+      visible: 'Try again'
+    commands:
+      - takeScreenshot: 02-too-slow
+      - tapOn: 'Try again'
 - extendedWaitUntil:
     visible: '.*Amlou.*'
     timeout: 120000

@@ -13,7 +13,11 @@ pnpm --filter @lbeldi/api db:deploy > /dev/null
 pnpm --filter @lbeldi/api db:seed > /dev/null
 nohup pnpm --filter @lbeldi/api start > "$RUNNER_TEMP/api.log" 2>&1 &
 for _ in $(seq 40); do
-  curl --silent --fail http://localhost:4000/health && exit 0
+  # The first real answer is the slowest: better now than in the app.
+  curl --silent --fail http://localhost:4000/health && {
+    curl --silent --output /dev/null http://localhost:4000/products
+    exit 0
+  }
   sleep 1
 done
 cat "$RUNNER_TEMP/api.log"
